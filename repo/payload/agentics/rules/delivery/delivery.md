@@ -69,14 +69,16 @@ number too low for the difference:
 - **It gives the least, not the most.** It sees what a package's
   assemblies offer. A behaviour that changed, a command's arguments, the
   format of a file, what a tool writes: none of these is seen, and each
-  is raised for by judgement.
+  is raised for by judgement. A package that is a program and no library
+  is not compared at all.
 - **The number is never lowered.** A break that is undone leaves the
   number where the break put it. Too high promises less than is kept; too
   low breaks a caller.
 - **No baseline, no check.** A repository before its first release has
   none, and its first release is whatever the file says.
 - **The baseline is set in the change that follows a release**, with the
-  number.
+  number. The same change takes out what a package said while the
+  baseline did not have it yet.
 
 ## A release with a label
 
@@ -301,8 +303,8 @@ which needs none.
 Then, each step leaving the repository building:
 
 1. Give the repository its version and its packaging, by the toolchain's
-   file: the number set, the build able to make all three kinds, and each
-   kind checked.
+   file: the number set, the build able to make each kind, and each kind
+   checked.
 2. Add the pipelines, by the host file, as a change request of their own.
    They are never part of a repository's first push, which would deploy
    before anyone had looked: a repository that is being initialized takes

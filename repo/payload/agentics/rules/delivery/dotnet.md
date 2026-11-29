@@ -55,14 +55,24 @@ two values in `Version.props`:
 | the same minor, from 1.0.0 on | refuses an addition as well |
 | raised past that | nothing: the number already says what the change needs |
 
-- **It runs when a project is packed**, in every kind of build, and
-  fetches the baseline's package from the registry to compare with.
+- **It compares when a project is packed**, in every kind of build.
+- **The baseline's package is fetched at restore**, though, of every
+  project that is packed, and so by a build that packs nothing. A machine
+  that has never fetched it needs the registry once.
 - **A number not above its baseline is refused**, whatever else is so.
-- **A package the baseline never had** has nothing to be compared with,
-  and says so in its project file with an empty
-  `PackageValidationBaselineVersion`, until a release has it.
+- **A package the baseline never had** has nothing to be fetched, and its
+  restore fails with `NU1101`, which names the package and says nothing
+  of a baseline. Its project file says so with an empty
+  `PackageValidationBaselineVersion`, which is taken out again in the
+  change that follows the first release to have the package.
+- **A tool is fetched and never compared.** The comparison is of the
+  assemblies a package offers to a project that references it, and a
+  package made with `PackAsTool` offers none. A tool's number is raised
+  by judgement alone.
 - **A break that is meant is answered by the number**, never by the
-  suppression file the SDK offers to write.
+  suppression file. The SDK's refusal names that file and how to write
+  it, and never the number; it is `CP` and four digits, and the answer to
+  it is in `Version.props`.
 
 ## Registries
 
@@ -85,7 +95,8 @@ repository building:
        <Import Project="$(MSBuildThisFileDirectory)Packaging.props" />
 
 4. Give every project that is packed a `<Description>` in its `.csproj`.
-5. Check the three kinds, from the component's folder:
+5. Check the kinds a file without a label makes, from the component's
+   folder:
 
        dotnet pack <solution> -o <a folder outside the repository>
        dotnet pack <solution> -o <the folder> -p:BuildKind=ci -p:BuildNumber=1
