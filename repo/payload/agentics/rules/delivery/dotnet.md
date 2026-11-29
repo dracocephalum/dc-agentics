@@ -72,9 +72,10 @@ two values in `Version.props`:
 - **The same holds for any package that offers a referencing project no
   assembly:** one that carries only build files, a task or an analyzer.
   What is compared is what NuGet gives a project to compile against or
-  run with, which is the assemblies under `lib/`, `ref/` and `runtimes/`,
-  whatever they are for. An assembly anywhere else in a package is not
-  compared.
+  run with, which is the assemblies under `lib/`, `ref/` and
+  `runtimes/<system>/lib/`, whatever they are for. An assembly anywhere
+  else in a package is not compared, and neither is a native library,
+  wherever it is.
 - **A break that is meant is answered by the number**, never by the
   suppression file. The SDK's refusal names that file and how to write
   it, and never the number; it is `CP` and four digits, and the answer to
