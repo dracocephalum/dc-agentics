@@ -62,6 +62,14 @@ code, the commit is on the default branch, the version is not published
 already), and nuget.org's trusted publishing. The rest of this section is
 the reasoning that led there.
 
+**Decided since, and in the rule and the templates:** a release may carry
+a label, `preview` or `rc`, which the version file says; and the number is
+checked, when packing, against the last release without one. Still open
+of it: `dev.yml` packing where a baseline is named, which the rule says
+and the template does not do yet; the tag of a release with a label,
+`v1.2.0-preview.3`, and the pipeline reading the kind and the counter
+from it; and a branch for an older line starting the same pipeline.
+
 The stamp in `Directory.Build.targets` handles development builds and
 deliberately attempts nothing more: `git describe`, no dependency, fail-safe
 when there is no repository, no commits, or no `git`. Release versions are a
