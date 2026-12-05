@@ -55,10 +55,10 @@ banned-API list. The authority for each item is
 | `Database.Migrate()` at startup in a service that can run more than one instance | EF Core, Migrations | `issue` |
 | Scoped service injected into a singleton (captive dependency) | Design | `issue (blocking)` |
 | `IDisposable` created and not disposed / not `await using` | Design | `issue` |
-| A type that disposes what it was given, or leaves what it made; two calls a caller must make in order to end one thing; a disposable that is kept and handed out again | Design | `issue` |
+| A well-known pattern worn in part: a disposable that is given out again, an `Equals` that is not equality, an `IEnumerable` that reads once; or an `Open` and `Close` with nothing that closes when the caller forgets | Design | `issue` |
 | A class a container makes with two public constructors, a collaborator taken as a concrete class where an interface exists, or an optional parameter with no reason beside it | Design | `suggestion` |
 | In a library: a `public` type or member with no caller outside the assembly, an interface wider than what its consumer calls, or a consumer that calls `protected` or `internal` members or is handed pieces it only hands back | Design | `suggestion` |
-| A library exception with no base of its layer; misuse by the caller thrown as a library exception | Design | `suggestion` |
+| A component with several exceptions of its own and no base for them; misuse by the caller thrown as one of them | Design | `suggestion` |
 | `Equals`, `IEquatable<T>` or `==` on a type whose instances cannot stand in for each other, where a named `IsEquivalentTo` was meant | Types and APIs | `issue` |
 | A parameter a caller could leave out ahead of one the call cannot be read without; a collaborator ahead of the one it is built on; a method in a family, or a pair of parameters, in another order than elsewhere | Types and APIs | `suggestion` |
 | A class bound from configuration or a settings file, or a command line's options, not named `XOptions`, at any depth, where no base class says otherwise | Conventions, Configuration | `suggestion` |

@@ -51,17 +51,29 @@ Metrics and spans:
   `IRequestHandler<,>`, `INotification`, `IPipelineBehavior<,>` — but
   registration is `AddConduit(...)` and optional features are separate
   packages, so treat a migration as a port, not a package swap.
-- **Whoever makes an object disposes it, and nobody else does.** What a
-  constructor or a method is given stays as it was given: it may be shared,
-  and it is its maker's to end. What a type makes for itself it disposes,
-  the last made first, as a container does.
-  - **One `Dispose` ends everything a type holds**, and a second does
-    nothing. What a method returns holding a resource is the caller's to
-    dispose, and owns what it opens afterwards, so that a caller is never
-    given two things to end in the right order.
-  - **A disposed object is not handed out again.** Pool what is inside
-    it, a buffer, a socket, and only once a measurement asks for it,
-    [`../measuring-speed.md`](../measuring-speed.md).
+- **A well-known pattern is applied whole or not at all.** A pattern is
+  more than its members: `IDisposable` says that `Dispose` is final, that a
+  second does nothing and that whoever made the object calls it, and
+  `using`, the analyzers and a container all act on that unasked. A type
+  that cannot keep one of those, an object given out again after
+  `Dispose`, makes its callers act on what is not so. The same holds of an
+  `Equals` that is not equality, an `IEnumerable` that can be read once,
+  an `Async` method that blocks. Where a pattern does not fit:
+  - **Find the promise that breaks, and split the object there.** The
+    pattern goes on a thin object that can keep it, over the one that
+    cannot: a connection that is disposed over a physical one that is
+    pooled, an `IMemoryOwner<T>` over a rented array. The caller has
+    `using`, and what is kept and given again is underneath.
+  - **Where it cannot be split, price both sides.** Changing the design
+    to fit costs what the other design bought, which is measured,
+    [`../measuring-speed.md`](../measuring-speed.md). Going without costs
+    what the tools did unasked, and every caller has it to remember. Where
+    a call forgotten leaves the program wrong, an `Open` with no `Close`,
+    the design gives way unless the measurement says otherwise.
+  - **A type that goes without does not half wear it.** It takes the
+    names of a pattern that does fit, `Rent` and `Return`, gives back what
+    was lost, a `Use(action)` that closes whatever happens, and says why
+    where a reader looks for the pattern.
 - **A class a container makes has one public constructor, which takes its
   collaborators as interfaces and has no optional parameter.** It holds
   whether a container or a line of `new` does the wiring, so that the
@@ -102,11 +114,13 @@ Metrics and spans:
   `IExceptionHandler` producing `ProblemDetails`. Pick one style per component
   and keep to it. Everything else throws a specific domain type such as
   `ServerConnectionTimeoutException`, never bare `Exception`.
-- **A library's own exceptions share one abstract base for each layer,
-  named for the layer**: `ThingRuntimeException` over what running throws,
-  another over what parsing throws, where the two ship apart. A host then
-  catches one type for "the library failed in its own terms", and a layer
-  that is internal keeps its base internal. Misuse by the caller stays the
+- **The exceptions of one component share an abstract base named for
+  it**, unless two of them are far enough apart that nobody would catch
+  them together. A caller then catches the base for "this component
+  failed in its own terms", a type added later breaks no caller, and the
+  name says where to look, as `SqlException` and `JsonException` do:
+  `ThingRuntimeException` over what running throws, and another over what
+  parsing throws where the two ship apart. Misuse by the caller stays the
   platform's, `ArgumentException`, `InvalidOperationException`,
   `ObjectDisposedException`, and what a host's own plug-in throws passes
   through as it was thrown.
@@ -242,7 +256,11 @@ in can be the stack, a pool or a `byte[]`.
 | `Priority`, the lowest run first | `Order` | the platform's word (`IOrderedFilter.Order`), and it carries its direction |
 
 - **The platform's own term first**, where it has one: `Order`, `Pool`,
-  `Options`, `Builder`, `Factory`.
+  `Options`, `Builder`, `Factory`; and after it the one its libraries have
+  made familiar, `Usage` for what a thing is for (`AttributeUsage`,
+  `X509KeyUsageFlags`) and not `Use` or `Purpose`. A reader who knows the
+  word has that much less to learn.
+
 - **Look for a collision, in the platform's names and in ours.**
   `WorkingSet` already means a process's resident memory
   (`Process.WorkingSet64`). `Frame` means a stack frame. `BeginX`/`EndX`
