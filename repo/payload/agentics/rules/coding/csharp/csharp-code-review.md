@@ -60,7 +60,7 @@ banned-API list. The authority for each item is
 | An interface wider than what its consumer calls; a consumer calling the `protected` or `internal` members of the class behind it, or handed pieces it only hands back | Design | `suggestion` |
 | A library exception with no base of its layer; misuse by the caller thrown as a library exception | Design | `suggestion` |
 | `Equals`, `IEquatable<T>` or `==` on a type whose instances cannot stand in for each other | Types and APIs | `issue` |
-| A method in a family with its parameters in another order than its siblings | Types and APIs | `suggestion` |
+| A parameter a caller could leave out ahead of one the call cannot be read without; a collaborator ahead of the one it is built on; a method in a family, or a pair of parameters, in another order than elsewhere | Types and APIs | `suggestion` |
 | A `public` type or member with no caller outside the assembly | Types and APIs | `suggestion` |
 | A class bound from configuration or a settings file, or a command line's options, not named `XOptions`, at any depth, where no base class says otherwise | Conventions, Configuration | `suggestion` |
 | Pattern (Strategy, Factory, Mediator) with one implementation | Design | `question` |

@@ -447,12 +447,40 @@ sub-sections as nested classes — *Configuration*, below.
   would remove another owner's. So `IsEquivalentTo(other)`, and no
   `Equals`, `IEquatable<T>` or `==` on the type. A test library draws the
   same line between `EqualTo` and `EquivalentTo`.
-- **A family of methods keeps one order of parameters: what kind, then
-  what, then how much.** `Rent(usage, bytes)`, `Allocate(usage, bytes,
-  alignment)`, `Free(usage, block, bytes)`: the parameter that classifies
-  the call leads in each, its subject follows, quantities and options come
-  after, the optional ones last. Where the platform has an order for the
-  shape, `(array, index, length)`, that order is kept.
+- **Parameters are ordered by how much of the call's meaning each
+  carries: first what would be in the method's name if it were split, last
+  what a caller could leave out.** Two tests give the two ends. Split the
+  method in thought into several: the parameter it would be split on is
+  part of its name, and leads. `Rent(usage, bytes)` splits into
+  `RentForState(bytes)` and `RentForFiles(bytes)`, never into
+  `Rent16(usage)`. And ask which parameter would be given a default first:
+  that one trails. Between the two ends:
+
+  | Place | What it is | Example |
+  |---|---|---|
+  | 1 | what selects the operation: a kind, a category, a mode; a constructor's options | `usage` |
+  | 2 | what it acts on: the subject, the collaborators | `block`, `heap` |
+  | 3 | what describes this one call: a quantity, a position, a length | `bytes` |
+  | 4 | what tunes it, and has a sensible default | `alignment`, `zeroed` |
+  | 5 | what the platform puts last | `out`, `params`, `CancellationToken` |
+
+  - **Two in one place are ordered by which is built on which**: the one
+    the other needs comes first, `(heap, store)` where the store that
+    ships takes a heap, `(connection, transaction)`. That is the order a
+    caller makes them in, so its arguments are read in the order of the
+    lines above the call; and *last made, first disposed* is the same list
+    read backwards.
+  - **Where neither is built on the other, the one more objects share, or
+    that lives longer, comes first**: a clock of the process before a store
+    of one request.
+  - **Where nothing separates them, one order is chosen and kept**
+    wherever the two meet. Never the alphabet: a rename would reorder
+    every signature.
+  - **A family of methods keeps one order**: `Rent(usage, bytes)`,
+    `Allocate(usage, bytes, alignment)`, `Free(usage, block, bytes)`. Who
+    has read one signature knows the rest.
+  - **The platform's order for a shape is kept**: `(array, index,
+    length)`, `(source, destination)`.
 - **A type starts `internal` and is made `public` for a caller that
   exists.** A public member is a promise to every later version; the syntax
   tree behind a `Translator`, the context a runtime makes for itself, are
