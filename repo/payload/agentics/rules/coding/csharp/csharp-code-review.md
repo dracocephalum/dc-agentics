@@ -56,13 +56,13 @@ banned-API list. The authority for each item is
 | Scoped service injected into a singleton (captive dependency) | Design | `issue (blocking)` |
 | `IDisposable` created and not disposed / not `await using` | Design | `issue` |
 | A type that disposes what it was given, or leaves what it made; two calls a caller must make in order to end one thing; a disposable that is kept and handed out again | Design | `issue` |
-| A public constructor of a long-lived object with an optional collaborator it makes for itself when none is given | Design | `suggestion` |
+| A class a container makes with two public constructors, a collaborator taken as a concrete class where an interface exists, its options not first, or an optional parameter with no reason beside it | Design | `suggestion` |
 | An interface wider than what its consumer calls; a consumer calling the `protected` or `internal` members of the class behind it, or handed pieces it only hands back | Design | `suggestion` |
 | A library exception with no base of its layer; misuse by the caller thrown as a library exception | Design | `suggestion` |
 | `Equals`, `IEquatable<T>` or `==` on a type whose instances cannot stand in for each other | Types and APIs | `issue` |
 | A method in a family with its parameters in another order than its siblings | Types and APIs | `suggestion` |
 | A `public` type or member with no caller outside the assembly | Types and APIs | `suggestion` |
-| An options class named `Settings`, at any depth of the tree | Conventions, Configuration | `suggestion` |
+| A class bound from configuration or a settings file, or a command line's options, not named `XOptions`, at any depth, where no base class says otherwise | Conventions, Configuration | `suggestion` |
 | Pattern (Strategy, Factory, Mediator) with one implementation | Design | `question` |
 | MediatR added | Design | `issue (blocking)` — ConduitR |
 | Workaround, ordering constraint, lock, or arbitrary-looking literal with no comment saying why | Comments | `issue` |

@@ -70,13 +70,25 @@ Metrics and spans:
     at while it waits. Pool what is inside it, a buffer, a socket, never
     the object a caller holds; and only once a measurement says its
     allocation is what costs, [`../measuring-speed.md`](../measuring-speed.md).
-- **A long-lived object's public constructor names every collaborator.** A
-  heap, a store, a clock, a context: no optional parameter that makes one
-  where none is given. A default hides a choice in the callee, and two
-  objects that were meant to share one each get their own with nothing to
-  show for it. Tests take theirs from a helper in the test project. A
-  parameter whose absence is itself the answer stays optional:
-  `conditions = null` for no conditions.
+- **A class a container makes has one public constructor: its options
+  first, then its collaborators as interfaces, none of them optional.**
+  It holds whether a container or a line of `new` does the wiring, so that
+  the second can become the first unchanged.
+  - **One constructor**, so that nothing has to choose between two, and
+    what the class needs is read in one place.
+  - **Options first**, `ThingOptions` or `IOptions<ThingOptions>`, then
+    what it works with: `Thing(options, heap, providers)`.
+  - **Collaborators by interface**, or by the platform's abstract class
+    where that is its seam (`TimeProvider`), so that a host or a test puts
+    its own in.
+  - **No optional parameter**, and above all none that makes a
+    collaborator where none is given: the default hides a choice in the
+    callee, and two objects meant to share one each get their own. Tests
+    take theirs from a helper in the test project. The exception is a
+    parameter that most callers have nothing to give and that would be
+    awkward to pass any other way, a table of delegates no settings file
+    can hold, `conditions = null`; it comes last, with its reason in its
+    `<param>`.
 - **What a consumer may replace is an interface of the calls it makes, and
   no more.** Start from the consumer: list what it calls, and that is the
   interface, often one method (`IThingHeap.Rent`). The class the library
@@ -567,15 +579,19 @@ other files to learn why this one exists.
   sub-section uses — as deep as the tree goes. One file then holds every
   setting, its default and its reason, and a nested name never repeats the
   outer one. A type used by more than one options class is not nested.
-- **The type is `Options` at every depth, and never `Settings` beside it.**
-  `Options` is the platform's word for a class of choices, bound from a
-  file (`IOptions<T>`) or passed to a constructor
-  (`JsonSerializerOptions`); a tree that says `ThingOptions.StoreSettings`
-  has two words for one thing. The file is still a settings file and its
-  keys settings: that is what a person edits, and the class is what code
-  reads. Two classes of options for one thing are told apart by what they
-  are options of: `TranslationOptions`, what a settings file says of a
-  translation, beside `TranslationRunOptions`, what one run adds.
+- **What is bound from configuration is `XOptions`.** A class read from
+  `appsettings.json` or any JSON file of settings, and one in a place that
+  has the pattern already, a command line's parsed options, takes the
+  suffix, its nested types too: `ThingOptions.StoreOptions`. `Options` is
+  the platform's word for it (`IOptions<T>`, `JsonSerializerOptions`), and
+  a tree with both words has two for one thing. The file is still a
+  settings file and its keys settings: that is what a person edits.
+  - **A class that derives from one keeps its base's word**:
+    `ListSettings : CommandSettings`, where a library's base class ends in
+    `Settings`.
+  - **Nothing else is held to it.** A class that is neither bound nor in
+    such a place is named by *Choosing a name*, and may well be
+    `Settings`.
 - Connection strings live under `ConnectionStrings`, where every .NET host and
   tool expects them, never inside the section. The section carries a
   `ConnectionStringName` setting, resolved with `GetConnectionString(name)`,
