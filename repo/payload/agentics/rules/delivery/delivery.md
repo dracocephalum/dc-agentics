@@ -99,6 +99,13 @@ kept for good, and says by its label that the next may differ in any way.
 - **They sort where they belong:** `preview` after `ci` and `dev`, so
   what was published is preferred to what was not; `rc` after `preview`;
   and the release itself after all of them.
+- **Before a library's first release without a label, what it shows its
+  callers is reviewed whole.** That release is the first whose surface is
+  promised, and what is public by then is kept or broken. Every public
+  type and member is listed, each is kept for a caller that can be named,
+  and the rest is taken back, in a change of its own before the label
+  comes off. The language's coding rules say how a surface is kept
+  small; a program nothing references has none to review.
 
 ## An older line is patched on a branch of its own
 

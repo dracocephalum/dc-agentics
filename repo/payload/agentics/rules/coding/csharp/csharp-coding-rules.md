@@ -96,10 +96,12 @@ Metrics and spans:
     where the consumer calls the class's `protected` or `internal`
     members, or is handed pieces, a provider, a key, a list, that it only
     hands back.
-  - **Before a library is released its surface is reviewed whole**, in a
-    round of its own: every public type and member is listed, each is kept
-    for a caller that can be named, and the rest is made internal. A
-    program nothing references is not held to it.
+  - **Before a library's first release without a label its surface is
+    reviewed whole**, in a change of its own: every public type and member
+    is listed, each is kept for a caller that can be named, and the rest
+    is made internal. [`../../delivery/delivery.md`](../../delivery/delivery.md),
+    *A release with a label*, has when; a program nothing references is
+    not held to it.
 - **Never expose the persistence schema.** Queries return DTOs or projections;
   entities stay behind the boundary.
 - **The core knows no transport and no storage.** Where a type lives, what
