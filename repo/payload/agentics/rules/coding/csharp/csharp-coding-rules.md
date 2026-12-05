@@ -51,6 +51,39 @@ Metrics and spans:
   `IRequestHandler<,>`, `INotification`, `IPipelineBehavior<,>` — but
   registration is `AddConduit(...)` and optional features are separate
   packages, so treat a migration as a port, not a package swap.
+- **Whoever makes an object disposes it, and nobody else does.** What a
+  constructor or a method is given stays as it was given: it may be shared,
+  and it is its maker's to end. What a type makes for itself it disposes,
+  the last made first. A container works the same way, so objects wired by
+  hand and objects wired by a container end alike.
+  - **One `Dispose` ends everything the type holds**, and a second does
+    nothing. A caller is never given two things to end in the right order,
+    a file and then the hold on it: that is a way to end one and not the
+    other.
+  - **What a method returns holding a resource is the caller's to
+    dispose**, and owns what it opens afterwards. `connection.Open()` gives
+    a file the connection disposes with itself, not one more thing for the
+    caller to end.
+  - **A disposed object is not handed out again.** One that is kept and
+    given to the next caller cannot be `IDisposable`, since a disposed one
+    would come back as someone else's, and it keeps alive what it points
+    at while it waits. Pool what is inside it, a buffer, a socket, never
+    the object a caller holds; and only once a measurement says its
+    allocation is what costs, [`../measuring-speed.md`](../measuring-speed.md).
+- **A long-lived object's public constructor names every collaborator.** A
+  heap, a store, a clock, a context: no optional parameter that makes one
+  where none is given. A default hides a choice in the callee, and two
+  objects that were meant to share one each get their own with nothing to
+  show for it. Tests take theirs from a helper in the test project. A
+  parameter whose absence is itself the answer stays optional:
+  `conditions = null` for no conditions.
+- **What a consumer may replace is an interface of the calls it makes, and
+  no more.** Start from the consumer: list what it calls, and that is the
+  interface, often one method (`IThingHeap.Rent`). The class the library
+  ships implements it and keeps the rest, what a host reads or lists, as its
+  own. Two signs that a boundary leaks: the consumer calls the class's
+  `protected` or `internal` members, or is handed pieces, a provider, a
+  key, a list, that it only hands back.
 - **Never expose the persistence schema.** Queries return DTOs or projections;
   entities stay behind the boundary.
 - **The core knows no transport and no storage.** Where a type lives, what
@@ -65,6 +98,14 @@ Metrics and spans:
   `IExceptionHandler` producing `ProblemDetails`. Pick one style per component
   and keep to it. Everything else throws a specific domain type such as
   `ServerConnectionTimeoutException`, never bare `Exception`.
+- **A library's own exceptions share one abstract base for each layer,
+  named for the layer**: `ThingRuntimeException` over what running throws,
+  another over what parsing throws, where the two ship apart. A host then
+  catches one type for "the library failed in its own terms", and a layer
+  that is internal keeps its base internal. Misuse by the caller stays the
+  platform's, `ArgumentException`, `InvalidOperationException`,
+  `ObjectDisposedException`, and what a host's own plug-in throws passes
+  through as it was thrown.
 
 ## Waits, delays and timeouts
 
@@ -225,6 +266,11 @@ in can be the stack, a pool or a `byte[]`.
   `context.Memory`. Where nothing narrower fits, a property takes its type's
   name, `public StateMemory StateMemory { get; }`, which C# resolves on
   purpose (the *Color Color* rule of its specification).
+- **A name mentions no concept its type does not show.**
+  `HasSameIdentityAs(other)` on a type with no `Identity` sends its reader
+  looking for one. Either the member exists, or the name leaves the concept
+  out and the parameter's type says what is compared:
+  `IsEquivalentTo(IThingConnection other)`.
 - **A vocabulary taken from a domain is kept whole.** Types that mirror a
   language's keywords or a standard's terms keep them, even where an
   analyzer objects: a SQL parser's `Clause.Select`, `Clause.Case` and
@@ -245,6 +291,7 @@ name, and the answers are its values.
 | where a procedure takes its buffers on entry | where do I take them from, now? | `BufferSource { None, Arena, Stack }`, as `region.CurrentSource` |
 | a context's choice for its buffers | where should this context keep them? | `BufferPlacement { Default, Arena, Stack }` |
 | when a missing download is fetched | when do I fetch? | `FetchPolicy { Once, Never, Always }`, in place of an `Offline` bool and a separate `Restore()` |
+| what a rented block will hold | what is this for? | `BlockUsage { State, Buffers, Files }`: the platform's word is `Usage` (`AttributeUsage`, `X509KeyUsageFlags`), not `Use` or `Purpose` |
 
 - **A yes-or-no answer is a bool whose first word says who answers.**
 
@@ -382,6 +429,23 @@ sub-sections as nested classes — *Configuration*, below.
   in-memory list in `IAsyncEnumerable<T>`.
 - **Map explicitly.** Extension methods such as `entity.ToDto()`. No
   reflection-based mappers.
+- **`Equals` is for values that may stand in for each other; anything less
+  is a named method.** Two connections to one file are equivalent and not
+  equal: each has its own lifetime, and a list that removes one by equality
+  would remove another owner's. So `IsEquivalentTo(other)`, and no
+  `Equals`, `IEquatable<T>` or `==` on the type. A test library draws the
+  same line between `EqualTo` and `EquivalentTo`.
+- **A family of methods keeps one order of parameters: what kind, then
+  what, then how much.** `Rent(usage, bytes)`, `Allocate(usage, bytes,
+  alignment)`, `Free(usage, block, bytes)`: the parameter that classifies
+  the call leads in each, its subject follows, quantities and options come
+  after, the optional ones last. Where the platform has an order for the
+  shape, `(array, index, length)`, that order is kept.
+- **A type starts `internal` and is made `public` for a caller that
+  exists.** A public member is a promise to every later version; the syntax
+  tree behind a `Translator`, the context a runtime makes for itself, are
+  the library's own until a host is shown to need them. Tests and
+  benchmarks reach them through `InternalsVisibleTo`.
 - **A helper that works on one value is an extension on it.** The test: its
   first parameter is what it works on, and it uses nothing else of the class
   it sits in — a mapping, a query filter, a value read off one object. Not a
@@ -498,11 +562,20 @@ other files to learn why this one exists.
 - A component binds its settings from one configuration section named after
   it, into one options class, and reads nothing else from configuration.
 - **The options class is the whole settings tree.** A sub-section's type is
-  nested under the property that binds it — `ThingOptions.StoreSettings`,
-  and `ThingOptions.StoreSettings.PartitioningMode` for an enum only that
+  nested under the property that binds it — `ThingOptions.StoreOptions`,
+  and `ThingOptions.StoreOptions.PartitioningMode` for an enum only that
   sub-section uses — as deep as the tree goes. One file then holds every
   setting, its default and its reason, and a nested name never repeats the
   outer one. A type used by more than one options class is not nested.
+- **The type is `Options` at every depth, and never `Settings` beside it.**
+  `Options` is the platform's word for a class of choices, bound from a
+  file (`IOptions<T>`) or passed to a constructor
+  (`JsonSerializerOptions`); a tree that says `ThingOptions.StoreSettings`
+  has two words for one thing. The file is still a settings file and its
+  keys settings: that is what a person edits, and the class is what code
+  reads. Two classes of options for one thing are told apart by what they
+  are options of: `TranslationOptions`, what a settings file says of a
+  translation, beside `TranslationRunOptions`, what one run adds.
 - Connection strings live under `ConnectionStrings`, where every .NET host and
   tool expects them, never inside the section. The section carries a
   `ConnectionStringName` setting, resolved with `GetConnectionString(name)`,
