@@ -54,48 +54,40 @@ Metrics and spans:
 - **Whoever makes an object disposes it, and nobody else does.** What a
   constructor or a method is given stays as it was given: it may be shared,
   and it is its maker's to end. What a type makes for itself it disposes,
-  the last made first. A container works the same way, so objects wired by
-  hand and objects wired by a container end alike.
-  - **One `Dispose` ends everything the type holds**, and a second does
-    nothing. A caller is never given two things to end in the right order,
-    a file and then the hold on it: that is a way to end one and not the
-    other.
-  - **What a method returns holding a resource is the caller's to
-    dispose**, and owns what it opens afterwards. `connection.Open()` gives
-    a file the connection disposes with itself, not one more thing for the
-    caller to end.
-  - **A disposed object is not handed out again.** One that is kept and
-    given to the next caller cannot be `IDisposable`, since a disposed one
-    would come back as someone else's, and it keeps alive what it points
-    at while it waits. Pool what is inside it, a buffer, a socket, never
-    the object a caller holds; and only once a measurement says its
-    allocation is what costs, [`../measuring-speed.md`](../measuring-speed.md).
-- **A class a container makes has one public constructor: its options
-  first, then its collaborators as interfaces, none of them optional.**
-  It holds whether a container or a line of `new` does the wiring, so that
-  the second can become the first unchanged.
-  - **One constructor**, so that nothing has to choose between two, and
-    what the class needs is read in one place.
-  - **Options first**, `ThingOptions` or `IOptions<ThingOptions>`, then
-    what it works with: `Thing(options, heap, providers)`.
-  - **Collaborators by interface**, or by the platform's abstract class
-    where that is its seam (`TimeProvider`), so that a host or a test puts
-    its own in.
-  - **No optional parameter**, and above all none that makes a
-    collaborator where none is given: the default hides a choice in the
-    callee, and two objects meant to share one each get their own. Tests
-    take theirs from a helper in the test project. The exception is a
-    parameter that most callers have nothing to give and that would be
-    awkward to pass any other way, a table of delegates no settings file
-    can hold, `conditions = null`; it comes last, with its reason in its
-    `<param>`.
-- **What a consumer may replace is an interface of the calls it makes, and
-  no more.** Start from the consumer: list what it calls, and that is the
-  interface, often one method (`IThingHeap.Rent`). The class the library
-  ships implements it and keeps the rest, what a host reads or lists, as its
-  own. Two signs that a boundary leaks: the consumer calls the class's
-  `protected` or `internal` members, or is handed pieces, a provider, a
-  key, a list, that it only hands back.
+  the last made first, as a container does.
+  - **One `Dispose` ends everything a type holds**, and a second does
+    nothing. What a method returns holding a resource is the caller's to
+    dispose, and owns what it opens afterwards, so that a caller is never
+    given two things to end in the right order.
+  - **A disposed object is not handed out again.** Pool what is inside
+    it, a buffer, a socket, and only once a measurement asks for it,
+    [`../measuring-speed.md`](../measuring-speed.md).
+- **A class a container makes has one public constructor, which takes its
+  collaborators as interfaces and has no optional parameter.** It holds
+  whether a container or a line of `new` does the wiring, so that the
+  second can become the first unchanged. Its parameters are in the order
+  of *Types and APIs*, the options first: `Thing(options, heap,
+  providers)`. An optional one that makes a collaborator where none is
+  given hides a choice, and two objects meant to share one each get their
+  own; tests take theirs from a helper in the test project. The exception
+  is a parameter most callers have nothing to give and that is awkward to
+  pass any other way, a table of delegates no settings file can hold,
+  `conditions = null`: it comes last, with its reason in its `<param>`.
+- **A library's public surface is the least its callers need.** A public
+  member is a promise to every later version, and what was never public
+  can be changed for nothing.
+  - **A type starts `internal`** and is made `public` for a caller that
+    exists; tests and benchmarks reach it through `InternalsVisibleTo`.
+  - **What a consumer may replace is an interface of the calls it makes,
+    and no more**, often one method (`IThingHeap.Rent`); the class that
+    ships implements it and keeps the rest as its own. A boundary leaks
+    where the consumer calls the class's `protected` or `internal`
+    members, or is handed pieces, a provider, a key, a list, that it only
+    hands back.
+  - **Before a library is released its surface is reviewed whole**, in a
+    round of its own: every public type and member is listed, each is kept
+    for a caller that can be named, and the rest is made internal. A
+    program nothing references is not held to it.
 - **Never expose the persistence schema.** Queries return DTOs or projections;
   entities stay behind the boundary.
 - **The core knows no transport and no storage.** Where a type lives, what
@@ -278,11 +270,12 @@ in can be the stack, a pool or a `byte[]`.
   `context.Memory`. Where nothing narrower fits, a property takes its type's
   name, `public StateMemory StateMemory { get; }`, which C# resolves on
   purpose (the *Color Color* rule of its specification).
-- **A name mentions no concept its type does not show.**
-  `HasSameIdentityAs(other)` on a type with no `Identity` sends its reader
-  looking for one. Either the member exists, or the name leaves the concept
-  out and the parameter's type says what is compared:
-  `IsEquivalentTo(IThingConnection other)`.
+- **A name mentions no concept its type does not show**, or what is inside
+  the type leaks into its surface. `HasSameIdentityAs(other)` on a type
+  with no `Identity` sends its reader looking for one: either the member
+  exists, or the name leaves it out, `IsEquivalentTo(other)`, and the
+  parameter's type says what is compared. A term the reader brings along
+  is no leak: `IsSubsetOf`, `StartsWith`.
 - **A vocabulary taken from a domain is kept whole.** Types that mirror a
   language's keywords or a standard's terms keep them, even where an
   analyzer objects: a SQL parser's `Clause.Select`, `Clause.Case` and
@@ -303,7 +296,6 @@ name, and the answers are its values.
 | where a procedure takes its buffers on entry | where do I take them from, now? | `BufferSource { None, Arena, Stack }`, as `region.CurrentSource` |
 | a context's choice for its buffers | where should this context keep them? | `BufferPlacement { Default, Arena, Stack }` |
 | when a missing download is fetched | when do I fetch? | `FetchPolicy { Once, Never, Always }`, in place of an `Offline` bool and a separate `Restore()` |
-| what a rented block will hold | what is this for? | `BlockUsage { State, Buffers, Files }`: the platform's word is `Usage` (`AttributeUsage`, `X509KeyUsageFlags`), not `Use` or `Purpose` |
 
 - **A yes-or-no answer is a bool whose first word says who answers.**
 
@@ -441,12 +433,13 @@ sub-sections as nested classes — *Configuration*, below.
   in-memory list in `IAsyncEnumerable<T>`.
 - **Map explicitly.** Extension methods such as `entity.ToDto()`. No
   reflection-based mappers.
-- **`Equals` is for values that may stand in for each other; anything less
-  is a named method.** Two connections to one file are equivalent and not
-  equal: each has its own lifetime, and a list that removes one by equality
-  would remove another owner's. So `IsEquivalentTo(other)`, and no
-  `Equals`, `IEquatable<T>` or `==` on the type. A test library draws the
-  same line between `EqualTo` and `EquivalentTo`.
+- **A comparison looser than equality is a named method,
+  `IsEquivalentTo(other)`, and `Equals` is left alone.** `Equals`,
+  `IEquatable<T>` and `==` are what a collection finds and removes by, so
+  they say that one value may stand in for the other. Two connections to
+  one file may not: each has its own lifetime, and a list would remove
+  another owner's. The name says nothing of how the two are compared,
+  *Choosing a name*, rule 1.
 - **Parameters are ordered by how much of the call's meaning each
   carries: first what would be in the method's name if it were split, last
   what a caller could leave out.** Two tests give the two ends. Split the
@@ -481,11 +474,6 @@ sub-sections as nested classes — *Configuration*, below.
     has read one signature knows the rest.
   - **The platform's order for a shape is kept**: `(array, index,
     length)`, `(source, destination)`.
-- **A type starts `internal` and is made `public` for a caller that
-  exists.** A public member is a promise to every later version; the syntax
-  tree behind a `Translator`, the context a runtime makes for itself, are
-  the library's own until a host is shown to need them. Tests and
-  benchmarks reach them through `InternalsVisibleTo`.
 - **A helper that works on one value is an extension on it.** The test: its
   first parameter is what it works on, and it uses nothing else of the class
   it sits in — a mapping, a query filter, a value read off one object. Not a

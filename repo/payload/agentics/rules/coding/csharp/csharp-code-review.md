@@ -56,12 +56,11 @@ banned-API list. The authority for each item is
 | Scoped service injected into a singleton (captive dependency) | Design | `issue (blocking)` |
 | `IDisposable` created and not disposed / not `await using` | Design | `issue` |
 | A type that disposes what it was given, or leaves what it made; two calls a caller must make in order to end one thing; a disposable that is kept and handed out again | Design | `issue` |
-| A class a container makes with two public constructors, a collaborator taken as a concrete class where an interface exists, its options not first, or an optional parameter with no reason beside it | Design | `suggestion` |
-| An interface wider than what its consumer calls; a consumer calling the `protected` or `internal` members of the class behind it, or handed pieces it only hands back | Design | `suggestion` |
+| A class a container makes with two public constructors, a collaborator taken as a concrete class where an interface exists, or an optional parameter with no reason beside it | Design | `suggestion` |
+| In a library: a `public` type or member with no caller outside the assembly, an interface wider than what its consumer calls, or a consumer that calls `protected` or `internal` members or is handed pieces it only hands back | Design | `suggestion` |
 | A library exception with no base of its layer; misuse by the caller thrown as a library exception | Design | `suggestion` |
-| `Equals`, `IEquatable<T>` or `==` on a type whose instances cannot stand in for each other | Types and APIs | `issue` |
+| `Equals`, `IEquatable<T>` or `==` on a type whose instances cannot stand in for each other, where a named `IsEquivalentTo` was meant | Types and APIs | `issue` |
 | A parameter a caller could leave out ahead of one the call cannot be read without; a collaborator ahead of the one it is built on; a method in a family, or a pair of parameters, in another order than elsewhere | Types and APIs | `suggestion` |
-| A `public` type or member with no caller outside the assembly | Types and APIs | `suggestion` |
 | A class bound from configuration or a settings file, or a command line's options, not named `XOptions`, at any depth, where no base class says otherwise | Conventions, Configuration | `suggestion` |
 | Pattern (Strategy, Factory, Mediator) with one implementation | Design | `question` |
 | MediatR added | Design | `issue (blocking)` — ConduitR |
@@ -72,7 +71,7 @@ banned-API list. The authority for each item is
 | Method named for the noun it returns (`LeaseName(id)`, `OptionsFor(x)`), or a delegate-typed member named as a verb; not a result/error factory under a class that supplies the verb | Naming | `suggestion` |
 | gRPC service implementation not named for its proto service plus `Service` (`TenantsService : Tenants.TenantsBase`), or a wire package referenced by the domain assembly rather than its `Protocols.<Stack>` sibling | Naming | `suggestion` |
 | A type named for its purpose where a term of art fits (`WorkingMemory` for an arena), a plural on one object, a name the platform already uses for something else (`WorkingSet`, `Frame`), one concept under several words, or a generic word (`Level`, `Mode`, `Data`, `Info`) left unscoped | Naming, *Choosing a name* 1 | `suggestion` |
-| A member named for a concept its type does not show (`HasSameIdentityAs` with no `Identity`) | Naming, *Choosing a name* 1 | `suggestion` |
+| A member named for a concept its type does not show and its reader does not bring (`HasSameIdentityAs` with no `Identity`) | Naming, *Choosing a name* 1 | `suggestion` |
 | A property shortened to its type's generic last word beside a sibling it shares (`context.Memory` beside an arena), or renamed only to avoid its type's name | Naming, *Choosing a name* 1 | `suggestion` |
 | One member of a domain's vocabulary renamed alone to please an analyzer, or the warning suppressed wider than the set | Naming, *Choosing a name* 1 | `suggestion` |
 | A bool whose first word does not say who answers, a state name on an instruction (`IsOnStack` meaning "take from the stack"), a verb-or-noun word standing alone (`ListOnly`), or a second bool for a third answer | Naming, *Choosing a name* 2 | `suggestion` |
