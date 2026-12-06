@@ -42,8 +42,32 @@ Metrics and spans:
 - **Extensible without speculation.** Extract shared behaviour on the third
   concrete use — not "just in case". Prefer composition and constructor
   injection. Keep abstractions small and domain-shaped.
+- **A class written for dependency injection, a service made once that
+  holds what it works with, has one public constructor: its options first,
+  its collaborators as interfaces, no optional parameter.** Least of all
+  one that makes a collaborator where none is given: two objects meant to
+  share one then each get their own. A parameter most callers cannot give
+  and no settings file can hold, a table of delegates, may be optional:
+  last, with its reason in its `<param>`. A class made for each use around
+  what its caller already has, a file over a stream, follows the
+  platform's habits instead, `leaveOpen = false` among them.
 - Apply a pattern (Strategy, Factory, Decorator, Mediator) only when it buys
   clarity, testability, or extensibility. Simplest solution first.
+- **A well-known pattern is applied whole or not at all.** Readers, tools
+  and collections act on all it promises: of `IDisposable`, that `Dispose`
+  is final; of `Equals`, `IEquatable<T>` and `==`, that either value may
+  stand in for the other. A type that cannot keep one of them:
+  - **puts the pattern on a thin object that can, over the one that
+    cannot**: a connection that is disposed over a physical one that is
+    pooled, never a disposed object given out again;
+  - **or takes the names of a pattern that fits**, and says why: `Rent`
+    and `Return`; `IsEquivalentTo(other)` for a comparison looser than
+    equality.
+
+  Bending the design to fit is priced by measuring,
+  [`../measuring-speed.md`](../measuring-speed.md). Where a forgotten call
+  leaves the program wrong, an `Open` with no `Close`, the design gives
+  way unless the measurement objects.
 - **Mediator via a library means ConduitR** (`ConduitR` +
   `ConduitR.DependencyInjection`; `ConduitR.Validation.FluentValidation` when
   validating). MIT-licensed. **Not MediatR**, which is commercially licensed
@@ -51,61 +75,14 @@ Metrics and spans:
   `IRequestHandler<,>`, `INotification`, `IPipelineBehavior<,>` — but
   registration is `AddConduit(...)` and optional features are separate
   packages, so treat a migration as a port, not a package swap.
-- **A well-known pattern is applied whole or not at all.** A pattern is
-  more than its members: `IDisposable` says that `Dispose` is final, that a
-  second does nothing and that whoever made the object calls it, and
-  `using`, the analyzers and a container all act on that unasked. A type
-  that cannot keep one of those, an object given out again after
-  `Dispose`, makes its callers act on what is not so. The same holds of an
-  `Equals` that is not equality, an `IEnumerable` that can be read once,
-  an `Async` method that blocks. Where a pattern does not fit:
-  - **Find the promise that breaks, and split the object there.** The
-    pattern goes on a thin object that can keep it, over the one that
-    cannot: a connection that is disposed over a physical one that is
-    pooled, an `IMemoryOwner<T>` over a rented array. The caller has
-    `using`, and what is kept and given again is underneath.
-  - **Where it cannot be split, price both sides.** Changing the design
-    to fit costs what the other design bought, which is measured,
-    [`../measuring-speed.md`](../measuring-speed.md). Going without costs
-    what the tools did unasked, and every caller has it to remember. Where
-    a call forgotten leaves the program wrong, an `Open` with no `Close`,
-    the design gives way unless the measurement says otherwise.
-  - **A type that goes without does not half wear it.** It takes the
-    names of a pattern that does fit, `Rent` and `Return`, gives back what
-    was lost, a `Use(action)` that closes whatever happens, and says why
-    where a reader looks for the pattern.
-- **A class written for dependency injection has one public constructor,
-  which takes its collaborators as interfaces and has no optional
-  parameter.** That is a service: made once, by a container or by the few
-  lines of `new` that stand in for one, and holding what it works with.
-  Its parameters are in the order of *Types and APIs*, the options first:
-  `Thing(options, heap, providers)`. An optional one that makes a
-  collaborator where none is given hides a choice, and two objects meant
-  to share one each get their own; tests take theirs from a helper in the
-  test project. The exception is a parameter most callers have nothing to
-  give and that is awkward to pass any other way, a table of delegates no
-  settings file can hold, `conditions = null`: it comes last, with its
-  reason in its `<param>`.
-  - **No other class is held to it.** One made for each use around what
-    its caller already has, a file over a stream, a reader over a buffer,
-    follows the platform's habits, `leaveOpen = false` among them.
-- **A library's public surface is the least its callers need.** A public
-  member is a promise to every later version, and what was never public
-  can be changed for nothing.
-  - **A type starts `internal`** and is made `public` for a caller that
-    exists; tests and benchmarks reach it through `InternalsVisibleTo`.
-  - **What a consumer may replace is an interface of the calls it makes,
-    and no more**, often one method (`IThingHeap.Rent`); the class that
-    ships implements it and keeps the rest as its own. A boundary leaks
-    where the consumer calls the class's `protected` or `internal`
-    members, or is handed pieces, a provider, a key, a list, that it only
-    hands back.
-  - **Before a library's first release without a label its surface is
-    reviewed whole**, in a change of its own: every public type and member
-    is listed, each is kept for a caller that can be named, and the rest
-    is made internal. [`../../delivery/delivery.md`](../../delivery/delivery.md),
-    *A release with a label*, has when; a program nothing references is
-    not held to it.
+- **A library's public surface is the least its callers need**: a public
+  member is a promise to every later version. A type starts `internal` and
+  is made `public` for a caller that exists. What a consumer may replace is
+  an interface of the calls it makes, often one method, and the class that
+  ships keeps the rest. It leaks where the consumer calls `protected` or
+  `internal` members, or is handed pieces it only hands back. The whole is
+  reviewed before the first release without a label,
+  [`../../delivery/delivery.md`](../../delivery/delivery.md).
 - **Never expose the persistence schema.** Queries return DTOs or projections;
   entities stay behind the boundary.
 - **The core knows no transport and no storage.** Where a type lives, what
@@ -119,17 +96,11 @@ Metrics and spans:
   well-known domain exception that the pipeline translates — in ASP.NET Core, an
   `IExceptionHandler` producing `ProblemDetails`. Pick one style per component
   and keep to it. Everything else throws a specific domain type such as
-  `ServerConnectionTimeoutException`, never bare `Exception`.
-- **The exceptions of one component share an abstract base named for
-  it**, unless two of them are far enough apart that nobody would catch
-  them together. A caller then catches the base for "this component
-  failed in its own terms", a type added later breaks no caller, and the
-  name says where to look, as `SqlException` and `JsonException` do:
-  `ThingRuntimeException` over what running throws, and another over what
-  parsing throws where the two ship apart. Misuse by the caller stays the
-  platform's, `ArgumentException`, `InvalidOperationException`,
-  `ObjectDisposedException`, and what a host's own plug-in throws passes
-  through as it was thrown.
+  `ServerConnectionTimeoutException`, never bare `Exception`. The exceptions
+  of one component share an abstract base named for it, as `SqlException`
+  says where to look and is caught as one, unless no caller would catch
+  two of them together. Misuse by the caller stays the platform's:
+  `ArgumentException`, `ObjectDisposedException`.
 
 ## Waits, delays and timeouts
 
@@ -262,11 +233,8 @@ in can be the stack, a pool or a `byte[]`.
 | `Priority`, the lowest run first | `Order` | the platform's word (`IOrderedFilter.Order`), and it carries its direction |
 
 - **The platform's own term first**, where it has one: `Order`, `Pool`,
-  `Options`, `Builder`, `Factory`; and after it the one its libraries have
-  made familiar, `Usage` for what a thing is for (`AttributeUsage`,
-  `X509KeyUsageFlags`) and not `Use` or `Purpose`. A reader who knows the
-  word has that much less to learn.
-
+  `Options`, `Builder`, `Factory`. Then the one its libraries have made
+  familiar: `Usage` (`AttributeUsage`), not `Use` or `Purpose`.
 - **Look for a collision, in the platform's names and in ours.**
   `WorkingSet` already means a process's resident memory
   (`Process.WorkingSet64`). `Frame` means a stack frame. `BeginX`/`EndX`
@@ -294,12 +262,10 @@ in can be the stack, a pool or a `byte[]`.
   `context.Memory`. Where nothing narrower fits, a property takes its type's
   name, `public StateMemory StateMemory { get; }`, which C# resolves on
   purpose (the *Color Color* rule of its specification).
-- **A name mentions no concept its type does not show**, or what is inside
-  the type leaks into its surface. `HasSameIdentityAs(other)` on a type
-  with no `Identity` sends its reader looking for one: either the member
-  exists, or the name leaves it out, `IsEquivalentTo(other)`, and the
-  parameter's type says what is compared. A term the reader brings along
-  is no leak: `IsSubsetOf`, `StartsWith`.
+- **A name mentions no concept its type does not show or its reader does
+  not bring.** `HasSameIdentityAs(other)` on a type with no `Identity`
+  leaks what is inside; `IsEquivalentTo(other)` leaves it to the
+  parameter's type. `IsSubsetOf` and `StartsWith` are brought.
 - **A vocabulary taken from a domain is kept whole.** Types that mirror a
   language's keywords or a standard's terms keep them, even where an
   analyzer objects: a SQL parser's `Clause.Select`, `Clause.Case` and
@@ -457,47 +423,19 @@ sub-sections as nested classes — *Configuration*, below.
   in-memory list in `IAsyncEnumerable<T>`.
 - **Map explicitly.** Extension methods such as `entity.ToDto()`. No
   reflection-based mappers.
-- **A comparison looser than equality is a named method,
-  `IsEquivalentTo(other)`, and `Equals` is left alone.** `Equals`,
-  `IEquatable<T>` and `==` are what a collection finds and removes by, so
-  they say that one value may stand in for the other. Two connections to
-  one file may not: each has its own lifetime, and a list would remove
-  another owner's. The name says nothing of how the two are compared,
-  *Choosing a name*, rule 1.
-- **Parameters are ordered by how much of the call's meaning each
-  carries: first what would be in the method's name if it were split, last
-  what a caller could leave out.** Two tests give the two ends. Split the
-  method in thought into several: the parameter it would be split on is
-  part of its name, and leads. `Rent(usage, bytes)` splits into
-  `RentForState(bytes)` and `RentForFiles(bytes)`, never into
-  `Rent16(usage)`. And ask which parameter would be given a default first:
-  that one trails. Between the two ends:
-
-  | Place | What it is | Example |
-  |---|---|---|
-  | 1 | what selects the operation: a kind, a category, a mode; a constructor's options | `usage` |
-  | 2 | what it acts on: the subject, the collaborators | `block`, `heap` |
-  | 3 | what describes this one call: a quantity, a position, a length | `bytes` |
-  | 4 | what tunes it, and has a sensible default | `alignment`, `zeroed` |
-  | 5 | what the platform puts last | `out`, `params`, `CancellationToken` |
-
-  - **Two in one place are ordered by which is built on which**: the one
-    the other needs comes first, `(heap, store)` where the store that
-    ships takes a heap, `(connection, transaction)`. That is the order a
-    caller makes them in, so its arguments are read in the order of the
-    lines above the call; and *last made, first disposed* is the same list
-    read backwards.
-  - **Where neither is built on the other, the one more objects share, or
-    that lives longer, comes first**: a clock of the process before a store
-    of one request.
-  - **Where nothing separates them, one order is chosen and kept**
-    wherever the two meet. Never the alphabet: a rename would reorder
-    every signature.
-  - **A family of methods keeps one order**: `Rent(usage, bytes)`,
-    `Allocate(usage, bytes, alignment)`, `Free(usage, block, bytes)`. Who
-    has read one signature knows the rest.
-  - **The platform's order for a shape is kept**: `(array, index,
-    length)`, `(source, destination)`.
+- **Parameters run from what the call cannot be read without to what a
+  caller could leave out.** First what the method would be split on were
+  it several, a constructor's options among them: `Rent(usage, bytes)`
+  would be `RentForState(bytes)`, never `Rent16(usage)`. Then what it acts
+  on; then quantities and positions; then what has a default; then the
+  platform's tail, `out`, `params`, `CancellationToken`.
+  - **Peers go by which is built on which**, `(heap, store)`,
+    `(connection, transaction)`: the order a caller makes them in. Failing
+    that, the one shared more or living longer first; failing that, one
+    order kept wherever the two meet, never the alphabet, which a rename
+    reorders.
+  - **A family of methods keeps one order, and the platform's order for a
+    shape stands**: `(array, index, length)`, `(source, destination)`.
 - **A helper that works on one value is an extension on it.** The test: its
   first parameter is what it works on, and it uses nothing else of the class
   it sits in — a mapping, a query filter, a value read off one object. Not a
@@ -618,20 +556,11 @@ other files to learn why this one exists.
   and `ThingOptions.StoreOptions.PartitioningMode` for an enum only that
   sub-section uses — as deep as the tree goes. One file then holds every
   setting, its default and its reason, and a nested name never repeats the
-  outer one. A type used by more than one options class is not nested.
-- **What is bound from configuration is `XOptions`.** A class read from
-  `appsettings.json` or any JSON file of settings, and one in a place that
-  has the pattern already, a command line's parsed options, takes the
-  suffix, its nested types too: `ThingOptions.StoreOptions`. `Options` is
-  the platform's word for it (`IOptions<T>`, `JsonSerializerOptions`), and
-  a tree with both words has two for one thing. The file is still a
-  settings file and its keys settings: that is what a person edits.
-  - **A class that derives from one keeps its base's word**:
-    `ListSettings : CommandSettings`, where a library's base class ends in
-    `Settings`.
-  - **Nothing else is held to it.** A class that is neither bound nor in
-    such a place is named by *Choosing a name*, and may well be
-    `Settings`.
+  outer one. A type used by more than one options class is not nested. Every
+  class bound from configuration, a settings file or a command line is
+  `XOptions`, the platform's word (`IOptions<T>`), at any depth; one that
+  derives from a library's `...Settings` base keeps that word, and no other
+  class is held to it.
 - Connection strings live under `ConnectionStrings`, where every .NET host and
   tool expects them, never inside the section. The section carries a
   `ConnectionStringName` setting, resolved with `GetConnectionString(name)`,
