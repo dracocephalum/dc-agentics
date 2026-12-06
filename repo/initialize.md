@@ -90,7 +90,7 @@ the worse question.
       coding/where-facts-live.md one home per fact: doc comment, body, design document, README
       coding/command-line.md     a tool's commands, options, settings keys and files
       coding/measuring-speed.md  a change made for speed, and the measurement that shows it
-      coding/csharp/             coding rules, EF Core rules, unit-test rules, new-project, code-review
+      coding/csharp/             coding rules, and on a trigger of their own EF Core, unit tests, waits, names, JSON, gRPC; new-project, code-review
       coding/markdown/markdown-review.md
     .claude/skills/
       change-tracking/SKILL.md   Claude Code shim: /change-tracking new|find

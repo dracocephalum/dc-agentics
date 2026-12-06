@@ -324,8 +324,8 @@ properly.
 Prior art worth reading before assuming our shape is right:
 [Aaronontheweb/dotnet-skills](https://github.com/Aaronontheweb/dotnet-skills/tree/master/skills/csharp-coding-standards)
 splits general C# coding standards across several files. Ours is one
-`csharp-coding-rules.md`, with EF Core and unit tests split out because each has
-its own trigger.
+`csharp-coding-rules.md`, with EF Core, unit tests, waits and timeouts,
+choosing a name, JSON and gRPC split out because each has its own trigger.
 
 The distinction that matters is not file count but **what fires a load**. Their
 split is by topic within one subject, so a request about C# plausibly pulls
