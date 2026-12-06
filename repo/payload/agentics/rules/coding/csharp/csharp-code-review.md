@@ -55,12 +55,12 @@ banned-API list. The authority for each item is
 | `Database.Migrate()` at startup in a service that can run more than one instance | EF Core, Migrations | `issue` |
 | Scoped service injected into a singleton (captive dependency) | Design | `issue (blocking)` |
 | `IDisposable` created and not disposed / not `await using` | Design | `issue` |
-| A well-known pattern worn in part: a disposed object given out again, `Equals` or `==` on instances that cannot stand in for each other, an `Open` and `Close` nothing closes when the caller forgets | Design | `issue` |
+| A well-known pattern worn in part: a disposed object given out again, `Equals` or `==` on instances that cannot stand in for each other, an `Open` whose forgotten `Close` leaves the program wrong, with nothing to dispose | Design | `issue` |
 | A class written for dependency injection with two public constructors, its options not first, a concrete collaborator where an interface exists, or an optional parameter with no reason beside it | Design | `suggestion` |
 | In a library: a `public` member with no caller outside, an interface wider than its consumer calls, a consumer calling `protected` or `internal` members | Design | `suggestion` |
 | A component's several exceptions with no base of their own; misuse by the caller thrown as one of them | Design | `suggestion` |
 | A parameter a caller could leave out ahead of one the call cannot be read without, a collaborator ahead of the one it is built on, or an order that differs from a sibling's | Types and APIs | `suggestion` |
-| A class bound from configuration, a settings file or a command line not named `XOptions`, with no `...Settings` base | Conventions, Configuration | `suggestion` |
+| A new class bound from a configuration section and not named `XOptions`; never one that was already there | Conventions, Configuration | `nitpick` |
 | Pattern (Strategy, Factory, Mediator) with one implementation | Design | `question` |
 | MediatR added | Design | `issue (blocking)` — ConduitR |
 | Workaround, ordering constraint, lock, or arbitrary-looking literal with no comment saying why | Comments | `issue` |

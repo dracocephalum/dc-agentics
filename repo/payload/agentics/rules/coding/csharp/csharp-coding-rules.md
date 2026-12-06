@@ -44,7 +44,8 @@ Metrics and spans:
   injection. Keep abstractions small and domain-shaped.
 - **A class written for dependency injection, a service made once that
   holds what it works with, has one public constructor: its options first,
-  its collaborators as interfaces, no optional parameter.** Least of all
+  each collaborator by its interface where it has one, no optional
+  parameter.** Least of all
   one that makes a collaborator where none is given: two objects meant to
   share one then each get their own. A parameter most callers cannot give
   and no settings file can hold, a table of delegates, may be optional:
@@ -64,10 +65,11 @@ Metrics and spans:
     and `Return`; `IsEquivalentTo(other)` for a comparison looser than
     equality.
 
-  Bending the design to fit is priced by measuring,
-  [`../measuring-speed.md`](../measuring-speed.md). Where a forgotten call
-  leaves the program wrong, an `Open` with no `Close`, the design gives
-  way unless the measurement objects.
+  Changing a design so that a pattern fits may cost speed, and that cost
+  is measured, [`../measuring-speed.md`](../measuring-speed.md). Where a
+  call the caller forgets leaves the program wrong, an `Open` with no
+  `Close`, the design is changed to a pattern that cannot be forgotten,
+  unless the measurement shows it costs too much.
 - **Mediator via a library means ConduitR** (`ConduitR` +
   `ConduitR.DependencyInjection`; `ConduitR.Validation.FluentValidation` when
   validating). MIT-licensed. **Not MediatR**, which is commercially licensed
@@ -79,7 +81,7 @@ Metrics and spans:
   member is a promise to every later version. A type starts `internal` and
   is made `public` for a caller that exists. What a consumer may replace is
   an interface of the calls it makes, often one method, and the class that
-  ships keeps the rest. It leaks where the consumer calls `protected` or
+  ships keeps the rest. The surface leaks where the consumer calls `protected` or
   `internal` members, or is handed pieces it only hands back. The whole is
   reviewed before the first release without a label,
   [`../../delivery/delivery.md`](../../delivery/delivery.md).
@@ -97,9 +99,9 @@ Metrics and spans:
   `IExceptionHandler` producing `ProblemDetails`. Pick one style per component
   and keep to it. Everything else throws a specific domain type such as
   `ServerConnectionTimeoutException`, never bare `Exception`. The exceptions
-  of one component share an abstract base named for it, as `SqlException`
-  says where to look and is caught as one, unless no caller would catch
-  two of them together. Misuse by the caller stays the platform's:
+  of one component share an abstract base named for it, as `DbException` is
+  for every database provider: it says where to look and is caught as one.
+  Not where no caller would catch two of them together. Misuse by the caller stays the platform's:
   `ArgumentException`, `ObjectDisposedException`.
 
 ## Waits, delays and timeouts
@@ -262,10 +264,10 @@ in can be the stack, a pool or a `byte[]`.
   `context.Memory`. Where nothing narrower fits, a property takes its type's
   name, `public StateMemory StateMemory { get; }`, which C# resolves on
   purpose (the *Color Color* rule of its specification).
-- **A name mentions no concept its type does not show or its reader does
-  not bring.** `HasSameIdentityAs(other)` on a type with no `Identity`
-  leaks what is inside; `IsEquivalentTo(other)` leaves it to the
-  parameter's type. `IsSubsetOf` and `StartsWith` are brought.
+- **A name uses only concepts its type shows or every reader already
+  knows.** `HasSameIdentityAs(other)` on a type with no `Identity` leaks
+  what is inside; `IsEquivalentTo(other)` leaves it to the parameter's
+  type. `IsSubsetOf` and `StartsWith` use what every reader knows.
 - **A vocabulary taken from a domain is kept whole.** Types that mirror a
   language's keywords or a standard's terms keep them, even where an
   analyzer objects: a SQL parser's `Clause.Select`, `Clause.Case` and
@@ -428,7 +430,8 @@ sub-sections as nested classes — *Configuration*, below.
   it several, a constructor's options among them: `Rent(usage, bytes)`
   would be `RentForState(bytes)`, never `Rent16(usage)`. Then what it acts
   on; then quantities and positions; then what has a default; then the
-  platform's tail, `out`, `params`, `CancellationToken`.
+  platform's tail, `out`, `params`, `CancellationToken`. An extension's
+  `this` parameter stands before all of them.
   - **Peers go by which is built on which**, `(heap, store)`,
     `(connection, transaction)`: the order a caller makes them in. Failing
     that, the one shared more or living longer first; failing that, one
@@ -556,11 +559,12 @@ other files to learn why this one exists.
   and `ThingOptions.StoreOptions.PartitioningMode` for an enum only that
   sub-section uses — as deep as the tree goes. One file then holds every
   setting, its default and its reason, and a nested name never repeats the
-  outer one. A type used by more than one options class is not nested. Every
-  class bound from configuration, a settings file or a command line is
-  `XOptions`, the platform's word (`IOptions<T>`), at any depth; one that
-  derives from a library's `...Settings` base keeps that word, and no other
-  class is held to it.
+  outer one. A type used by more than one options class is not nested. A new
+  class bound from a configuration section is named `XOptions`, the
+  platform's word (`IOptions<T>`), at any depth. One already named
+  `XSettings` is no finding, and is renamed only alongside other work on
+  it. A class that is not bound from configuration takes the name that
+  fits it.
 - Connection strings live under `ConnectionStrings`, where every .NET host and
   tool expects them, never inside the section. The section carries a
   `ConnectionStringName` setting, resolved with `GetConnectionString(name)`,
