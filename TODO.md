@@ -23,6 +23,15 @@ when they have a closing condition.
       the test, and the rules file pointing at them. Ship `dotnet-ef` in
       `.config/dotnet-tools.json` at the same time, pinned to the EF version
       in `Directory.Packages.props`.
+- [ ] **A public repository's `SECURITY.md` and `CONTRIBUTING.md` have no
+      rule.** The first says where a vulnerability is reported in private,
+      the host's own private reporting or an address, and not in an issue;
+      the second whether changes from others are taken, and what one must
+      hold to, with what may never be in a pull request. The host shows
+      each to a visitor where it is needed. Not decided: whether a
+      repository with one author wants either, and whether a template is
+      shipped. Close by: a line in `source-control/github.md`, under
+      making a repository public, or the decision that there is none.
 - [ ] **`python-new-project.md`** when the first Python component arrives —
       shape already decided in `machine/python.md`.
 - [ ] **`dotnet-outdated-tool`** as a further entry in
