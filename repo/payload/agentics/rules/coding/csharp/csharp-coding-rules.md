@@ -149,10 +149,23 @@ loop, or the reader of a stream or a subscription, follow
 
 ### Choosing a name
 
-The rules above say how a name is spelled. Which name to give is in
-[csharp-choosing-names.md](csharp-choosing-names.md): follow it before the
-name of a type, a public or shared member, an enum, a bool or a setting is
-settled, and before one is renamed.
+The rules above say how a name is spelled; five more say which name:
+
+1. Name a thing for what it is, by its term of art.
+2. Name a value for the question its reader asks of it.
+3. Qualify a noun only where it has more than one reading, with the word
+   that says which.
+4. A name derived from another adds one affix per role, the same
+   everywhere.
+5. A rename covers every use in the same change.
+
+Each is defined, with its tests and examples, in
+[csharp-choosing-names.md](csharp-choosing-names.md), and these are only
+its headings. Follow it before the name of a type, a public or shared
+member, an enum, a bool or a setting is settled, and before one is renamed.
+It also holds what the five do not say: the first word of a bool, the zero
+value of an enum, a word that is both verb and noun, and a vocabulary taken
+from a domain.
 
 ## One type per file, and the feature file
 
