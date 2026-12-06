@@ -166,17 +166,8 @@ and reported before anything is changed:
 
 **And once it is public:** the ruleset above is applied where the plan
 refused it, and secret scanning with push protection is switched on, which
-the host gives a public repository for nothing. Two files are added where
-they are wanted, each a few lines, which the host shows a visitor where
-each is needed:
-
-- **`SECURITY.md`**: where a vulnerability is reported in private, the
-  host's own private reporting or an address, and not in an issue.
-- **`CONTRIBUTING.md`**: whether changes from others are taken, and what
-  one must hold to: the repository's rules, and what may never be in a
-  pull request, another's sources under terms that forbid it say.
-
-Making it public, and each of those settings, is the user's to do.
+the host gives a public repository for nothing. Making it public, and
+each of those settings, is the user's to do.
 
 Verified: the shipped file was applied unchanged to a public repository and
 `GET /repos/{owner}/{repo}/rules/branches/main` listed all four rules in
