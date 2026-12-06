@@ -560,11 +560,12 @@ other files to learn why this one exists.
   sub-section uses — as deep as the tree goes. One file then holds every
   setting, its default and its reason, and a nested name never repeats the
   outer one. A type used by more than one options class is not nested. A new
-  class bound from a configuration section is named `XOptions`, the
-  platform's word (`IOptions<T>`), at any depth. One already named
-  `XSettings` is no finding, and is renamed only alongside other work on
-  it. A class that is not bound from configuration takes the name that
-  fits it.
+  class bound from configuration, an application's settings or a tool's
+  settings file, or holding a command line's parsed values, is named
+  `XOptions`, the platform's word (`IOptions<T>`), at any depth. One
+  already named `XSettings` is no finding, and is renamed only alongside
+  other work on it; one whose library gives it a `...Settings` base keeps
+  that word. Any other class takes the name that fits it.
 - Connection strings live under `ConnectionStrings`, where every .NET host and
   tool expects them, never inside the section. The section carries a
   `ConnectionStringName` setting, resolved with `GetConnectionString(name)`,

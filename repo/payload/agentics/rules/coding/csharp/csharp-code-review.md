@@ -60,7 +60,7 @@ banned-API list. The authority for each item is
 | In a library: a `public` member with no caller outside, an interface wider than its consumer calls, a consumer calling `protected` or `internal` members | Design | `suggestion` |
 | A component's several exceptions with no base of their own; misuse by the caller thrown as one of them | Design | `suggestion` |
 | A parameter a caller could leave out ahead of one the call cannot be read without, a collaborator ahead of the one it is built on, or an order that differs from a sibling's | Types and APIs | `suggestion` |
-| A new class bound from a configuration section and not named `XOptions`; never one that was already there | Conventions, Configuration | `nitpick` |
+| A new class bound from configuration, or holding a command line's parsed values, and not named `XOptions`; never one that was already there or has a `...Settings` base | Conventions, Configuration | `nitpick` |
 | Pattern (Strategy, Factory, Mediator) with one implementation | Design | `question` |
 | MediatR added | Design | `issue (blocking)` — ConduitR |
 | Workaround, ordering constraint, lock, or arbitrary-looking literal with no comment saying why | Comments | `issue` |
