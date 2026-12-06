@@ -74,17 +74,21 @@ Metrics and spans:
     names of a pattern that does fit, `Rent` and `Return`, gives back what
     was lost, a `Use(action)` that closes whatever happens, and says why
     where a reader looks for the pattern.
-- **A class a container makes has one public constructor, which takes its
-  collaborators as interfaces and has no optional parameter.** It holds
-  whether a container or a line of `new` does the wiring, so that the
-  second can become the first unchanged. Its parameters are in the order
-  of *Types and APIs*, the options first: `Thing(options, heap,
-  providers)`. An optional one that makes a collaborator where none is
-  given hides a choice, and two objects meant to share one each get their
-  own; tests take theirs from a helper in the test project. The exception
-  is a parameter most callers have nothing to give and that is awkward to
-  pass any other way, a table of delegates no settings file can hold,
-  `conditions = null`: it comes last, with its reason in its `<param>`.
+- **A class written for dependency injection has one public constructor,
+  which takes its collaborators as interfaces and has no optional
+  parameter.** That is a service: made once, by a container or by the few
+  lines of `new` that stand in for one, and holding what it works with.
+  Its parameters are in the order of *Types and APIs*, the options first:
+  `Thing(options, heap, providers)`. An optional one that makes a
+  collaborator where none is given hides a choice, and two objects meant
+  to share one each get their own; tests take theirs from a helper in the
+  test project. The exception is a parameter most callers have nothing to
+  give and that is awkward to pass any other way, a table of delegates no
+  settings file can hold, `conditions = null`: it comes last, with its
+  reason in its `<param>`.
+  - **No other class is held to it.** One made for each use around what
+    its caller already has, a file over a stream, a reader over a buffer,
+    follows the platform's habits, `leaveOpen = false` among them.
 - **A library's public surface is the least its callers need.** A public
   member is a promise to every later version, and what was never public
   can be changed for nothing.

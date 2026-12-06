@@ -56,7 +56,7 @@ banned-API list. The authority for each item is
 | Scoped service injected into a singleton (captive dependency) | Design | `issue (blocking)` |
 | `IDisposable` created and not disposed / not `await using` | Design | `issue` |
 | A well-known pattern worn in part: a disposable that is given out again, an `Equals` that is not equality, an `IEnumerable` that reads once; or an `Open` and `Close` with nothing that closes when the caller forgets | Design | `issue` |
-| A class a container makes with two public constructors, a collaborator taken as a concrete class where an interface exists, or an optional parameter with no reason beside it | Design | `suggestion` |
+| A class written for dependency injection with two public constructors, a collaborator taken as a concrete class where an interface exists, or an optional parameter with no reason beside it | Design | `suggestion` |
 | In a library: a `public` type or member with no caller outside the assembly, an interface wider than what its consumer calls, or a consumer that calls `protected` or `internal` members or is handed pieces it only hands back | Design | `suggestion` |
 | A component with several exceptions of its own and no base for them; misuse by the caller thrown as one of them | Design | `suggestion` |
 | `Equals`, `IEquatable<T>` or `==` on a type whose instances cannot stand in for each other, where a named `IsEquivalentTo` was meant | Types and APIs | `issue` |
