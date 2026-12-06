@@ -141,12 +141,42 @@ commit to the default branch, [`source-control.md`](source-control.md)) plus
 the agent guardrails; report the branch as **unprotected**, never as
 protected.
 
-**Before a repository is made public**, for this or any other reason, and
-where it has a pipeline that publishes: its packages do not become public
-with it, but one it first publishes afterwards starts public, and one
-check says which, before and after.
-[`../delivery/github.md`](../delivery/github.md), *A package's visibility
-is its own*, has it.
+**Before a repository is made public**, for this or any other reason:
+everything the host keeps of it becomes readable, not only its files. Each
+of these is read as the tree is, by [`../security-reminders.md`](../security-reminders.md),
+and reported before anything is changed:
+
+- **Every commit, its content and its message**: the secret scan over the
+  history, `gitleaks git .`, and the privacy sweep over
+  `git rev-list --all`. A file since deleted is still there.
+- **The text of every pull request, issue and comment**, review comments
+  among them.
+- **The logs of pipeline runs the host still keeps**, some ninety days:
+  `gh run view <id> --log`, for a token printed unmasked or a path of a
+  machine.
+- **Whether a stranger can build it.** A package read from a registry
+  that asks for a token, or a private one, fails for a visitor and for a
+  pull request from a fork; where that is accepted, the `README.md` says
+  what a build needs.
+- **Its packages**, where it has a pipeline that publishes: they do not
+  become public with it, but one it first publishes afterwards starts
+  public, and one check says which, before and after.
+  [`../delivery/github.md`](../delivery/github.md), *A package's
+  visibility is its own*, has it.
+
+**And once it is public:** the ruleset above is applied where the plan
+refused it, and secret scanning with push protection is switched on, which
+the host gives a public repository for nothing. Two files are added where
+they are wanted, each a few lines, which the host shows a visitor where
+each is needed:
+
+- **`SECURITY.md`**: where a vulnerability is reported in private, the
+  host's own private reporting or an address, and not in an issue.
+- **`CONTRIBUTING.md`**: whether changes from others are taken, and what
+  one must hold to: the repository's rules, and what may never be in a
+  pull request, another's sources under terms that forbid it say.
+
+Making it public, and each of those settings, is the user's to do.
 
 Verified: the shipped file was applied unchanged to a public repository and
 `GET /repos/{owner}/{repo}/rules/branches/main` listed all four rules in
