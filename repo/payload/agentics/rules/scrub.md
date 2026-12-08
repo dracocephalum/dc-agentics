@@ -139,21 +139,25 @@ under review. The rule and its one test — is the name already in the tracked
 files — are in [`security-reminders.md`](security-reminders.md), *Names that
 are not yours to publish*.
 
-**And private dealings, where there is derived work.** A repository says
-what another party publishes and how it reads that, and never that
-something was asked or answered in private
-([`derived-work.md`](derived-work.md), step 1). A sweep of the documents
-and of the commit messages for the wording that gives it away:
+**And communications, when `publish-safe` is `true`.** A repository cites
+what another party publishes, and says nothing of what passed between that
+party and its owner: [`security-reminders.md`](security-reminders.md),
+*Communications that are not yours to publish*. A sweep of the tracked
+files and of the commit messages of every branch, for the wording that
+gives one away:
 
-    dealings='(settled|confirmed|agreed|cleared|approved|arranged) (with|by) [A-Z]|(told|wrote|emailed|asked) (us|them)|their (answer|reply|approval|permission)|permission from [A-Z]'
-    git grep -nE "$dealings" -- '*.md' ':!agentics'
-    git log --format='%h %B' | grep -nE "$dealings"
+    said='(settled|confirmed|agreed|cleared|approved|arranged|discussed) (with|by) |they (agreed|confirmed|approved|allowed|answered|replied|said|told)|(told|wrote|emailed|asked) (us|them)|their (answer|reply|approval|permission|consent|email|letter)|permission (from|of) |(gave|granted) (us )?permission|go-ahead'
+    git grep -niE "$said" -- . ':!agentics'
+    git log --all -i -E --grep="$said" --format='%h %s'
 
-Most of what it prints is ordinary prose, a reference "confirmed with" a
-tool: a line is a finding where it speaks of another party's dealings
-with this repository. The text of change requests and tickets is read
-the same way, on the host. A finding in a commit message or on the host
-cannot be mended by a change to a file, and is reported as such.
+Most of what it prints is ordinary prose, a figure "confirmed by" a test:
+a line is a finding where it speaks of what passed between the owner and
+another party, or gives that party a stance it has not published. The
+text of change requests and tickets is read the same way, on the host. A
+finding in a commit message or on the host cannot be mended by a change
+to a file, and is reported as such. A detail the owner allowed is found
+with the rest, and nothing in the repository says it was allowed: the
+owner's word settles that finding, never a mark in the file.
 
 ### 6. `.agentics.yaml` still tells the truth
 
@@ -533,6 +537,6 @@ It prints nothing when the marks stand. What it prints is one of five:
 | `no project names a licence file` | a package built from the component would carry the licence identifier every package gets |
 | `tagged <tag>, outside <path>` | a derived file has left its component, or a component was added and not declared. Where the file is a test that spells the tag out, the test is mended to take it from the tool |
 
-Not checked here, and read in a review: that what was settled is
-recorded, that the original is fetched by a hash and held nowhere, and
-that the package says it is unofficial.
+Not checked here, and read in a review: that the terms and the
+repository's reading of them are recorded, that the original is fetched
+by a hash and held nowhere, and that the package says it is unofficial.

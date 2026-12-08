@@ -31,24 +31,19 @@ each*).
 - **What is recorded is what they publish, and the repository's reading
   of it**: in the plan until the package is built, and from then in
   `DESIGN.md`, where the split of the terms is described. Their
-  published terms are cited, and what those are taken to allow is said
-  as the repository's own reading. That stands by itself, and anyone
-  can check it.
-- **That anything was asked or answered in private is recorded
-  nowhere**: not what was written, not what came of it, and not that
-  there was an exchange. No tracked file, commit message, change
-  request or ticket says it. "Settled with them", "confirmed by them"
-  and "they agreed" each do. Said of a party that has published no such
-  thing, it also reads as their approval of the work, which the work
-  does not have. The owner keeps what was written, outside the
-  repository.
+  published terms are cited, what those are taken to allow is said as
+  the repository's own reading, and the decision to publish as the
+  owner's. The standing their terms give the work, "unofficial" for one,
+  is said in their word. That stands by itself, and anyone can check it.
+- **Nothing of a communication with them is recorded**, not even that
+  there was one, and no wording gives them a stance they have not
+  published: [`security-reminders.md`](security-reminders.md),
+  *Communications that are not yours to publish*. The repository's own
+  decisions and reasons are still recorded in full.
 - **A decision that what they publish does not carry is not an
   agent's.** It stops and asks, and writes down what the owner then
-  decides, as the repository's decision and with the published terms as
-  its only source.
-- **The repository's own decisions and reasons are still recorded in
-  full**, interim ones and those given up among them. This narrows what
-  is said of another party, and nothing else.
+  decides as the owner's decision, claiming no more for the published
+  terms than they say.
 - **"Terms" is more than copyright.** What they say of export, of the use
   of their name, and of what the work may be used for is read with the
   rest.
@@ -157,7 +152,7 @@ place of an identifier, and the toolchain's file under
 
 | Finding | Rule |
 |---|---|
-| derived work committed or packed with nothing recorded of what was settled | step 1 |
+| derived work committed or packed with nothing recorded of the terms it is published under | step 1 |
 | their original committed, or packed | step 2 |
 | the original fetched without a committed hash | step 2 |
 | a derived file outside its component, or the repository's own code inside it that could stand outside | step 3 |
