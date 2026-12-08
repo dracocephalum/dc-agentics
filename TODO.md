@@ -52,11 +52,21 @@ when they have a closing condition.
       both convergence proofs; the sync script against a target with local
       rows, an exclusion, and a second run that changes nothing; the sync
       against a target that lists no toolchain, which loses the .NET rows
-      and no other. What has no test yet: an initialization and the
-      adoption of a toolchain as they are now, each with an entry of its
-      own under *Toolchains* below; a component removed from a category
-      map; the sync on a platform other than Windows, which needs the
-      runner matrix in the CI group below. Close by: run each on a
+      and no other; an initialization with no toolchain, on 2026-12-09,
+      from an empty folder to the last stage with source-control mode
+      `local`, no tracker and no licence, then the sync's plan and two
+      applies against it, of which the first changed nothing but the
+      recorded commit and the second nothing at all. That target was never
+      committed, so the sync, which refuses a tree that is not clean, was
+      run with its files hidden from `git status` by a local exclude, and
+      the result compared by hashing the tree. What has no test yet: an
+      initialization with .NET and the adoption of a toolchain as they are
+      now, each with an entry of its own under *Toolchains* below; of an
+      initialization with no toolchain, the host's settings, a licence
+      other than `none`, and a repository of documents that later adopts
+      a toolchain; a component removed from a category map; the sync on a
+      platform other than Windows, which needs the runner matrix in the CI
+      group below. Close by: run each on a
       throwaway repository and record the result here or as a ticket.
 
 ## Toolchains
