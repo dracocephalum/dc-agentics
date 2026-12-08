@@ -7,7 +7,8 @@ repository:
   # repo/payload/agentics/rules/security-reminders.md, "Names that are not yours
   # to publish". This repository is public: other repositories - the reference
   # repositories the procedures are tested against included - are referred to
-  # by role, never by name.
+  # by role, never by name, and nothing says what passed between the owner and
+  # another party ("Communications that are not yours to publish", same file).
   publish-safe: true
   # What builds here: nothing. The toolkit ships every toolchain's files and
   # is built with none of them, which makes it the one repository that lists

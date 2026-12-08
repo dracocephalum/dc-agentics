@@ -29,7 +29,7 @@ the worse question.
 | Namespace prefix | ask — e.g. `Contoso`; never invent one |
 | One-line purpose | ask — lands in `AGENTS.md` and `README.md`; never invent one |
 | Toolchains | .NET; the only one supported today, so it is not a question. Recorded as a list, `repository.toolchains` |
-| Publish-safe | `true` — other repositories, projects, customers, systems and people are referred to by role; `false` only when the user says the repository will never be public; [`settings.md`](settings.md) |
+| Publish-safe | `true` — other repositories, projects, customers, systems and people are referred to by role, and no communication with one is recorded; `false` only when the user says the repository will never be public; [`settings.md`](settings.md) |
 | Source-control mode | `local` — `auto`, `local`, or `manual`; [`settings.md`](settings.md) |
 | Change tracking | ask — GitHub Issues, yes or no; `none` means branch names and PR titles carry no ticket; [`settings.md`](settings.md) |
 | Licence | `none` — recorded, summarised, and left as a decision in `TODO.md`; [`settings.md`](settings.md) |
