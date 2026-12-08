@@ -80,7 +80,12 @@ Transform the copy:
 2. Delete the layout variant that does not apply (standalone or monorepo), and
    the surrounding `==== variant ====` comments. A repository with no
    toolchain keeps the standalone variant, which is then the three folders
-   every repository has. **Take one adjoining blank
+   every repository has, and gains one row above them, since nothing else
+   in the file says where the documents are:
+
+       | `docs/` | the documents, a folder for each subject once there are several; each folder's `README.md` is its map |
+
+   **Take one adjoining blank
    line with each comment.** Every variant comment sits with a blank line
    either side, so removing the line alone leaves two consecutive blanks —
    MD012, which stage 5 then reports against a file you have no reason to

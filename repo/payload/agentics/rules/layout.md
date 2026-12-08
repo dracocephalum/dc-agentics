@@ -177,11 +177,10 @@ repository holds documents — notes, guides, rules — and builds nothing.
 - **A document that a host or a tool reads at a path of its own stays at
   that path**, whatever the two bullets above say.
 - **The day it is to build something, it adopts a toolchain**: *Adopting a
-  toolchain* below. The layout mode and the namespace prefix are asked
-  then, and written to `.agentics.yaml` before the first component; the
-  sections *Code intelligence* and *Building and testing*, which its
-  `AGENTS.md` was written without, come from
-  `agentics/templates/root-AGENTS.md` with the toolchain's parts.
+  toolchain* below, which has what is done *from a repository of
+  documents*. The layout mode and the namespace prefix are asked then, and
+  `AGENTS.md` and `README.md` are brought to what a repository that builds
+  has.
 
 ## The toolkit's rules and the repository's
 
@@ -441,6 +440,35 @@ a change of its own, from a clean tree.
    component* above.
 7. **Verify**: the toolchain's build and tests, and a scrub, whose checks 6
    and 13 compare the list with the code and with the root.
+
+**From a repository of documents**, whose list was empty
+(*A repository of documents* above), four things more, after step 3 and
+before step 4. They are what its initialization left out because nothing
+was built:
+
+- **The layout mode and the namespace prefix are asked**, as an
+  initialization asks them, and written to `repository.layout` and
+  `repository.namespace`. Neither is taken from what was recorded:
+  `standalone` and an empty prefix were set there, not chosen.
+- **`AGENTS.md` gets back what it was written without.** The sections *Code
+  intelligence* and *Building and testing* are taken from
+  `agentics/templates/root-AGENTS.md` and put at its end, in that order;
+  step 5 then fills them. Where the mode is `monorepo`, the layout variant
+  is swapped as well: the monorepo variant of the template in place of the
+  standalone table, its folder rows trimmed to the categories that exist,
+  and the row for `docs/` kept.
+- **`README.md` takes the variant of the mode** from
+  `agentics/templates/root-README.md`, in place of the `DOCUMENTS` one. What
+  that variant said of the documents is kept, as a section of the new one:
+  they are still there.
+- **The Serena project file** that the section brought back names,
+  `.serena/project.yml`, is written with the toolchain's language named,
+  for .NET `serena project create --language csharp`. Where `serena` is not
+  installed, the command goes in `TODO.md` and the adoption goes on.
+
+The documents stay where they are. This is not the conversion of a
+standalone repository to a monorepo: there is no component to move, so
+whichever mode is chosen is written directly.
 
 Dropping a toolchain is the same in reverse and is never done in passing:
 its code first, then its root files, its rows, its parts and its place on

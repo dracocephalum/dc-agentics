@@ -43,7 +43,7 @@
 | `docs/rules/` | this repository's own rules; `AGENTS.md` there is their index |
 | `.claude/skills/` | Claude Code shims; the toolkit's are replaced by a sync, a shim of the same name included |
 
-<!-- ==== MONOREPO variant - delete if this is standalone ==== -->
+<!-- ==== MONOREPO variant - delete if this is standalone, or lists no toolchain ==== -->
 
 ## What is in here
 
