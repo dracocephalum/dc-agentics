@@ -96,9 +96,9 @@ name, and the answers are its values.
 - **A third answer makes an enum, never a second bool.** `IsOnStack` and
   `IsOpen` side by side would allow four states where three exist.
 - **Two questions are two values**, even when their answers look alike.
-  `LocalBufferPlacement` and `BufferSource` share `Stack` and `Arena`; the first
-  is the host's choice, read once by a context, the second an instruction,
-  read on every call and changed as calls nest.
+  `LocalBufferPlacement` and `BufferSource` share `Stack` and `Arena`; the
+  first is the host's choice, read once by a context, the second an
+  instruction, read on every call and changed as calls nest.
 - **Zero is the value a reader gets without choosing**: `default(T)`, an
   unset field, a new array, a property missing from the JSON. So it is the
   one that is safe to get by accident.
