@@ -86,7 +86,9 @@ bodies of tickets, change requests and review comments.
   "cleared", "endorsed", "settled with them", "confirmed by them" and "they
   agreed" each say the party stands behind the work. Where what it
   publishes gives the work a standing, "unofficial" for one, that is the
-  word used.
+  word used. Saying that the work is not the party's, and is not
+  supported, reviewed or endorsed by it, is the repository speaking of
+  itself, and is always allowed.
 - **The repository's own decisions and reasons are recorded in full**,
   interim ones and those given up among them. "Published on this reading
   of these terms" is the owner's decision, and no communication.

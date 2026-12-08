@@ -146,7 +146,7 @@ party and its owner: [`security-reminders.md`](security-reminders.md),
 files and of the commit messages of every branch, for the wording that
 gives one away:
 
-    said='(settled|confirmed|agreed|cleared|approved|arranged|discussed) (with|by) |they (agreed|confirmed|approved|allowed|answered|replied|said|told)|(told|wrote|emailed|asked) (us|them)|their (answer|reply|approval|permission|consent|email|letter)|permission (from|of) |(gave|granted) (us )?permission|go-ahead'
+    said='(settled|confirmed|agreed|cleared|approved|arranged|discussed) (with|by) |they (agreed|confirmed|approved|allowed|answered|replied|said|told)|(told|wrote|emailed|asked) (us|them)|their (answer|reply|approval|permission|consent|email|letter)|permission (from|of) |(gave|granted) (us )?permission|their go-ahead|go-ahead (from|of|by) |(gave|got|had|given) (us )?(the|a|their) go-ahead'
     git grep -niE "$said" -- . ':!agentics'
     git log --all -i -E --grep="$said" --format='%h %s'
 

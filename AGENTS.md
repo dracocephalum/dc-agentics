@@ -143,7 +143,9 @@ somewhere the surrounding context no longer holds.
   to GitHub alike. Examples use `Contoso`. This is `publish-safe` in
   `.agentics.yaml`; the rule and its test are in
   [`repo/payload/agentics/rules/security-reminders.md`](repo/payload/agentics/rules/security-reminders.md),
-  *Names that are not yours to publish*.
+  *Names that are not yours to publish*. The same setting keeps a
+  communication with another party out of all of it: *Communications that
+  are not yours to publish*, in the same file.
 - **No assumed toolchain.** Don't assume a package manager, shell, OS, or editor
   unless the file explicitly scopes itself to one. State the assumption if you
   make it.
