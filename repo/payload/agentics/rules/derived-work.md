@@ -28,11 +28,27 @@ each*).
 - **It is the user's to do, and no agent's.** An agent that finds derived
   work with nothing recorded stops and asks, and does not add such a
   project to a pipeline.
-- **What was settled is recorded in the repository's own words**, with
-  the other party's published rules as its source: in the plan until the
-  package is built, and from then in `DESIGN.md`, where the split of the
-  terms is described. What they wrote in private is not quoted, there or
-  anywhere.
+- **What is recorded is what they publish, and the repository's reading
+  of it**: in the plan until the package is built, and from then in
+  `DESIGN.md`, where the split of the terms is described. Their
+  published terms are cited, and what those are taken to allow is said
+  as the repository's own reading. That stands by itself, and anyone
+  can check it.
+- **That anything was asked or answered in private is recorded
+  nowhere**: not what was written, not what came of it, and not that
+  there was an exchange. No tracked file, commit message, change
+  request or ticket says it. "Settled with them", "confirmed by them"
+  and "they agreed" each do. Said of a party that has published no such
+  thing, it also reads as their approval of the work, which the work
+  does not have. The owner keeps what was written, outside the
+  repository.
+- **A decision that what they publish does not carry is not an
+  agent's.** It stops and asks, and writes down what the owner then
+  decides, as the repository's decision and with the published terms as
+  its only source.
+- **The repository's own decisions and reasons are still recorded in
+  full**, interim ones and those given up among them. This narrows what
+  is said of another party, and nothing else.
 - **"Terms" is more than copyright.** What they say of export, of the use
   of their name, and of what the work may be used for is read with the
   rest.

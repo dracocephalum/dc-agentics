@@ -139,6 +139,22 @@ under review. The rule and its one test — is the name already in the tracked
 files — are in [`security-reminders.md`](security-reminders.md), *Names that
 are not yours to publish*.
 
+**And private dealings, where there is derived work.** A repository says
+what another party publishes and how it reads that, and never that
+something was asked or answered in private
+([`derived-work.md`](derived-work.md), step 1). A sweep of the documents
+and of the commit messages for the wording that gives it away:
+
+    dealings='(settled|confirmed|agreed|cleared|approved|arranged) (with|by) [A-Z]|(told|wrote|emailed|asked) (us|them)|their (answer|reply|approval|permission)|permission from [A-Z]'
+    git grep -nE "$dealings" -- '*.md' ':!agentics'
+    git log --format='%h %B' | grep -nE "$dealings"
+
+Most of what it prints is ordinary prose, a reference "confirmed with" a
+tool: a line is a finding where it speaks of another party's dealings
+with this repository. The text of change requests and tickets is read
+the same way, on the host. A finding in a commit message or on the host
+cannot be mended by a change to a file, and is reported as such.
+
 ### 6. `.agentics.yaml` still tells the truth
 
 It records what was chosen at initialization. A repository drifts away from it
