@@ -31,7 +31,7 @@ repository:
 
 organization:
   # The organization this repository belongs to - agentics/rules/organization/organization.md,
-  # "A repository that belongs to one". Both empty where it belongs to none, or where the
+  # "A repository that belongs to one". Both empty where it belongs to none; the name alone where the
   # organization has no rules of its own. The rules are read at their address and never copied here.
   name: ""                            # the organization's name on the host
   rules: ""                           # the address of its rules; in the organization's own repository, the path docs/organization.md

@@ -210,8 +210,12 @@ than one:
 
 The root `README.md` there describes the repository, the `DOCUMENTS`
 variant, and says in its first lines that the organization's front page is
-the profile and where that file is. Both templates stay under
-`agentics/templates/`, as every template does.
+the profile and where that file is. Its table, and the layout table of
+`AGENTS.md`, each gain a row for the folder the profile is in, on GitHub:
+
+    | `profile/` | the organization's front page, `README.md` there; shown by the host, so every link in it is a whole address |
+
+Both templates stay under `agentics/templates/`, as every template does.
 
 ## 2. Serena project config — automatic, non-blocking
 

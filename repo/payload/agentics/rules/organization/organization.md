@@ -92,8 +92,8 @@ It refers to the organization's rules, and holds no copy of them.
 
 - **`.agentics.yaml` names them**: `organization.name`, and
   `organization.rules`, the address of the document. Both are empty in a
-  repository that belongs to none, or whose organization has no such
-  repository.
+  repository that belongs to none; the name stands alone where the
+  organization has no such repository, and there is then no row.
 - **`AGENTS.md` has a row for them, outside the block**, in the second
   table that no sync touches ([`../layout.md`](../layout.md), *The
   toolkit's rules and the repository's*):
@@ -156,19 +156,24 @@ behaves.
   the move: links, a status badge, what a package says of where it comes
   from. The old address still leads there, and nothing should come to
   depend on that.
+- **It then says where it belongs**, in the change request that changes
+  the addresses: the two settings and the row of *A repository that
+  belongs to one*, and a line in its `README.md`. Its row in the
+  organization's profile is a change to the organization's repository.
 - **In order**: the organization's default for packages; the move; the
-  addresses; the first deploy, watched; the list of packages. A
+  addresses, and where it belongs; the first deploy, watched; the list of
+  packages. A
   repository that reads the moved one's packages follows, with the new
   registry's address and its lock files written again.
 
 ## A repository begun again
 
 A repository whose history holds what is not to be published is not made
-public, and its history is not rewritten: what a host has once been given,
-commits it keeps for its change requests and the text of those requests
-among it, stays reachable. It is begun again as a new repository, which is
-also the only way `publish-safe` goes from `false` to `true`
-([`../security-reminders.md`](../security-reminders.md)).
+public, and rewriting its history does not make it fit to be: what a host
+has once been given, commits it keeps for its change requests and the text
+of those requests among it, stays reachable. It is begun again as a new
+repository, which is also the only way `publish-safe` goes from `false` to
+`true` ([`../security-reminders.md`](../security-reminders.md)).
 
 - **The new repository starts from the tree of the old one's default
   branch, as one commit.** Nothing of the old history, of its change
@@ -189,6 +194,9 @@ also the only way `publish-safe` goes from `false` to `true`
 - **It is made private, and public only after a first deploy**, where it
   has a package that is to stay private: a package first published from a
   public repository may start public.
+- **It says where it belongs from its first commit**: the settings, the
+  row and the line, as a repository moved in has them. Its row in the
+  organization's profile follows when it is public.
 - **The old repository is renamed and archived, and stays private.** It is
   the record of what was, for its owner. Its name tells it from the new
   one, with the date it was set aside.

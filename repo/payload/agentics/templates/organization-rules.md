@@ -8,7 +8,9 @@
   rules say", has what each heading holds and what is kept out: nothing
   the toolkit already says, and nothing of a communication with another
   party. A heading the organization has nothing to say under is deleted,
-  not left empty.
+  not left empty. One it has not decided yet keeps its prompt comment
+  until it has, with an entry in TODO.md: that is the one comment that may
+  stay.
 
   The test for the whole: the next repository can be placed, and named,
   without asking. Each decision is written with its reason, and one that
