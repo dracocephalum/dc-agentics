@@ -54,8 +54,9 @@ spaces:
       { print }' agentics/templates/root-AGENTS.md > AGENTS.md
 
 A name no listed toolchain has a part for leaves nothing behind, and a
-repository with no toolchain gets the frame alone. Parts that are rows of a
-table follow one another; the others are a blank line apart.
+repository with no toolchain gets the frame alone: the same command with
+`tcs=""`. Parts that are rows of a table follow one another; the others are
+a blank line apart.
 
 **Why the template stays.** A standalone repository that later converts to a
 monorepo needs the monorepo layout variant, and that text exists nowhere else.
@@ -70,13 +71,16 @@ Transform the copy:
    `PREFIX`, and `SOLUTION_NAME`, the main project the solution is named after
    (standalone only). Ask for the purpose line rather than inventing one, and
    **wrap it**: it is a sentence of prose landing in two markdown files, and a
-   long one breaks MD013 in both.
+   long one breaks MD013 in both. With no toolchain the frame holds the
+   first two only.
 
    An existing document is a legitimate source for the purpose line, the layout
    and the prefix — a README in the repository, or one the user points at.
    Quote what you took back to them for confirmation; that is not inventing.
 2. Delete the layout variant that does not apply (standalone or monorepo), and
-   the surrounding `==== variant ====` comments. **Take one adjoining blank
+   the surrounding `==== variant ====` comments. A repository with no
+   toolchain keeps the standalone variant, which is then the three folders
+   every repository has. **Take one adjoining blank
    line with each comment.** Every variant comment sits with a blank line
    either side, so removing the line alone leaves two consecutive blanks —
    MD012, which stage 5 then reports against a file you have no reason to
@@ -97,14 +101,30 @@ Transform the copy:
    of a toolchain the repository does not list. A row is a toolchain's when
    it links into a path `agentics/templates/<toolchain>/manifest` names. For
    a repository that lists `dotnet`, the only toolchain today, nothing is
-   taken out.
+   taken out. For one with no toolchain the .NET rows are, as a sync would
+   take them — from the target's root, once for each toolchain it does not
+   list:
+
+       tr -d '\r' < agentics/templates/dotnet/manifest | grep '^agentics/rules/' | while read -r p; do
+         grep -v -F "]($p" AGENTS.md > AGENTS.md.rows && mv AGENTS.md.rows AGENTS.md
+       done
+
 6. In standalone mode, replace `<solution>` under *Building and testing* with
    the solution file name. In a monorepo it stays: there is no single solution
    there, and the command is generic on purpose.
+7. With no toolchain, delete two sections whole, heading included: *Code
+   intelligence* and *Building and testing*. Each is the frame around a
+   toolchain's part and says nothing true without it: there is no project
+   file for Serena to read (*Serena project config* below) and no build to
+   wait for. They are the last two of the file, so take the blank line
+   above the first with them, or the file ends on one. The template keeps
+   both for the day the repository adopts a toolchain.
 
 Then the repository's `README.md`, copied out of `agentics/templates/` the same way
 and transformed the same way: fill placeholders, keep the matching layout
-variant, delete the template comment. It is the human entry point; `AGENTS.md`
+variant, delete the template comment. The template has three variants, and
+a repository with no toolchain keeps the third, `DOCUMENTS`, which has no
+build commands and no `src/`. It is the human entry point; `AGENTS.md`
 is the agent's. The line under its title points at `.agentics.yaml` for
 provenance and choices ([`settings.md`](settings.md)) and at `TODO.md` for open
 items; it has no placeholders of its own.
@@ -146,9 +166,12 @@ situation and not against a filename. Keep that phrasing when adding rows.
 
 ## 2. Serena project config — automatic, non-blocking
 
-Every initialized repository gets a Serena project file. Most repositories are
-code repositories, so this is opt-out rather than opt-in; for a docs-only
-repository it is harmless and can be deleted.
+Every initialized repository that lists a toolchain gets a Serena project
+file. Most repositories are code repositories, so this is opt-out rather than
+opt-in. **With no toolchain the step is skipped**: there is no symbol for
+Serena to answer about, the generated `AGENTS.md` no longer names the file,
+and nothing goes in `TODO.md`, since nothing is owed. The closing summary
+says *not written*.
 
 At the repository root, **always passing the languages explicitly**:
 
@@ -184,6 +207,11 @@ Details, and the two choices behind the machine-level wiring, are in
 [`../machine/serena.md`](../machine/serena.md).
 
 ## 3. Dependency licence policy
+
+**.NET's step, skipped with no toolchain**: the three files below are .NET's
+root files and are not there, and there is no package to judge. The policy
+ships all the same, as `agentics/rules/dependencies.md` with its row in
+`AGENTS.md`, for the day a package arrives.
 
 `allowed-licenses.json`, `license-overrides.json` and
 `.config/dotnet-tools.json` arrive in stage 1. Then:

@@ -81,6 +81,15 @@ toolkit commit — `git -C <toolkit> rev-parse --short=12 HEAD`, with `-dirty`
 appended when `git -C <toolkit> status --porcelain` prints anything. `initialized`
 is today, `yyyy-mm-dd`.
 
+**With no toolchain, three values of the `repository:` block are set and not
+asked**: `toolchains` is `[]`, `layout` is `"standalone"` and `namespace` is
+`""`. `standalone` is the mode with no category folders, which is true of
+the tree, and it is a value everything that reads the key already knows;
+the rule is
+[`layout.md`](payload/agentics/rules/layout.md), *A repository of
+documents*. The `coverage:` block stays as shipped and is read by nothing
+until a toolchain has tests.
+
 **Re-align the inline comments once the values are in.** The shipped file
 lines every `#` up at one column, and no placeholder is the same width as the
 value replacing it, so a literal fill leaves nearly every line ragged. It is
@@ -131,6 +140,11 @@ Left for later, which is the default, the block stays as shipped, and
 
 An agent asked later to add a pipeline, publish a package or set a version
 finds the entry and the rule, and asks the same questions then.
+
+With no toolchain the question was not asked: the block stays as shipped and
+the entry is **not** written, since it would describe a build the repository
+does not have. An agent asked for either later still arrives at the rule,
+through its row in `AGENTS.md`.
 
 The `derived-work:` block is not asked about and stays as shipped, empty.
 A repository fills it the day it gains a component made from another's

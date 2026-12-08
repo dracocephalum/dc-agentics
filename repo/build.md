@@ -6,6 +6,24 @@ the StyleCop and build files against the chosen mode, understand the two git
 files, create the folder structure, and create the first project so that there
 is something for stage 5 to build.
 
+## With no toolchain
+
+Applies where `repository.toolchains` is to be empty. There are no build
+files at the root, no component and no project, so **steps 1, 2, 4 and 5 are
+skipped, and the known failure modes with them**. Nothing goes in the
+target's `TODO.md` for it: the entry step 5 asks of a bare scaffold records
+a build that is owed, and here none is.
+
+**Step 3 applies**, since the two git files arrive with every copy: read it
+for what `.gitattributes` does to line endings, which matters as much to a
+repository of markdown. Its last paragraph, on `*.cs` and `*.sln`, has
+nothing to act on.
+
+No folder is created in this stage. Where the documents go is
+[`payload/agentics/rules/layout.md`](payload/agentics/rules/layout.md), *A
+repository of documents*, and a folder there is created with its first
+document.
+
 ## 1. The StyleCop files
 
 Already at the target root after stage 1: `stylecop.ruleset`,

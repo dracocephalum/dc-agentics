@@ -1,6 +1,7 @@
 # Repository layout
 
-Two modes. Ask which one; do not infer it from the path name.
+Two modes. Ask which one; do not infer it from the path name. A repository
+that lists no toolchain is asked neither: *A repository of documents* below.
 
 The unit of organization is the **component**: what builds and versions
 together, in a folder of its own. What that is on disk is its toolchain's —
@@ -155,6 +156,32 @@ of them inherits — exists once, at the repository root, and is never copied
 into a component's folder. For .NET both are in
 [`layout/dotnet.md`](layout/dotnet.md): *One solution per component, none at
 the repository root* and *Config lives at the root only*.
+
+## A repository of documents
+
+Applies where `repository.toolchains` in `.agentics.yaml` is empty: the
+repository holds documents — notes, guides, rules — and builds nothing.
+
+- **It has no component**, and so no `src/`, no `test/`, no solution and no
+  category folders. `layout` reads `standalone`, the mode without
+  categories, and `namespace` is empty; neither was asked.
+- **Its documents are under `docs/`**, in a folder for each subject once one
+  folder no longer shows what is there. A folder's `README.md` is the map of
+  what it holds. Rules written for agents are under `docs/rules/` with their
+  index, as in any repository: *The toolkit's rules and the repository's*
+  below.
+- **Folders and files are lowercase and hyphenated**,
+  `docs/onboarding/first-week.md`. The root documents, a folder's `README.md`
+  and an index `AGENTS.md` keep their upper-case names: *Root documents*
+  below.
+- **A document that a host or a tool reads at a path of its own stays at
+  that path**, whatever the two bullets above say.
+- **The day it is to build something, it adopts a toolchain**: *Adopting a
+  toolchain* below. The layout mode and the namespace prefix are asked
+  then, and written to `.agentics.yaml` before the first component; the
+  sections *Code intelligence* and *Building and testing*, which its
+  `AGENTS.md` was written without, come from
+  `agentics/templates/root-AGENTS.md` with the toolchain's parts.
 
 ## The toolkit's rules and the repository's
 
