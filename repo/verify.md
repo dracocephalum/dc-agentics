@@ -3,6 +3,8 @@
 Stage 5 of [`initialize.md`](initialize.md), the last: nothing is reported as done
 before the security pass and a build that proves the analyzers are wired,
 and the last message is the summary of every value the repository carries.
+With no toolchain there is no build, and the markdown and link checks stand
+where it was.
 
 ## 1. Security pass
 
@@ -17,6 +19,18 @@ An unset identity does not stop a commit; it is written into history as a
 derived value instead — [`../machine/README.md`](../machine/README.md), *Git*.
 
 ## 2. Verify
+
+**With no toolchain there is nothing to build**, and everything from here
+to the licence check is skipped: the format pass, the build, the analyzer
+probe, the test platform, the coverage run and the licence check. The
+stage is then the markdown lint at the end of this step, and after it two
+checks of
+[`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md), run
+from the target's root as that file gives them: check 2, relative links,
+and check 3, placeholders. The link check also reports links out of
+`agentics/templates/`, which resolve only from where a template is copied
+to; they are noted and passed over, as the check says. Never report success
+on a repository where either was not run.
 
 Never report success on an unbuilt repository.
 
@@ -108,6 +122,7 @@ silently stays silent:
 
 | Setting | Value | Source | Change it in |
 |---|---|---|---|
+| Toolchains | `dotnet` | asked | `.agentics.yaml`; adding one is `agentics/rules/layout.md`, *Adopting a toolchain* |
 | Layout | `monorepo` | asked | restructure; `AGENTS.md`, `README.md` |
 | Namespace prefix | `Contoso` | asked | project names; recorded in `.agentics.yaml` |
 | First project | `Contoso.Widgets`, library | derived | rename now; it is one day old |
@@ -120,6 +135,13 @@ silently stays silent:
 | Merge settings, ruleset | applied / refused / no remote | — | `/source-control setup`; `TODO.md` |
 | Serena project | written / skipped | — | [`documents.md`](documents.md); `TODO.md` |
 | First commit | not made — the payload is uncommitted | — | yours; the repository was `git init`-ed if it was not one already |
+
+**With no toolchain** the table says so in its own rows: *Toolchains* is
+`none`, asked; *Layout* is `standalone`, with the source *no toolchain*;
+*Serena project* is *not written*; a row *Baseline drift check* reads
+*skipped — no toolchain*; and the rows *Namespace prefix*, *First project*,
+*Solution* and *StyleCop* are left out, since the repository carries none
+of them.
 
 Below the table, the open entries of `TODO.md` verbatim. A user who reads only
 this message knows what was decided for them and what is still theirs to

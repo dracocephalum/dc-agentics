@@ -3,8 +3,9 @@
 Applies when asked to initialize, scaffold, or set up a repository at a given
 root path.
 
-Currently supports **.NET (dotnet core)** as the one toolchain. For any
-other, stop and say so rather than improvising.
+Currently supports **.NET (dotnet core)** as the one toolchain, and a
+repository with **no toolchain**: one that holds documents and builds
+nothing. For any other toolchain, stop and say so rather than improvising.
 
 ## Confirm before doing anything
 
@@ -24,16 +25,16 @@ the worse question.
 | Input | Default if unstated |
 |---|---|
 | Repository root path | *required — never guess* |
-| Layout mode | ask — `standalone` or `monorepo`, see [`payload/agentics/rules/layout.md`](payload/agentics/rules/layout.md) |
+| Toolchains | ask — .NET, or none for a repository that holds only documents; never inferred from an empty folder. A request that names what is built, "a C# repository", has answered it. Recorded as a list, `repository.toolchains`: `[dotnet]`, or `[]` for none. With none, three of the inputs below are not asked, and each says so |
+| Layout mode | ask — `standalone` or `monorepo`, see [`payload/agentics/rules/layout.md`](payload/agentics/rules/layout.md). Not asked with no toolchain: there is no component to place, and `standalone` is recorded — *A repository of documents*, same file |
 | Category of the first component | ask, **monorepo only** — `libraries/`, `services/`, and so on from `layout.md`; standalone has no categories, so it is not a question there |
-| Namespace prefix | ask — e.g. `Contoso`; never invent one |
+| Namespace prefix | ask — e.g. `Contoso`; never invent one. Not asked with no toolchain: nothing there is named by it, and `repository.namespace` is recorded empty, `""` |
 | One-line purpose | ask — lands in `AGENTS.md` and `README.md`; never invent one |
-| Toolchains | .NET; the only one supported today, so it is not a question. Recorded as a list, `repository.toolchains` |
 | Publish-safe | `true` — other repositories, projects, customers, systems and people are referred to by role, and no communication with one is recorded; `false` only when the user says the repository will never be public; [`settings.md`](settings.md) |
 | Source-control mode | `local` — `auto`, `local`, or `manual`; [`settings.md`](settings.md) |
 | Change tracking | ask — GitHub Issues, yes or no; `none` means branch names and PR titles carry no ticket; [`settings.md`](settings.md) |
 | Licence | `none` — recorded, summarised, and left as a decision in `TODO.md`; [`settings.md`](settings.md) |
-| Versioning and a pipeline | ask — now or later; later is the default and a complete answer. Now adds what [`payload/agentics/rules/delivery/delivery.md`](payload/agentics/rules/delivery/delivery.md), *Adopting it*, asks; later leaves an entry in `TODO.md`; [`settings.md`](settings.md) |
+| Versioning and a pipeline | ask — now or later; later is the default and a complete answer. Now adds what [`payload/agentics/rules/delivery/delivery.md`](payload/agentics/rules/delivery/delivery.md), *Adopting it*, asks; later leaves an entry in `TODO.md`; [`settings.md`](settings.md). Not asked with no toolchain: there is nothing to version or build, the `delivery:` block stays as shipped, and no entry is left |
 
 ## What ends up in the repository root
 
@@ -44,8 +45,8 @@ the worse question.
                                  the commit is what a later sync reports from; syncs are supported from the
                                  toolkit's support.baseline onward, and re-initialization is the path below it
     TODO.md                      open items; init writes anything unresolved here (settings.md)
-    <Prefix>.<Name>.slnx         the solution, named after the first project (build.md)
-    src/, test/                  the first project and its tests (build.md)
+    <Prefix>.<Name>.slnx         the solution, named after the first project (build.md); .NET only
+    src/, test/                  the first project and its tests (build.md); .NET only
     agentics/templates/              root-AGENTS.md, root-README.md — the sources of the two above, kept
                                  component-README.md, category-README.md — used by /new
                                  rules-AGENTS.md — the start of docs/rules/AGENTS.md, the repository's own
@@ -61,7 +62,9 @@ the worse question.
     .editorconfig                editor conventions (root = true)
     .gitattributes               line-ending normalization  (dotnet new)
     .gitignore                   ignore rules               (dotnet new)
-                                 and, for .NET, out of agentics/templates/dotnet/root/ (copy.md):
+                                 these three whatever the toolchains (copy.md)
+                                 and, for .NET, out of agentics/templates/dotnet/root/ (copy.md); a repository
+                                 with no toolchain has none of them, down to stylecop.json:
     Directory.Build.props        build defaults + StyleCop import
     Directory.Build.targets      short commit hash + dirty marker in the informational version
     Directory.Packages.props     central package versions   (CPM only)
@@ -78,7 +81,8 @@ the worse question.
     agentics/rules/                  exactly as in payload/agentics/rules/; the toolkit's, replaced whole by a sync
       dependencies.md
       derived-work.md            what is made from another's code or data, and their terms
-      layout.md                  the component, standalone + monorepo, categories, naming of folders
+      layout.md                  the component, standalone + monorepo, categories, naming of folders,
+                                 a repository of documents
       layout/dotnet.md           the .NET half: solutions, projects, build files, test projects
       scrub.md                   the recurring consistency + drift checks
       optimize.md                what the documents cost to read: measure, compact, defaults
@@ -105,7 +109,7 @@ the worse question.
       rulesets/protect-main.json default-branch ruleset: PR-only, squash, no force-push
     .markdownlint.yaml           markdown mechanics; the review checklist relies on it
     .serena/
-      project.yml                Serena project config (auto; non-blocking)
+      project.yml                Serena project config (auto; non-blocking; none with no toolchain)
 
 ## Stages
 
@@ -119,6 +123,12 @@ step numbers restart per file.
 | 3 | [`documents.md`](documents.md) | `AGENTS.md` and `README.md` from the templates, Serena project file, local tools |
 | 4 | [`settings.md`](settings.md) | merge settings and ruleset on the host, licence, `.agentics.yaml` and `TODO.md` |
 | 5 | [`verify.md`](verify.md) | security pass, build and analyzer probe, licence and markdown checks, closing summary |
+
+**With no toolchain the stages are the same five, and each says what it
+leaves out**, under *With no toolchain* or in the step itself: the copy has
+no root files of a toolchain and no drift check, stage 2 is the two git
+files alone, stage 3 writes the two documents and nothing else, stage 4 is
+whole, and stage 5 has the markdown and link checks where the build was.
 
 Changing a StyleCop severity later is [`stylecop.md`](stylecop.md), referenced
 from stage 2.

@@ -186,7 +186,16 @@ settings=$target/.agentics.yaml
 if [ $plan = 1 ]; then
   say "== plan: toolkit.commit -> $head"
 else
-  rewrite "$settings" '/^  commit:/ { sub(/"[^"]*"/, "\"" c "\"") } { print }' -v c="$head"
+  # The value changes its width where "-dirty" comes or goes; the comment after it keeps its column.
+  rewrite "$settings" '/^  commit:/ {
+      at = index($0, "#"); sub(/"[^"]*"/, "\"" c "\"")
+      if (at) {
+        now = index($0, "#"); value = substr($0, 1, now - 1); sub(/ +$/, "", value)
+        pad = at - 1 - length(value); if (pad < 1) pad = 1
+        $0 = sprintf("%s%*s%s", value, pad, "", substr($0, now))
+      }
+    }
+    { print }' -v c="$head"
   say "== toolkit.commit -> $head"
 fi
 # repository.framework became repository.toolchains, a list. The one key a sync renames: the value carries

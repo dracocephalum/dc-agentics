@@ -28,6 +28,13 @@ in the procedure fails loudly on the wrong name.
 
 ## 2. Baseline drift check
 
+**Skipped for a repository with no toolchain, and the closing summary says
+so.** The check needs the .NET SDK, which a machine that only writes
+documents may not have, and what it protects is the reconciliation of
+`.editorconfig` with the StyleCop ruleset, which nothing reads where no C#
+is built. The scrub's check 8 skips on the same two grounds, and is where
+the check is run the day the repository adopts .NET.
+
 Three of the files we ship were forked from `dotnet new` templates. Each carries
 a marker naming the SDK it was captured from and the SHA-256 of the pristine
 generated file:
@@ -130,6 +137,17 @@ toolchain in `repository.toolchains`, and for no other. The copies are the
 repository's from then on; the templates stay, and a sync replaces them.
 [`payload/agentics/rules/layout.md`](payload/agentics/rules/layout.md), *A
 toolchain's own layout*, has the rule.
+
+**With no toolchain the second line is left out**, and the copy is the other
+three. Every toolchain's templates still land under `agentics/templates/`,
+so the repository can adopt one later with no toolkit at hand.
+
+**The three forked files are copied whatever the list.** `.gitattributes`
+normalizes line endings and `.gitignore` keeps local configuration and
+secrets out, in a repository of documents as in any other. `.editorconfig`
+is mostly C# settings that nothing reads there; it is left as shipped
+because the adoption of a toolchain copies that toolchain's `root/` and
+nothing else, and .NET needs the file at the root that day.
 
 Everything from here on is what to *verify* or *edit* in what just landed:
 the build files ([`build.md`](build.md)), then the documents, settings, and

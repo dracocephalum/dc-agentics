@@ -205,6 +205,9 @@ Not optional, and mostly already written:
     dotnet build <solution> --nologo -v:q
     dotnet test  <solution>
 
+A target that lists no toolchain has neither, and the scrub is the whole of
+its verification.
+
 Then the scrub, [`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md),
 which is exactly the post-sync check: links that no longer resolve, a document
 with no row, a `.agentics.yaml` that no longer matches the repository, a
@@ -215,6 +218,12 @@ placeholder in a file that arrived mid-transform.
 Nothing above applies here. Operations 1 and 2 diff a recorded baseline and
 apply a delta; this moves files, rewrites paths, creates category folders and
 their map, and relocates the component's solution.
+
+**A target that lists no toolchain is not converted.** It records
+`standalone` and has no component to move; its mode is asked the day it
+adopts a toolchain —
+[`payload/agentics/rules/layout.md`](payload/agentics/rules/layout.md), *A
+repository of documents*.
 
 **It needs no toolkit checkout.** An initialized repository carries both
 layout trees and every template it would need — [`documents.md`](documents.md),

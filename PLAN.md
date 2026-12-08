@@ -177,6 +177,16 @@ each repository's `.agentics.yaml` (85 the hard limit, 90 green, shipped as
 defaults), so the pipeline step reads them from there rather than carrying its
 own copy.
 
+**A pipeline for a repository of documents.** A repository with no toolchain
+is offered no pipeline at initialization, because the two there are build
+.NET. What it could check on every change is what its initialization
+checks once: the markdown lint, and the scrub's link and placeholder checks.
+That would be a third template, with no build, no version and nothing
+published. Not settled: whether the scrub's checks are then a script the
+pipeline and an agent both run, since today they are snippets in a document;
+what `delivery.pipeline` records for it; and whether a repository of code
+wants the same job beside its build.
+
 ## Toolchains
 
 A toolchain is something a repository lists: `repository.toolchains` in its
