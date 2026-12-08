@@ -242,6 +242,12 @@ never implied:
   exists, and the toolkit cannot test the combination: the rules are verified
   as shipped. A repository that amends one owns the result.
 
+A repository that belongs to an organization has a third source, the
+organization's rules, which it reads at their address and does not hold.
+What they may decide, and what a repository that departs from them does, is
+[`organization/organization.md`](organization/organization.md), *Which rule
+holds*.
+
 ## Root documents
 
 Four documents live at the repository root, each answering one question, so

@@ -116,6 +116,13 @@ tracker exists only once the repository does, and
 [`change-tracking.md`](payload/agentics/rules/change-tracking/change-tracking.md)
 states that as the one exception.
 
+`repository.role` is `none` unless the request made the repository an
+organization's own, and `organization.name` and `organization.rules` are
+the answer to *Organization*: both empty for a repository that belongs to
+none, the name alone where the organization has no rules of its own, and
+in the organization's repository its own name and the path
+`docs/organization.md`.
+
 The `delivery:` block is the answer to *Versioning and a pipeline*. Asked
 for now, follow
 [`delivery.md`](payload/agentics/rules/delivery/delivery.md), *Adopting it*,
