@@ -145,7 +145,7 @@ Verify nothing was missed:
 
     grep -n "{{" <repo>/AGENTS.md <repo>/README.md      # only the Licence section may still match
     ls <repo>/agentics/templates/                            # every template must still be there
-    grep -n "<!--" <repo>/AGENTS.md <repo>/README.md    # only the Licence section may still match
+    grep -n "<!--" <repo>/AGENTS.md <repo>/README.md | grep -v "agentics:guidelines"    # the two markers of the guidelines block aside, only the Licence section may still match
 
 The generated documents must be clean; the templates they came from must be
 untouched, placeholders and all. Those are opposite conditions, and checking

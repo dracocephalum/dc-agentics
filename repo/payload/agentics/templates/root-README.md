@@ -94,9 +94,10 @@ Documents only: nothing here is built, tested or released.
 ## Conventions and rules
 
 `AGENTS.md` is the index. The rules under `agentics/rules/` are the toolkit's
-standard for code, tests, dependencies, pull requests, and review — for people
-as much as for agents — and a sync replaces that folder whole, so an edit
-there is lost. The rules this repository adds are under `docs/rules/`, with
+standard for how work is done here: code, tests and dependencies where the
+repository has them, pull requests, and review. They are for people as much
+as for agents, and a sync replaces that folder whole, so an edit there is
+lost. The rules this repository adds are under `docs/rules/`, with
 their own index there.
 
 ## Licence

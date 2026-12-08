@@ -25,7 +25,7 @@ the worse question.
 | Input | Default if unstated |
 |---|---|
 | Repository root path | *required — never guess* |
-| Toolchains | ask — .NET, or none for a repository that holds only documents; never inferred from an empty folder. Recorded as a list, `repository.toolchains`: `[dotnet]`, or `[]` for none. With none, three of the inputs below are not asked, and each says so |
+| Toolchains | ask — .NET, or none for a repository that holds only documents; never inferred from an empty folder. A request that names what is built, "a C# repository", has answered it. Recorded as a list, `repository.toolchains`: `[dotnet]`, or `[]` for none. With none, three of the inputs below are not asked, and each says so |
 | Layout mode | ask — `standalone` or `monorepo`, see [`payload/agentics/rules/layout.md`](payload/agentics/rules/layout.md). Not asked with no toolchain: there is no component to place, and `standalone` is recorded — *A repository of documents*, same file |
 | Category of the first component | ask, **monorepo only** — `libraries/`, `services/`, and so on from `layout.md`; standalone has no categories, so it is not a question there |
 | Namespace prefix | ask — e.g. `Contoso`; never invent one. Not asked with no toolchain: nothing there is named by it, and `repository.namespace` is recorded empty, `""` |
