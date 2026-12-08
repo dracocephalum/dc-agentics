@@ -64,9 +64,10 @@ raised again afterwards, and never added unasked.
   `dev.yml`, whose last run is whichever pull request ran last. A
   repository that takes `dev.yml` alone is offered none.
 - **It is one line under the title of the root `README.md`**, the host's
-  own image, linked to the pipeline's runs:
+  own image, linked to the pipeline's runs, with the default branch's name
+  where `main` stands:
 
-      [![CI](https://github.com/<owner>/<repository>/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/<owner>/<repository>/actions/workflows/ci.yml)
+      [![CI](https://github.com/<owner>/<name>/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/<owner>/<name>/actions/workflows/ci.yml)
 
 - **It says one thing of the whole pipeline**: that a job of its last run
   failed, and not which package that was. A badge for each package would
