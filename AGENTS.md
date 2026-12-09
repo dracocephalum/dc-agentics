@@ -31,6 +31,7 @@ them.
 | Measure what a repository's documents cost to read, or compact them (`/optimize`) | [`repo/optimize.md`](repo/optimize.md) here; [`repo/payload/agentics/rules/optimize.md`](repo/payload/agentics/rules/optimize.md) is the part every target gets |
 | Add a project, a test project, or a whole component to an initialized repo (`/new`) | [`repo/payload/agentics/rules/coding/csharp/csharp-new-project.md`](repo/payload/agentics/rules/coding/csharp/csharp-new-project.md) — from a toolkit checkout, [`repo/version-check.md`](repo/version-check.md) first |
 | Initialize / scaffold / set up a repo at a path | [`repo/initialize.md`](repo/initialize.md) |
+| Set up an organization's own repository, its profile and its rules, or move a repository into an organization | [`repo/payload/agentics/rules/organization/organization.md`](repo/payload/agentics/rules/organization/organization.md) for the rules, then [`repo/initialize.md`](repo/initialize.md) with the role `organization` |
 | Upgrade this toolkit's pinned versions, sync an initialized repo to the current toolkit (`sh repo/sync.sh --plan <target>`, then `--apply`), convert one from standalone to monorepo, or add a toolchain to one (`/upgrade`) | [`repo/upgrade.md`](repo/upgrade.md) — four operations; the sync is a script, and the conversion and the adoption of a toolchain need no toolkit checkout |
 | Change a StyleCop severity, or asked why a rule is set the way it is | [`repo/stylecop.md`](repo/stylecop.md) — the ruleset's own header carries the principle |
 | Check privacy/security before a first push | [`repo/payload/agentics/rules/security-reminders.md`](repo/payload/agentics/rules/security-reminders.md) |
@@ -85,7 +86,7 @@ Three kinds of file, told apart by location:
       .github/  .markdownlint.yaml
       agentics/rules/              every rules document, exactly where it lands; the toolkit's, replaced whole by a sync
         dependencies.md  derived-work.md  layout.md  scrub.md  optimize.md  security-reminders.md
-        change-tracking/  source-control/  delivery/   a rule, and beside it a file for each host or toolchain
+        change-tracking/  source-control/  delivery/  organization/   a rule, and beside it a file for each host or toolchain
         layout/                    each toolchain's half of the layout rule
         coding/                    code-review.md, architecture.md, where-facts-live.md, command-line.md, measuring-speed.md; csharp/, markdown/
       agentics/templates/          all of them stay in the target, both modes; repo/documents.md says why
@@ -93,6 +94,8 @@ Three kinds of file, told apart by location:
                                    frame that takes each toolchain's parts
         component-README.md  category-README.md   filled by /new
         component-LICENSE.md       the terms file of a component that holds derived work
+        organization-profile.md    an organization's profile, and organization-rules.md, its rules: for the one
+                                   repository whose role is organization
         rules-AGENTS.md            the start of a target's own rules index, docs/rules/AGENTS.md
         dev.yml  ci.yml            the pipelines, copied out when a repository adopts delivery
         <toolchain>/               manifest - the rules and templates that are the toolchain's

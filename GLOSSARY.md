@@ -20,6 +20,8 @@ the document wins and the row is the bug.
 | **marker** | a recorded "this was verified together, and when" — `agentics-baseline`, `agentics-verified`, `guidelines.verified` | [`repo/upgrade.md`](repo/upgrade.md), *The markers* |
 | **drift** | a recorded value no longer matching reality: an SDK that moved, settings that no longer describe the repository | [`repo/payload/agentics/rules/scrub.md`](repo/payload/agentics/rules/scrub.md) |
 | **publish-safe** | the setting under which other repositories, projects, customers, systems and people are referred to by role, never by name, and no communication with one is recorded; one-way, `true` by default | [`repo/payload/agentics/rules/security-reminders.md`](repo/payload/agentics/rules/security-reminders.md), *Names that are not yours to publish* |
+| **organization** | the account on a host that owns a family of repositories and is no one person's own; a repository in it belongs to it | [`repo/payload/agentics/rules/organization/organization.md`](repo/payload/agentics/rules/organization/organization.md) |
+| **the organization's repository** | the one repository that holds an organization's profile and its rules, `repository.role: organization`; the others link to its rules and copy nothing | [`repo/payload/agentics/rules/organization/organization.md`](repo/payload/agentics/rules/organization/organization.md), *The organization's repository* |
 
 ## Operations
 

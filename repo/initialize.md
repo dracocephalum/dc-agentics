@@ -26,6 +26,8 @@ the worse question.
 |---|---|
 | Repository root path | *required — never guess* |
 | Toolchains | ask — .NET, or none for a repository that holds only documents; never inferred from an empty folder. A request that names what is built, "a C# repository", has answered it. Recorded as a list, `repository.toolchains`: `[dotnet]`, or `[]` for none. With none, three of the inputs below are not asked, and each says so |
+| Role | `none`, an ordinary repository. `organization` when the request says the repository is to hold an organization's profile and rules; *Toolchains* is then none and is not asked, and the organization's name and its one sentence are, which the profile and the rules open with. [`payload/agentics/rules/organization/organization.md`](payload/agentics/rules/organization/organization.md), and stage 3 for what is written |
+| Organization | none. Where the request or the remote says the repository belongs to an organization, which the host's file says how to tell, for GitHub [`payload/agentics/rules/organization/github.md`](payload/agentics/rules/organization/github.md), ask once for the address of its rules, or that it has none; never guess one. Recorded as `organization.name` and `organization.rules` |
 | Layout mode | ask — `standalone` or `monorepo`, see [`payload/agentics/rules/layout.md`](payload/agentics/rules/layout.md). Not asked with no toolchain: there is no component to place, and `standalone` is recorded — *A repository of documents*, same file |
 | Category of the first component | ask, **monorepo only** — `libraries/`, `services/`, and so on from `layout.md`; standalone has no categories, so it is not a question there |
 | Namespace prefix | ask — e.g. `Contoso`; never invent one. Not asked with no toolchain: nothing there is named by it, and `repository.namespace` is recorded empty, `""` |
@@ -56,6 +58,8 @@ the worse question.
                                  later (agentics/rules/delivery/delivery.md)
                                  dotnet/package-page.md — a package's own page, copied beside a project as PACKAGE.md
                                  component-LICENSE.md — the terms file of a component that holds derived work
+                                 organization-profile.md, organization-rules.md — the profile and the rules of an
+                                 organization, copied out in the organization's repository alone (documents.md)
                                  dotnet/manifest — the rules and templates that are .NET's; dotnet/root/ — its root files,
                                  listed below; dotnet/root-AGENTS.md — its parts of AGENTS.md (documents.md)
                                  all of them kept in both modes (documents.md)
@@ -81,6 +85,8 @@ the worse question.
     agentics/rules/                  exactly as in payload/agentics/rules/; the toolkit's, replaced whole by a sync
       dependencies.md
       derived-work.md            what is made from another's code or data, and their terms
+      organization/              organization.md (rules), github.md (mechanics): an organization, its
+                                 repository, and a repository moved into one or begun again there
       layout.md                  the component, standalone + monorepo, categories, naming of folders,
                                  a repository of documents
       layout/dotnet.md           the .NET half: solutions, projects, build files, test projects

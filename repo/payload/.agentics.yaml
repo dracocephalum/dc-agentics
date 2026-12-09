@@ -25,8 +25,16 @@ repository:
   # because the history already holds what it holds.
   publish-safe: true
   host: github                        # where the remote lives - agentics/rules/source-control/<host>.md
+  role: none                          # none | organization - organization where this is the repository that holds an organization's profile and rules, agentics/rules/organization/organization.md; absent means none
   licence: "{{LICENCE}}"              # none | Apache-2.0 | MIT | <SPDX id>; matches the LICENSE file
   copyright-holder: "{{COPYRIGHT_HOLDER}}"   # the legal owner named in LICENSE or NOTICE; empty when licence is none
+
+organization:
+  # The organization this repository belongs to - agentics/rules/organization/organization.md,
+  # "A repository that belongs to one". Both empty where it belongs to none; the name alone where the
+  # organization has no rules of its own. The rules are read at their address and never copied here.
+  name: ""                            # the organization's name on the host
+  rules: ""                           # the address of its rules; in the organization's own repository, the path docs/organization.md
 
 coverage:
   # Line coverage per test run - agentics/rules/coding/csharp/csharp-unit-tests-rules.md, "Coverage".

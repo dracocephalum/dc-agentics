@@ -169,6 +169,54 @@ Each row says *when* it applies — "when you are writing, reviewing or
 refactoring C#" — because a plain-language request can be matched against a
 situation and not against a filename. Keep that phrasing when adding rows.
 
+### Where there is an organization
+
+Two cases, and most repositories are neither. The rule for both is
+[`payload/agentics/rules/organization/organization.md`](payload/agentics/rules/organization/organization.md).
+
+**The repository belongs to an organization that has rules**
+(`organization.rules` is an address). `AGENTS.md` gets the row that sends
+its reader there, in a second table right after the guidelines block, which
+no sync touches. Where the file has no such table yet, it starts with the
+block's two column headings:
+
+    | When you are | Read |
+    |---|---|
+    | Naming a repository, a package or a namespace, adding a component or a library, or judging whether something belongs here | the organization's rules, <address> |
+
+Nothing is copied from the organization's repository, and `README.md` says
+in a line which organization the repository is part of.
+
+**The repository is the organization's own** (`repository.role` is
+`organization`). It is a repository of documents, and three things more
+than one:
+
+1. **The profile**, from `agentics/templates/organization-profile.md`, at
+   the path the host shows one from: on GitHub `profile/README.md`
+   ([`payload/agentics/rules/organization/github.md`](payload/agentics/rules/organization/github.md)).
+   Fill it as the template's comment says. Its table has a row for each
+   repository the organization holds today; ask for them, or list them
+   from the host and confirm.
+2. **The rules**, from `agentics/templates/organization-rules.md`, as
+   `docs/organization.md`. Fill what the user has decided, each decision
+   with its reason, and **ask for what is not decided: never fill a
+   heading from what organizations usually do.** A heading with nothing
+   under it yet is left with its prompt comment and gets an entry in
+   `TODO.md` under *Decisions pending*; the document is of use from its
+   first decision.
+3. **The row** in its own `AGENTS.md`, as above, with the path
+   `docs/organization.md` in place of the address, and `organization.rules`
+   set to that path.
+
+The root `README.md` there describes the repository, the `DOCUMENTS`
+variant, and says in its first lines that the organization's front page is
+the profile and where that file is. Its table, and the layout table of
+`AGENTS.md`, each gain a row for the folder the profile is in, on GitHub:
+
+    | `profile/` | the organization's front page, `README.md` there; shown by the host, so every link in it is a whole address |
+
+Both templates stay under `agentics/templates/`, as every template does.
+
 ## 2. Serena project config — automatic, non-blocking
 
 Every initialized repository that lists a toolchain gets a Serena project

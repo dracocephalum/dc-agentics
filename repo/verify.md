@@ -129,6 +129,8 @@ silently stays silent:
 | Solution | `Contoso.Widgets.slnx` | follows the project | rename with the project |
 | StyleCop | one ruleset, severities explicit | default | `stylecop.ruleset` + [`stylecop.md`](stylecop.md) |
 | Publish-safe | `true` | default | `.agentics.yaml`; the rule is `agentics/rules/security-reminders.md` |
+| Role | `none` | default | `.agentics.yaml`; `organization` brings the profile and the rules with it, [`documents.md`](documents.md), *Where there is an organization* |
+| Organization | none / its name, and where its rules are | asked where there is one | `.agentics.yaml`; the row in `AGENTS.md` outside the block |
 | Source-control mode | `local` | default | `.agentics.yaml` |
 | Change tracking | GitHub Issues | asked | `.agentics.yaml` |
 | Licence | `none` | default | [`settings.md`](settings.md); `TODO.md` holds the decision |
