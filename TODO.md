@@ -68,8 +68,9 @@ when they have a closing condition.
       now, each with an entry of its own under *Toolchains* below; of an
       initialization with no toolchain, the host's settings, a licence
       other than `none`, and a repository of documents that later adopts
-      a toolchain; of an organization, its repository on a host, where
-      the profile is shown and which files become defaults, and a
+      a toolchain; of an organization, which files of its repository
+      become the defaults of the others, the profile itself having been
+      seen on a host on 2026-12-09, and a
       repository that names an organization's rules by their address; a
       component removed from a category map; the sync on a
       platform other than Windows, which needs the runner matrix in the CI
