@@ -4,6 +4,13 @@ The mechanics of [`organization.md`](organization.md) on GitHub: an
 organization is a GitHub organization, and its repository is the one named
 `.github`.
 
+**An owner is an organization or a personal account**, and one call says
+which, with `Organization` or `User`:
+
+    gh api users/<owner> --jq .type
+
+The owner of a repository is the first part of its remote's address.
+
 Verified on an organization under the Free plan: a public repository
 transferred into it from a personal account, with its history, its pull
 requests and its settings; the old address leading to the new one; its
