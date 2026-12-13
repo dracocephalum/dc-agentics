@@ -400,17 +400,6 @@ one read*. A script of the toolkit's that does the same for any
 repository, the host's rule for an anchor in it, would let the scrub do
 it without a toolchain. Not written.
 
-### A table of what a product does of a specification
-
-For a product that implements a specification, a compiler, a codec, a
-protocol: a document that lists the specification's features with whether
-each is done, where each row is the heading of a small program that uses
-the feature, and a test that runs the programs writes the table from
-those headings and fails where it differs. A feature that is built, or
-lost, then cannot leave the table saying otherwise. One repository does
-this. It is too particular to one kind of product to be a rule for all,
-and may be worth a page of its own that such a repository reads.
-
 ## Research
 
 Neighbouring projects and prior art, with what each is worth taking from.

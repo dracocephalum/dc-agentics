@@ -316,50 +316,43 @@ work waits for.
 
 Optional, and most repositories never need it: a `DESIGN.md` is meant to
 stay short. Some do not, a product that implements a large specification
-above all, and past some size a document stops being read whole: a tool
-that fetches a page cuts it short, a change to it is a search, and a
-citation of one of its passages is a sentence in quotation marks that
-nothing follows. From about 80 KB that is what happens, and
-[`optimize.md`](optimize.md) says how to measure it.
+above all.
 
-Each of the following stands by itself. A repository that exists takes
-them one at a time, in the order they are given, and may stop after any.
+**It is done for what a document costs to read.** A document is read
+whole or not at all: an agent that needs one decision of a `DESIGN.md`
+of 300 KB pays for all of it, some 75,000 tokens, every time, and a tool
+that fetches a page may cut it short before the decision. Parted by
+area, the same question costs the page at the root and one part, a
+tenth of that. [`optimize.md`](optimize.md) has the arithmetic and how
+to measure; a document past about 80 KB is where it starts to pay.
+
+**What the toolkit gives is where things go**, and each of these stands
+by itself. A repository that exists takes them one at a time, in this
+order, and may stop after any.
 
 - **The document is parted by area**, into `docs/<document>/<area>.md`,
-  as `docs/design/memory.md`. An area is what changes together, which is
-  most often a part of the code, and not a version of a specification or
-  a date. A part is kept under the size above, and one that nears it is
-  parted again by what it is about.
+  as `docs/design/memory.md`. An area is what is read together and
+  changes together, most often a part of the code, and not a version of
+  a specification or a date: the cut is right where a question is
+  answered by one part. A part is kept under the size above, and one
+  that nears it is parted again by what it is about.
 - **The page at the root stays**, under its name, for a person who comes
-  to it: how the whole works in a few lines that seldom change, and a
-  table of the parts with what each holds. An agent reads that page and
-  then one part.
+  to it and as the one page an agent reads first: how the whole works in
+  a few lines that seldom change, and a table of the parts with what
+  each holds, so that the part to read is chosen without opening any.
 - **Two documents parted alike use the same names.** Where the design
   and the plan are both in parts, `docs/pending/memory.md` holds what is
   planned of what `docs/design/memory.md` has built, and a plan that is
   built moves from the one to the other in the change that builds it.
 - **A decision is a heading that states it**, a sentence and not a
-  title, so that it has an address. What follows says why, what was
+  title, so that it has an address and a reader can go to it without
+  reading what stands around it. What follows says why, what was
   measured and what was not taken. The lint is told that a heading may
   be as long as a sentence: `heading_line_length` under `MD013`.
 - **A citation is a link to the heading**, never the document's name
   and a quoted title. In prose the link is by reference, `[*Title*][]`
   with where it leads at the end of the file, so that lines stay under
   their length; in a table it is in line.
-- **A test follows the links.** The scrub's check of links, in
-  [`scrub.md`](scrub.md), finds a file that is not there and is run by
-  hand. A repository that cites headings has a test of its own toolchain
-  that follows every link of its documents to the file and to the
-  heading, as the host makes an anchor of one, and holds each part to
-  its size. A heading reworded then takes its links with it, or fails.
-- **A document a test reads is named in the pipeline's list** for pull
-  requests, after the line that takes documents away, as that list's
-  own comment says; a change to it alone is then built and tested.
-- **The documents are listed for a reader that fetches files**, in
-  `llms.txt` at the root: each by the address that gives it as text,
-  with what it holds. A host may let such a reader fetch a file and not
-  list a folder, so a file is found from a list or not at all. The test
-  above holds the list to naming every document.
 
 **Moving the text is done by a script, and shown to have changed
 nothing.** The parts are cut by a list of which passage goes where,
@@ -367,9 +360,25 @@ which is what is reviewed; the script holds the words of every passage
 before against after, and a change of wording is a commit of its own.
 A move reviewed by reading thousands of moved lines is not reviewed.
 
-**What a repository has not taken is not checked.** A check that
-belongs to one of these is written so that it passes where there is
-nothing for it to look at: no folder of parts, no list.
+**What a repository may build on this is its own**, written in its own
+toolchain and kept by it; the toolkit ships none of it. One repository
+that uses the toolkit has each of these, and they are given as what was
+found worth having there, not as rules:
+
+- **A test that follows every link** of the documents to its file and
+  to its heading, as the host makes an anchor of one, and holds each
+  part to its size. The scrub's check of links, in
+  [`scrub.md`](scrub.md), is run by hand and stops at the file. Where
+  such a test reads a document, the document is named in the pipeline's
+  list for pull requests, as that list's own comment says.
+- **A list of the documents for a reader that fetches files**,
+  `llms.txt` at the root: each by the address that gives it as text,
+  with what it holds. A host may let such a reader fetch a file and not
+  list a folder, so a file is found from a list or not at all.
+- **A document that is a table written from the code**, where a product
+  has something to count: a row is a few lines that head the thing it
+  is about, a test writes the table from those lines and fails where
+  the table differs, and nobody edits the table.
 
 ## Creating a component
 
