@@ -12,7 +12,7 @@ a person is present to answer a UAC prompt, approve a browser sign-in, and open
 a new terminal when PATH changes. A headless machine running the same
 procedures inside an automated pipeline needs the same tools and different
 answers, and belongs here as a sibling guide rather than as a new concept. See
-[`../PLAN.md`](../PLAN.md).
+[`../IDEAS.md`](../IDEAS.md).
 
 Windows, using `winget`, which ships with Windows 10/11. Every step has a
 verification; do not move on until it passes. Installers need elevation — expect

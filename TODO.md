@@ -4,7 +4,7 @@ Open items for the toolkit itself. Not payload. Each entry says what would
 close it, so it can be picked up cold.
 
 Ideas that are **not** committed work — no settled shape, and possibly not
-worth doing — go in [`PLAN.md`](PLAN.md) instead, and graduate to this file
+worth doing — go in [`IDEAS.md`](IDEAS.md) instead, and graduate to this file
 when they have a closing condition.
 
 ## Toolkit
@@ -80,7 +80,7 @@ when they have a closing condition.
 ## Toolchains
 
 The toolkit is cut so that a repository lists its toolchains, and .NET is
-the one there is. [`PLAN.md`](PLAN.md), *Toolchains*, has what is not
+the one there is. [`IDEAS.md`](IDEAS.md), *Toolchains*, has what is not
 decided; these are decided:
 
 - [ ] **An initialization has not been run end to end since it changed.**
@@ -99,7 +99,7 @@ decided; these are decided:
       it. Close by: `layout/go.md`, the Go rows of the delivery rule or
       the rule reworded where Go cannot do as it says, coding rules for the
       language, `templates/go/` with its manifest, its `root/` and its
-      parts of `AGENTS.md`, and the Go column of the table in `PLAN.md`
+      parts of `AGENTS.md`, and the Go column of the table in `IDEAS.md`
       checked against what the repository showed.
 - [ ] **A component that follows an upstream has no rule.** The first Go
       candidates are forks that are to stop merging their upstream and
@@ -193,7 +193,7 @@ each decided on the local side and needing its server-side half:
       names an older one stops restoring. Close by: a scrub check that
       compares the committed version with what the registry still has, or
       a longer keep for a version something names.
-- [ ] **A release is not written.** `PLAN.md`, *Release versioning*, has
+- [ ] **A release is not written.** `IDEAS.md`, *Release versioning*, has
       what is decided about it, and `delivery.md` has its place: the
       third pipeline, `release`, which calls the same shared steps. Close
       by: `release.yml`, the checks before it publishes, and the rule's

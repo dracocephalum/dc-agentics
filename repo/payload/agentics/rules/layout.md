@@ -204,7 +204,8 @@ repository's own keeps a name no toolkit shim has.
 
 A row with no rule behind it is not a rule and does not open the folder: one
 that only sends the reader to a document of the repository's own —
-`VARIANCES.md`, `PENDING.md`, `ROADMAP.md`, a folder's README — goes in the root `AGENTS.md`
+`VARIANCES.md`, `PLANNED.md`, `IDEAS.md`, `ROADMAP.md`, a folder's README —
+goes in the root `AGENTS.md`
 outside the block, a second table in the same columns right after it, which no
 sync touches. The index is for rules; its links resolve only once its rows are
 in the block, so an index that holds nothing else is a broken file wherever it
@@ -268,32 +269,64 @@ which fact goes in which of these documents, and which stays in the code, is
 [`coding/where-facts-live.md`](coding/where-facts-live.md). It
 is the page an agent reads before changing anything, so `AGENTS.md` points at
 it. A repository that mirrors a reference product may add `VARIANCES.md` for
-the deliberate differences and `PENDING.md` for features deferred with their
-approach decided; both leave `TODO.md` for what is owed soon, and their rows
-go in `AGENTS.md` outside the generated block, not in a local rules index —
-*The toolkit's rules and the repository's* above.
+the deliberate differences. What is planned, and what is only an idea, have
+documents of their own, below. The rows of all three go in `AGENTS.md`
+outside the generated block, not in a local rules index — *The toolkit's
+rules and the repository's* above.
+
+### What is planned, and what is only an idea
+
+Two more documents are optional, and take out of `TODO.md` what is not owed
+now. With it they are three steps of how far a thing is decided:
+
+| Document | An entry is there because | It leaves when |
+|---|---|---|
+| `IDEAS.md` | someone thought of it, and it may never be wanted | it is taken up into `PLANNED.md` or `TODO.md`, or dropped |
+| `PLANNED.md` | it belongs to the product and nobody is working on it: it waits its turn, or is deferred until something calls for it | work starts and it is in `TODO.md`, or it is built and `DESIGN.md` has it |
+| `TODO.md` | it is owed, blocked or undecided now | it is done |
+
+- **`PLANNED.md` promises that a thing is on the radar, and no more**: not
+  that it will be built, and not when. An entry says what it waits for, a
+  turn, a need, a first user, and the approach where one is decided.
+- **`IDEAS.md` promises nothing.** An entry may turn out not to be worth
+  doing, and is allowed to be vague and to be wrong; writing it down saves
+  thinking of it again. It says what would settle it, where that is known.
+- **The test between the two is whether anyone has decided that the thing
+  belongs to the product.** Where nobody has, it is an idea, however well
+  it is worked out.
+- **A repository with neither keeps to `TODO.md`**, and adds one the day
+  `TODO.md` holds what nobody means to do soon. Initialization writes
+  neither.
+- **An entry moves, and is not copied.** What is taken up leaves the
+  document it was in, in the change that takes it up.
+- **`PLANNED.md` was `PENDING.md`**, and a plan in parts was under
+  `docs/pending/`. A repository that has the old names renames the file,
+  the folder and every link to either in one change. Until it has, the
+  quick scrub says that none of the plans is there
+  ([`scrub.md`](scrub.md), *`TODO.md` is still true*).
 
 ### A roadmap, where the plan has outgrown its file
 
 `ROADMAP.md` is optional, and most repositories never need one. It is
-added when the horizon is long and `PENDING.md` no longer shows it: the
+added when the horizon is long and `PLANNED.md` no longer shows it: the
 order of the work is spread over several sections, finished steps are
 still listed among the open ones, and nobody can say from the file what
 comes next or what waits for what. Until then the order is a list in
-`PENDING.md` or `TODO.md`, and a roadmap would only say it twice.
+`PLANNED.md` or `TODO.md`, and a roadmap would only say it twice.
 
 Where a repository has one:
 
 - **It holds the order, and the other documents the detail.** Stages in
   the order they are to be reached, each a paragraph: what it is for, what
-  it needs first, roughly what it takes, and the sections of `PENDING.md`
+  it needs first, roughly what it takes, and the sections of `PLANNED.md`
   or `TODO.md` that hold its parts. An ordered list of steps that lived in
   one of those moves here, and the file it left points here.
 - **It may hold what nothing else does.** A stage far off, a direction, an
-  idea worth keeping in view, needs no section in `PENDING.md`, no entry
+  idea worth keeping in view, needs no section in `PLANNED.md`, no entry
   in `TODO.md` and no plan behind it. It is a paragraph here until it
   comes near, and is worked out then. The roadmap is the least exact of
-  the root documents on purpose.
+  the root documents on purpose. An idea that is of no stage is in
+  `IDEAS.md`, where the repository has one.
 - **A stage is named for what it ends with, and not numbered** in its
   heading: a reference to it from another document is its name, and a
   number in the heading is a name that changes when a stage is put in
@@ -341,7 +374,7 @@ order, and may stop after any.
   a few lines that seldom change, and a table of the parts with what
   each holds, so that the part to read is chosen without opening any.
 - **Two documents parted alike use the same names.** Where the design
-  and the plan are both in parts, `docs/pending/memory.md` holds what is
+  and the plan are both in parts, `docs/planned/memory.md` holds what is
   planned of what `docs/design/memory.md` has built, and a plan that is
   built moves from the one to the other in the change that builds it.
 - **A decision is a heading that states it**, a sentence and not a

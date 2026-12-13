@@ -402,7 +402,7 @@ that describes a state the repository has left, is worse than no entry: it is
 the file agents are told to trust for what is unfinished. Report the stale ones
 rather than deleting them — closing an item is the user's call.
 
-The same reading applies to `PENDING.md` where the repository has one: an
+The same reading applies to `PLANNED.md` where the repository has one: an
 entry that describes what has since shipped, or an approach since dropped.
 A plan is read against the code and not against memory, section by
 section, each put in one of four: built, built in part, still open, or
@@ -466,11 +466,11 @@ nothing a command can see tells that, and it is the deep scrub's.
 **Which documents are plans, and which words say done, are the
 repository's.** Five values, set once before the three commands:
 
-    plans='ROADMAP.md PENDING.md docs/pending/*.md'                    # the documents that hold what is planned
+    plans='ROADMAP.md PLANNED.md docs/planned/*.md'                    # the documents that hold what is planned
     built='\bBuilt\b(?! (?:when|with|once|only|if|after)\b)'           # how a plan says a thing is done; "Built when" is a condition
     notbuilt='not built yet|come next|are next|is next|not tried'      # how it says a thing is not
     notdone='does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'
-    skip='^agentics/|^docs/pending/|TODO\.md|ROADMAP\.md|PENDING\.md|VARIANCES\.md'   # where "not done" is the document's own subject
+    skip='^agentics/|^docs/planned/|TODO\.md|ROADMAP\.md|PLANNED\.md|IDEAS\.md|VARIANCES\.md'   # where "not done" is the document's own subject
 
 These are the words of one repository's documents. A repository whose
 plans have other names, that says "done" and "to do" otherwise, or that
@@ -489,7 +489,9 @@ and is printed only where they do not:
 
 One of the plans that is not there is nothing to say: a roadmap is
 optional, and a plan is in parts only where it was parted. None of them
-there is. A line from either says that the two commands after it are silent
+there is, and a repository that still has `PENDING.md`, the name
+`PLANNED.md` had, is told so by that line: [`layout.md`](layout.md), *What
+is planned, and what is only an idea*, has what it does. A line from either says that the two commands after it are silent
 for no good reason: the plans are kept elsewhere, or say "done" in another
 word, a heading `Done` or `built` in small letters. A plan that holds only
 what is not built never says "done" at all, and the second line is then
