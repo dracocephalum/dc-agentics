@@ -348,7 +348,8 @@ order, and may stop after any.
   title, so that it has an address and a reader can go to it without
   reading what stands around it. What follows says why, what was
   measured and what was not taken. The lint is told that a heading may
-  be as long as a sentence: `heading_line_length` under `MD013`.
+  be as long as a sentence, `heading_line_length` under `MD013`, and the
+  heading ends without a full stop, which `MD026` reports.
 - **A citation is a link to the heading**, never the document's name
   and a quoted title. In prose the link is by reference, `[*Title*][]`
   with where it leads at the end of the file, so that lines stay under
@@ -368,7 +369,8 @@ found worth having there, not as rules:
 - **A test that follows every link** of the documents to its file and
   to its heading, as the host makes an anchor of one, and holds each
   part to its size. The scrub's check of links, in
-  [`scrub.md`](scrub.md), is run by hand and stops at the file. Where
+  [`scrub.md`](scrub.md), is run by hand and stops at the file, for a
+  link by reference as for one in line. Where
   such a test reads a document, the document is named in the pipeline's
   list for pull requests, as that list's own comment says.
 - **A list of the documents for a reader that fetches files**,

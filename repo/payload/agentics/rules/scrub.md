@@ -3,8 +3,8 @@
 Applies when asked to scrub, sweep, audit, or check this repository for
 consistency or drift; and as a matter of routine after a move or rename, before
 a release, and whenever the toolchain has moved underneath the repository.
-It has three depths, *Three depths* below: one that nobody asked for by
-name is the quick one.
+It has three depths, *Three depths* below: one that runs as a step of
+something else, with nobody asking for it, is the quick one.
 
 **This finds inconsistency, not bugs and not rule violations.** The bug pass is
 the built-in `/code-review`; the rules pass is
@@ -48,7 +48,7 @@ and the cheap one is the one that runs unasked.
 | **deep** | quick, and the two reading checks in full | the documents read once or more: their bytes over four is the least of it in tokens |
 | **full** | deep, and what needs a build: the build, the tests, the licences, the lock files | a build and a run of the tests besides |
 
-- **A scrub nobody asked for by name is quick.** After a move or a rename,
+- **A scrub nobody asked for is quick.** After a move or a rename,
   before a release, as a step of another procedure: quick, always.
 - **Asked to scrub, with nothing that says how deep: ask.** Say what each
   costs here, from the size of the documents (`optimize.md`, *Measure*)
@@ -63,6 +63,15 @@ and the cheap one is the one that runs unasked.
   nothing has not found the documents true.
 - **A deep scrub's report ends with what it cost**, the time and the
   documents read, so that the next one can be asked for knowingly.
+- **Check 5 reads too, and is in the quick scrub with a bound.** Its sweeps
+  print lines, and those are read at any depth. Names, which no command
+  finds, are read in what the range under review changed and in its commit
+  messages; with no range, a quick scrub says that names were not read.
+  The whole of the documents read for names is the deep scrub's.
+- **Full is not written yet.** What it would run is still being settled in
+  the toolkit. Asked for it, run deep, then the build and the tests as
+  `AGENTS.md` gives them under *Building and testing*, and say that the
+  licences and the lock files were not looked at.
 
 ## The checks
 
@@ -84,7 +93,7 @@ Every `](path)` in every markdown file must point at something that exists:
 
     find . -name '*.md' -not -path './node_modules/*' | while read -r f; do
       sed -e 's/^    .*$//' -e 's/`[^`]*`//g' "$f" \
-        | grep -oE '\]\([^)#][^)]*\)' | sed 's/^](//;s/)$//' | while read -r l; do
+        | grep -oE '\]\([^)#][^)]*\)|^\[[^]]+\]: +[^ #][^ ]*' | sed 's/^](//;s/)$//;s/^\[[^]]*\]: *//' | while read -r l; do
           case "$l" in http*|mailto*) continue;; esac
           [ -e "$(dirname "$f")/${l%%#*}" ] || echo "$f -> $l"
         done
@@ -106,7 +115,9 @@ copies its rows into the root `AGENTS.md`. Resolve them from the root, and
 never rewrite them to resolve from where the index sits: the next sync would
 copy rows that lead nowhere.
 
-**A heading named after `#` is not followed.** The check stops at the file.
+**A link by reference is followed as one in line is**, from the line that
+gives its address, `[name]: path`. **A heading named after `#` is not
+followed**: the check stops at the file.
 A repository that cites its decisions by their headings follows those by a
 test of its own, as [`layout.md`](layout.md), *A root document that has
 outgrown one read*, says.
@@ -304,19 +315,25 @@ riskier operation.
 
 **In a quick scrub** this check gives candidates and reads nothing. A
 sentence of twelve words or more that stands in two documents, one of them
-the repository's own, is printed with both:
+the repository's own, is printed as it is written, with the documents:
 
     git ls-files '*.md' | grep -v '^agentics/templates/' | perl -ne 'chomp; $f = $_; open $h, "<", $f or next; { local $/; $t = <$h> }
-      $t =~ s/\r//g; $t =~ s/^(```.*?^```|    [^\n]*|\|[^\n]*|#[^\n]*|\[[^\]\n]+\]: [^\n]*)//msg;
-      for (split /(?<=[.:;?!])\s+|\n\s*\n/, $t) { s/\s+/ /g; $k = lc; $k =~ s/[^a-z0-9 ]//g;
-        $w{$k}{$f} = 1 if ($k =~ tr/ //) >= 11 }
-      END { for (sort keys %w) { @f = sort keys %{ $w{$_} }; print "@f: $_\n" if @f > 1 && grep { !m!^agentics/! } @f } }'
+      $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*|^\|[^\n]*|^#[^\n]*|^\[[^\]\n]+\]: [^\n]*//msg;
+      $t =~ s/\n\n {4,}(?![-*+] |\d+\. )[^\n]*(?:\n {4,}[^\n]*)*//g;
+      for (split /(?<=[.:;?!])\s+|\n\s*\n|\n\s*(?=[-*+] |\d+\. )/, $t) { s/\s+/ /g; s/^ ?(?:[-*+]|\d+\.) //; s/^ | $//g;
+        $k = lc; $k =~ s/[^a-z0-9 ]//g; $k =~ s/ +/ /g; $k =~ s/^ | $//g;
+        if (($k =~ tr/ //) >= 11) { $w{$k}{$f} = 1; $s{$k} //= $_ } }
+      END { for (sort keys %w) { @f = sort keys %{ $w{$_} }; next unless @f > 1 && grep { !m!^agentics/! } @f;
+        print scalar(@f), " documents: $s{$_}\n", map { "  $_\n" } @f } }'
 
-It finds what was copied, a rule's own words in a second place and a line
-that three pages each carry, and none of what was said again in other
-words, which is the larger part and the deep scrub's. The two mechanical
-claims above, a heading that is named and a name of the code, are a
-command each and belong to the quick scrub whole.
+A sentence is the same whether it stands in a paragraph or heads an item of
+a list, at any depth. Code, tables and headings are not compared. It finds
+what was copied, a rule's own words in a second place and a line that three
+pages each carry, and none of what was said again in other words, which is
+the larger part and the deep scrub's. A line that every document of one
+kind has from its template is found too, and is no finding. The two
+mechanical claims above, a heading that is named and a name of the code,
+are a command each and belong to the quick scrub whole.
 
 ### 10. `TODO.md` is still true
 
@@ -386,26 +403,39 @@ were all done, and the three pages that said the product did not do what
 it does. They did not find an entry of `TODO.md` that had gone stale;
 nothing a command can see tells that, and it is the deep scrub's.
 
+**Which documents are plans, and which words say done, are the
+repository's.** Five values, set once before the three commands:
+
+    plans='ROADMAP.md PENDING.md docs/pending/*.md'                    # the documents that hold what is planned
+    built='\bBuilt\b(?! (?:when|with|once|only|if|after)\b)'           # how a plan says a thing is done; "Built when" is a condition
+    notbuilt='not built yet|come next|are next|is next|not tried'      # how it says a thing is not
+    notdone='does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'
+    skip='^agentics/|^docs/pending/|TODO\.md|ROADMAP\.md|PENDING\.md|VARIANCES\.md'   # where "not done" is the document's own subject
+
+These are the words of one repository's documents. A repository whose
+plans have other names, that says "done" and "to do" otherwise, or that
+has a document of what it does not support, gives its own five in a rule
+of its own under `docs/rules/`, and the commands are run as they stand
+with those. Where it has none and the three commands print nothing, the
+report says which words were looked for: silence from the wrong words is
+not a finding of nothing.
+
 A section of a plan that says both that it is not built and that it is:
 
-    for f in ROADMAP.md PENDING.md docs/pending/*.md; do perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g; $n = 1;
-      for (split /^(?=## )/m, $t) { ($s) = /^## (.*)/; @no = /(not built yet|come next|are next|is next|not tried)/ig;
-        $yes = () = /\bBuilt\b/g; print "$f:$n: $s: says @no, and Built $yes times\n" if @no && $yes; $n += tr/\n// }' "$f"; done
+    for f in $plans; do B="$built" N="$notbuilt" perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g; $n = 1;
+      for (split /^(?=## )/m, $t) { ($s) = /^## (.*)/; @no = /($ENV{N})/ig; $yes = () = /$ENV{B}/g;
+        print "$f:$n: $s: says @no, and built $yes times\n" if @no && $yes; $n += tr/\n// }' "$f"; done
 
 A list of three steps or more, each of which says it is built:
 
-    for f in ROADMAP.md PENDING.md docs/pending/*.md; do perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g;
+    for f in $plans; do B="$built" perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g;
       for (split /^(?=#)/m, $t) { @steps = split /^(?=\d+\. )/m; shift @steps;
-        print "$f: ", (/^#+ (.*)/)[0], ": ", scalar(@steps), " steps, each built\n" if @steps >= 3 && !grep { !/\bBuilt\b/ } @steps }' "$f"; done
+        print "$f: ", (/^#+ (.*)/)[0], ": ", scalar(@steps), " steps, each built\n" if @steps >= 3 && !grep { !/$ENV{B}/ } @steps }' "$f"; done
 
 Outside the plans, a sentence that says something is not done, which is
 few lines and is looked at against what the repository says it does:
 
-    git ls-files '*.md' | grep -v -e '^agentics/' -e '^docs/pending/' -e 'TODO.md' -e 'ROADMAP.md' -e 'PENDING.md' \
-      | xargs grep -n -i -E 'does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'
-
-The words are those of one repository's documents; a repository that says
-"done" and "to do" in other words gives its own, in its rules.
+    git ls-files '*.md' | grep -v -E "$skip" | xargs grep -n -i -E "$notdone"
 
 ### 11. A pipeline's trigger list is still true
 

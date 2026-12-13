@@ -8,15 +8,15 @@ argument-hint: "[quick|deep|full] [paths...]"
 A consistency and drift pass. **Not a bug hunt** - that is the built-in
 `/code-review`. **Not a rules review** - that is `/review`. **Not about what
 the documents cost to read** - that is `/optimize`. Building, testing
-and dependency licences are deliberately outside it, so a scrub stays cheap
-enough to run without deciding to.
+and dependency licences are outside the quick and the deep scrub, so the
+quick one stays cheap enough to run without deciding to.
 
 ## Which depth
 
 `quick` runs every check that is a command and gives candidates for the two
 that are reading; `deep` reads for those two as well; `full` adds a build
-and the tests. Asked for none of them by name: **ask which**, with what each
-costs here, and do not go deep on a guess. A scrub that is a step of
+and the tests. Asked to scrub with no depth said: **ask which**, with what
+each costs here, and do not go deep on a guess. A scrub that is a step of
 something else is `quick`. The standard below has the rest under *Three
 depths*.
 
