@@ -297,7 +297,9 @@ index, stale `TODO.md` entries, and baseline drift. It deliberately stops
 short of anything that needs a build, so it stays cheap enough to run without
 deciding to.
 
-A *full* scrub would add what `verify.md` runs once at initialization:
+The scrub now has three depths, quick, deep and full, and `scrub.md` says
+what the first two run; full is named there and is still this idea. A
+*full* scrub would add what `verify.md` runs once at initialization:
 `dotnet build` and `dotnet test` with the expected count, the analyzer probe,
 `nuget-license` over the transitive graph, lock files current, and the age of
 the `agentics-verified` marker on the test stack.

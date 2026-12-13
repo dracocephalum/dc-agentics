@@ -3,6 +3,8 @@
 Applies when asked to scrub, sweep, audit, or check this repository for
 consistency or drift; and as a matter of routine after a move or rename, before
 a release, and whenever the toolchain has moved underneath the repository.
+It has three depths, *Three depths* below: one that nobody asked for by
+name is the quick one.
 
 **This finds inconsistency, not bugs and not rule violations.** The bug pass is
 the built-in `/code-review`; the rules pass is
@@ -30,6 +32,37 @@ holds no code of that toolchain.
 State `pass`, `fail`, or `skipped` with the reason, and for every failure what
 would close it. Apply fixes only when asked, and then as a separate, reviewable
 change.
+
+## Three depths
+
+The checks do not cost alike. Most are a command and its output; two are
+reading, *No rule stated twice* and *`TODO.md` is still true*, and what they
+cost grows with what there is to read. In a repository of some ninety
+documents, 680 KB, the commands took a few minutes and the reading most of
+half an hour and several hundred thousand tokens. So a scrub has a depth,
+and the cheap one is the one that runs unasked.
+
+| Depth | What runs | What it costs |
+|---|---|---|
+| **quick** | every check that is a command; for the two that are reading, the signals a command can give, reported as candidates | seconds to minutes, whatever the size |
+| **deep** | quick, and the two reading checks in full | the documents read once or more: their bytes over four is the least of it in tokens |
+| **full** | deep, and what needs a build: the build, the tests, the licences, the lock files | a build and a run of the tests besides |
+
+- **A scrub nobody asked for by name is quick.** After a move or a rename,
+  before a release, as a step of another procedure: quick, always.
+- **Asked to scrub, with nothing that says how deep: ask.** Say what each
+  costs here, from the size of the documents (`optimize.md`, *Measure*)
+  and from the last deep scrub where its cost is known, and take the
+  answer. Do not choose deep, or full, on a guess.
+- **A deep scrub may be given a scope**: a folder, or the documents a
+  branch changed. The reading checks then read those and what they cite,
+  and the report says what was not read.
+- **The report says its depth first**, and names what that depth did not
+  look at. A check that gave candidates says so, with their number: `9
+  candidates, not judged`, and never `pass`. A quick scrub that finds
+  nothing has not found the documents true.
+- **A deep scrub's report ends with what it cost**, the time and the
+  documents read, so that the next one can be asked for knowingly.
 
 ## The checks
 
@@ -269,6 +302,22 @@ probably behave correctly without the instruction, is
 [`optimize.md`](optimize.md), which says why the second is a different and far
 riskier operation.
 
+**In a quick scrub** this check gives candidates and reads nothing. A
+sentence of twelve words or more that stands in two documents, one of them
+the repository's own, is printed with both:
+
+    git ls-files '*.md' | grep -v '^agentics/templates/' | perl -ne 'chomp; $f = $_; open $h, "<", $f or next; { local $/; $t = <$h> }
+      $t =~ s/\r//g; $t =~ s/^(```.*?^```|    [^\n]*|\|[^\n]*|#[^\n]*|\[[^\]\n]+\]: [^\n]*)//msg;
+      for (split /(?<=[.:;?!])\s+|\n\s*\n/, $t) { s/\s+/ /g; $k = lc; $k =~ s/[^a-z0-9 ]//g;
+        $w{$k}{$f} = 1 if ($k =~ tr/ //) >= 11 }
+      END { for (sort keys %w) { @f = sort keys %{ $w{$_} }; print "@f: $_\n" if @f > 1 && grep { !m!^agentics/! } @f } }'
+
+It finds what was copied, a rule's own words in a second place and a line
+that three pages each carry, and none of what was said again in other
+words, which is the larger part and the deep scrub's. The two mechanical
+claims above, a heading that is named and a name of the code, are a
+command each and belong to the quick scrub whole.
+
 ### 10. `TODO.md` is still true
 
 Read every entry and ask whether it is still open. An entry that is done, or
@@ -329,6 +378,34 @@ The sentences it finds are rarely the entry about the decision itself, which
 gets rewritten. They are the other entries that leaned on it: a "close by"
 that names the dropped slice as next, a pending item waiting on work that
 will now never happen.
+
+**In a quick scrub** this check gives candidates and reads nothing. Three
+signals, each tried where the answers were known: together they found the
+two designs that still began "not built yet", the one list whose steps
+were all done, and the three pages that said the product did not do what
+it does. They did not find an entry of `TODO.md` that had gone stale;
+nothing a command can see tells that, and it is the deep scrub's.
+
+A section of a plan that says both that it is not built and that it is:
+
+    for f in ROADMAP.md PENDING.md docs/pending/*.md; do perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g; $n = 1;
+      for (split /^(?=## )/m, $t) { ($s) = /^## (.*)/; @no = /(not built yet|come next|are next|is next|not tried)/ig;
+        $yes = () = /\bBuilt\b/g; print "$f:$n: $s: says @no, and Built $yes times\n" if @no && $yes; $n += tr/\n// }' "$f"; done
+
+A list of three steps or more, each of which says it is built:
+
+    for f in ROADMAP.md PENDING.md docs/pending/*.md; do perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g;
+      for (split /^(?=#)/m, $t) { @steps = split /^(?=\d+\. )/m; shift @steps;
+        print "$f: ", (/^#+ (.*)/)[0], ": ", scalar(@steps), " steps, each built\n" if @steps >= 3 && !grep { !/\bBuilt\b/ } @steps }' "$f"; done
+
+Outside the plans, a sentence that says something is not done, which is
+few lines and is looked at against what the repository says it does:
+
+    git ls-files '*.md' | grep -v -e '^agentics/' -e '^docs/pending/' -e 'TODO.md' -e 'ROADMAP.md' -e 'PENDING.md' \
+      | xargs grep -n -i -E 'does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'
+
+The words are those of one repository's documents; a repository that says
+"done" and "to do" in other words gives its own, in its rules.
 
 ### 11. A pipeline's trigger list is still true
 
