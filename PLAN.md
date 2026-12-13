@@ -297,7 +297,9 @@ index, stale `TODO.md` entries, and baseline drift. It deliberately stops
 short of anything that needs a build, so it stays cheap enough to run without
 deciding to.
 
-A *full* scrub would add what `verify.md` runs once at initialization:
+The scrub now has three depths, quick, deep and full, and `scrub.md` says
+what the first two run; full is named there and is still this idea. A
+*full* scrub would add what `verify.md` runs once at initialization:
 `dotnet build` and `dotnet test` with the expected count, the analyzer probe,
 `nuget-license` over the transitive graph, lock files current, and the age of
 the `agentics-verified` marker on the test stack.
@@ -379,6 +381,50 @@ with whatever the user was doing.
 
 The risk to design against is a scrub that quietly rewrites files nobody
 asked it to touch, which is how a useful check becomes one people turn off.
+
+### A workflow that lints documents
+
+A change to a document alone starts no run of the pipelines, by their
+lists, so the lint of Markdown is run by hand or not at all. A small
+workflow of its own, started by a change to any Markdown file or to the
+lint's configuration, runs the command the scrub gives, in seconds. One
+repository has written it for itself, and has since given it a second
+job, the tests that read documents: `layout.md`, *A root document that
+has outgrown one read*, has it as a suggestion. The lint alone needs no
+toolchain and could ship as a template; the second job is the
+repository's own. Whether the first ships, and whether a repository of
+documents alone wants it more than one of code, is not settled.
+
+### The check of links, following headings
+
+The scrub's check of links is a few lines of shell that stop at the file.
+A repository that parts its documents and cites by heading wants the
+heading followed and the size of each part held, and has written that as
+a test of its toolchain: `layout.md`, *A root document that has outgrown
+one read*. A script of the toolkit's that does the same for any
+repository, the host's rule for an anchor in it, would let the scrub do
+it without a toolchain. Not written.
+
+### Commands the scrub still leaves to be written each time
+
+A timed run of the quick scrub showed which checks give a description and
+no command, so that whoever runs them writes one, differently each time:
+
+- **Check 6**, the settings: a table of what to compare and no command.
+  Some ten small ones were written in the run.
+- **Check 7**, a row typed by hand into the generated block: called a
+  finding, with no command to find it. One was written in the run, every
+  row between the two comments to stand word for word in a template or
+  in the repository's own index, and found the one such row in seconds.
+  Its two lists are also left for the reader to compare, and its search
+  for a row said twice always prints the heading of a second table.
+- **Check 8**, the baselines: a template with three names to fill and no
+  word of where the output lands.
+- **Check 9**, a heading that a document names and a name of the code:
+  said to be a command each, and neither is given.
+
+Each wants a command that was tried on two repositories before it is
+written into the rule, as the signals of checks 9 and 10 were.
 
 ## Research
 

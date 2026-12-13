@@ -312,6 +312,86 @@ Its row goes in `AGENTS.md` beside the others of the repository's own:
 read it when asked what comes next, in what order, or what a piece of
 work waits for.
 
+### A root document that has outgrown one read
+
+Optional, and most repositories never need it: a `DESIGN.md` is meant to
+stay short. Some do not, a product that implements a large specification
+above all.
+
+**It is done for what a document costs to read.** A document is read
+whole or not at all: an agent that needs one decision of a `DESIGN.md`
+of 300 KB pays for all of it, some 75,000 tokens, every time, and a tool
+that fetches a page may cut it short before the decision. Parted by
+area, the same question costs the page at the root and one part, a
+tenth of that. [`optimize.md`](optimize.md) has the arithmetic and how
+to measure; a document past about 80 KB is where it starts to pay.
+
+**What the toolkit gives is where things go**, and each of these stands
+by itself. A repository that exists takes them one at a time, in this
+order, and may stop after any.
+
+- **The document is parted by area**, into `docs/<document>/<area>.md`,
+  as `docs/design/memory.md`. An area is what is read together and
+  changes together, most often a part of the code, and not a version of
+  a specification or a date: the cut is right where a question is
+  answered by one part. A part is kept under the size above, and one
+  that nears it is parted again by what it is about.
+- **The page at the root stays**, under its name, for a person who comes
+  to it and as the one page an agent reads first: how the whole works in
+  a few lines that seldom change, and a table of the parts with what
+  each holds, so that the part to read is chosen without opening any.
+- **Two documents parted alike use the same names.** Where the design
+  and the plan are both in parts, `docs/pending/memory.md` holds what is
+  planned of what `docs/design/memory.md` has built, and a plan that is
+  built moves from the one to the other in the change that builds it.
+- **A decision is a heading that states it**, a sentence and not a
+  title, so that it has an address and a reader can go to it without
+  reading what stands around it. What follows says why, what was
+  measured and what was not taken. The lint is told that a heading may
+  be as long as a sentence, `heading_line_length` under `MD013`, and the
+  heading ends without a full stop, which `MD026` reports.
+- **A citation is a link to the heading**, never the document's name
+  and a quoted title. In prose the link is by reference, `[*Title*][]`
+  with where it leads at the end of the file, so that lines stay under
+  their length; in a table it is in line.
+
+**Moving the text is done by a script, and shown to have changed
+nothing.** The parts are cut by a list of which passage goes where,
+which is what is reviewed; the script holds the words of every passage
+before against after, and a change of wording is a commit of its own.
+A move reviewed by reading thousands of moved lines is not reviewed.
+
+**What a repository may build on this is its own**, written in its own
+toolchain and kept by it; the toolkit ships none of it. One repository
+that uses the toolkit has each of these, and they are given as what was
+found worth having there, not as rules:
+
+- **A test that follows every link** of the documents to its file and
+  to its heading, as the host makes an anchor of one, and holds each
+  part to its size. The scrub's check of links, in
+  [`scrub.md`](scrub.md), is run by hand and stops at the file, for a
+  link by reference as for one in line.
+- **A pipeline of the documents, apart from the one that builds.** A
+  workflow of its own lints the Markdown and runs the tests that read
+  documents and no other, building only what those need. It starts for
+  every Markdown file, the toolkit's rules among them, and for whatever
+  else a link leads to: the settings file, the licence, a picture. The
+  pipeline that builds then lists what a build reads and no document,
+  as its own comment has it, and a change to the code still runs those
+  tests there with the rest. Named in the list of the pipeline that
+  builds instead, the documents were found to leave a gap: a link leads
+  to files that list does not name, a rule of the toolkit say, and a
+  sync that renamed one started nothing and broke the test for whoever
+  came next.
+- **A list of the documents for a reader that fetches files**,
+  `llms.txt` at the root: each by the address that gives it as text,
+  with what it holds. A host may let such a reader fetch a file and not
+  list a folder, so a file is found from a list or not at all.
+- **A document that is a table written from the code**, where a product
+  has something to count: a row is a few lines that head the thing it
+  is about, a test writes the table from those lines and fails where
+  the table differs, and nobody edits the table.
+
 ## Creating a component
 
 The procedure is the toolchain's: the templates, what they emit that the

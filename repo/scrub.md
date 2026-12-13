@@ -28,6 +28,60 @@ adjustments, because it is not a target:
   it to that check's exclusions here; in a target the same file is filled, so
   a hit there is a real finding.
 
+**Which depth, here.** The documents are what this repository makes, and a
+rule stated twice here is copied to every repository at its next sync. So
+one case is decided otherwise than the shipped rule has it:
+
+| Situation | Depth |
+|---|---|
+| A scrub that runs as a step of something else | quick, as everywhere |
+| Asked to scrub, with no depth said | deep, with the scope below. It is not asked: the scope bounds what it costs |
+| Asked for a deep scrub by name, or before a round of syncs to the repositories that use the toolkit | deep over everything |
+
+**The scope is what changed since the last deep scrub, and what leans on
+it**: the documents changed since the commit that scrub ran at, read whole
+with what they link to; and of every other document, the passages that
+name one of them.
+
+    git diff --name-only <commit>..HEAD -- '*.md'
+    git diff --name-only <commit>..HEAD -- '*.md' | while read -r f; do git grep -n -F "$(basename "$f")" -- '*.md'; done
+
+The second prints lines and not documents, and it is the lines that are
+read, with what stands around each: a document that half the others name
+would otherwise make the scope the whole repository. A file that was
+removed or renamed is on the first list too, and the second then finds who
+still names it. Two documents that did not change, and name none that did,
+have not come apart since that commit, so the scope is enough and the
+commit moves forward with every scrub that covers it. Where the first
+command prints nothing, there is nothing to read and the scrub is quick.
+
+**The commit is kept in the agent's local notes**, with the date and what
+the scrub cost; that is where the shipped rule's "last deep scrub where its
+cost is known" is found. It is a commit of the default branch: one of a
+branch is gone once its change request is squashed. It is not kept in the
+repository, where moving it forward would take a change request each time.
+Where there are no such notes, on another machine or with another tool,
+ask, and offer a deep scrub over everything, which sets it.
+
+**The quick scrub's words here.** The payload stands in this repository
+where a target has its `agentics/`, under `repo/payload/`, and the plan is
+`PLAN.md`, which holds ideas, with `TODO.md` for what is decided. So the
+five values of the shipped check 10 are these, and its command that leaves
+`agentics/` out leaves `repo/payload/` out in its place, by `skip`. The
+command of check 9 leaves out the templates alone here,
+`^repo/payload/agentics/templates/`, and counts every other document as
+this repository's own: the payload is written here, and a rule stated
+twice in it is a finding here.
+
+    plans='TODO.md PLAN.md'
+    built='\bBuilt\b(?! (?:when|with|once|only|if|after)\b)'
+    notbuilt='not built yet|come next|are next|is next|not tried'
+    notdone='does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'
+    skip='^repo/payload/|^repo/scrub\.md|TODO\.md|PLAN\.md'
+
+Without them the check reports the shipped rule itself: a document that
+says which words mean "not done" has them in it, this one too.
+
 Then the checks below, which exist only here. Report as the shipped file says:
 a findings table, no fixes without being asked. What the documents cost to
 read is not checked here: that is [`optimize.md`](optimize.md).
