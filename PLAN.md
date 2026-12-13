@@ -380,6 +380,37 @@ with whatever the user was doing.
 The risk to design against is a scrub that quietly rewrites files nobody
 asked it to touch, which is how a useful check becomes one people turn off.
 
+### A workflow that lints documents
+
+A change to a document alone starts no run of the pipelines, by their
+lists, so the lint of Markdown is run by hand or not at all. A small
+workflow of its own, started by a change to any Markdown file or to the
+lint's configuration, runs the command the scrub gives and nothing else,
+in seconds. One repository has written it for itself. Whether it ships as
+a template, and whether a repository of documents alone wants it more than
+one of code, is not settled.
+
+### The check of links, following headings
+
+The scrub's check of links is a few lines of shell that stop at the file.
+A repository that parts its documents and cites by heading wants the
+heading followed and the size of each part held, and has written that as
+a test of its toolchain: `layout.md`, *A root document that has outgrown
+one read*. A script of the toolkit's that does the same for any
+repository, the host's rule for an anchor in it, would let the scrub do
+it without a toolchain. Not written.
+
+### A table of what a product does of a specification
+
+For a product that implements a specification, a compiler, a codec, a
+protocol: a document that lists the specification's features with whether
+each is done, where each row is the heading of a small program that uses
+the feature, and a test that runs the programs writes the table from
+those headings and fails where it differs. A feature that is built, or
+lost, then cannot leave the table saying otherwise. One repository does
+this. It is too particular to one kind of product to be a rule for all,
+and may be worth a page of its own that such a repository reads.
+
 ## Research
 
 Neighbouring projects and prior art, with what each is worth taking from.

@@ -67,6 +67,17 @@ Template files are the other exception: `agentics/templates/*` link into the
 repository they are copied into, not the place they sit. Note them and move
 on.
 
+So is the index of the repository's own rules, `docs/rules/AGENTS.md` by
+default: its links are written from the repository's root, because the sync
+copies its rows into the root `AGENTS.md`. Resolve them from the root, and
+never rewrite them to resolve from where the index sits: the next sync would
+copy rows that lead nowhere.
+
+**A heading named after `#` is not followed.** The check stops at the file.
+A repository that cites its decisions by their headings follows those by a
+test of its own, as [`layout.md`](layout.md), *A root document that has
+outgrown one read*, says.
+
 ### 3. No unfilled placeholders
 
     for f in $(git ls-files '*.md' '*.yaml' | grep -v 'agentics/templates/\|\.template\.md'); do
