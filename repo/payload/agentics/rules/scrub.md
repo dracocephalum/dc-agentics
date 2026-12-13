@@ -91,16 +91,19 @@ every rule left enabled points at a real defect.
 
 Every `](path)` in every markdown file must point at something that exists:
 
-    find . -name '*.md' -not -path './node_modules/*' | while read -r f; do
-      sed -e 's/^    .*$//' -e 's/`[^`]*`//g' "$f" \
-        | grep -oE '\]\([^)#][^)]*\)|^\[[^]]+\]: +[^ #][^ ]*' | sed 's/^](//;s/)$//;s/^\[[^]]*\]: *//' | while read -r l; do
-          case "$l" in http*|mailto*) continue;; esac
-          [ -e "$(dirname "$f")/${l%%#*}" ] || echo "$f -> $l"
-        done
-    done
+    find . -name '*.md' -not -path './node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' | perl -ne 'chomp; $f = $_;
+      open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!;
+      $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*//msg; $t =~ s/^    [^\n]*//mg; $t =~ s/`[^`\n]*`//g;
+      for ($t =~ /\]\(([^)#\s][^)\s]*)\)|^\[[^\]\n]*\]: +([^ #\n][^ \n]*)/mg) { next unless defined; next if /^(https?:|mailto:)/;
+        ($p = $_) =~ s/#.*//; print "$f -> $_\n" unless -e "$d$p" }'
 
-**The two `sed` expressions are not optional.** They blank indented code blocks
-and strip inline code spans, because a document that *describes* this check
+It is one command and not a loop of the shell's: a loop starts several
+programs for every link, which is a minute where the documents have some
+hundreds of links and the system is slow to start one.
+
+**The three substitutions are not optional.** They blank fenced and indented
+code blocks and strip inline code spans, because a document that *describes*
+this check
 contains link-shaped text that is not a link — this file does, and without the
 filter it reports itself. Any repository whose documentation quotes a path in
 backticks hits the same thing.
@@ -321,13 +324,17 @@ the repository's own, is printed as it is written, with the documents:
       $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*|^\|[^\n]*|^#[^\n]*|^\[[^\]\n]+\]: [^\n]*//msg;
       $t =~ s/\n\n {4,}(?![-*+] |\d+\. )[^\n]*(?:\n {4,}[^\n]*)*//g;
       for (split /(?<=[.:;?!])\s+|\n\s*\n|\n\s*(?=[-*+] |\d+\. )/, $t) { s/\s+/ /g; s/^ ?(?:[-*+]|\d+\.) //; s/^ | $//g;
+        ($r = $_) =~ s/\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|`[^`]*`|\*[^*]+\*//g; next if (() = $r =~ /\w+/g) < 6;
         $k = lc; $k =~ s/[^a-z0-9 ]//g; $k =~ s/ +/ /g; $k =~ s/^ | $//g;
         if (($k =~ tr/ //) >= 11) { $w{$k}{$f} = 1; $s{$k} //= $_ } }
       END { for (sort keys %w) { @f = sort keys %{ $w{$_} }; next unless @f > 1 && grep { !m!^agentics/! } @f;
         print scalar(@f), " documents: $s{$_}\n", map { "  $_\n" } @f } }'
 
 A sentence is the same whether it stands in a paragraph or heads an item of
-a list, at any depth. Code, tables and headings are not compared. It finds
+a list, at any depth. Code, tables and headings are not compared, nor is a
+sentence that is a citation and little else, a document's name and the
+title of what it has: two documents that cite one passage have said
+nothing twice. It finds
 what was copied, a rule's own words in a second place and a line that three
 pages each carry, and none of what was said again in other words, which is
 the larger part and the deep scrub's. A line that every document of one

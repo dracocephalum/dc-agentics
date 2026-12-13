@@ -28,6 +28,22 @@ adjustments, because it is not a target:
   it to that check's exclusions here; in a target the same file is filled, so
   a hit there is a real finding.
 
+**The quick scrub's words here.** The payload stands in this repository
+where a target has its `agentics/`, under `repo/payload/`, and the plan is
+`PLAN.md`, which holds ideas, with `TODO.md` for what is decided. So the
+five values of the shipped check 10 are these, and the two commands of
+check 9 and check 10 that leave `agentics/` out leave `repo/payload/` out
+in its place:
+
+    plans='TODO.md PLAN.md'
+    built='\bBuilt\b(?! (?:when|with|once|only|if|after)\b)'
+    notbuilt='not built yet|come next|are next|is next|not tried'
+    notdone='does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'
+    skip='^repo/payload/|^repo/scrub\.md|TODO\.md|PLAN\.md'
+
+Without them the check reports the shipped rule itself: a document that
+says which words mean "not done" has them in it, this one too.
+
 Then the checks below, which exist only here. Report as the shipped file says:
 a findings table, no fixes without being asked. What the documents cost to
 read is not checked here: that is [`optimize.md`](optimize.md).
