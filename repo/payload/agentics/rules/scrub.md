@@ -30,7 +30,9 @@ toolchain's says so where it stands, and is skipped in a repository that
 holds no code of that toolchain.
 
 State `pass`, `fail`, or `skipped` with the reason, and for every failure what
-would close it. Apply fixes only when asked, and then as a separate, reviewable
+would close it. A check of a quick scrub that printed candidates is none of
+the three: it is reported as so many candidates, not judged, as *Three
+depths* has it. Apply fixes only when asked, and then as a separate, reviewable
 change.
 
 ## Three depths
@@ -116,16 +118,18 @@ every rule left enabled points at a real defect.
 
 Every `](path)` in every markdown file must point at something that exists:
 
-    find . -name '*.md' -not -path './node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' \
-        -not -path '*/agentics/templates/*' | perl -ne 'chomp; $f = $_; $index = $f eq "./docs/rules/AGENTS.md";
-      open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!; $d = "./" if $index;
+    git ls-files -co --exclude-standard '*.md' | grep -v 'agentics/templates/' | perl -ne 'chomp; $f = $_; $index = $f eq "docs/rules/AGENTS.md";
+      open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!; $d = "" if $index;
       $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*//msg; $t =~ s/^    [^\n]*//mg; $t =~ s/`[^`\n]*`//g;
       for ($t =~ /\]\(([^)#\s][^)\s]*)(?:\s+"[^"\n]*")?\)|^\[[^\]\n^][^\]\n]*\]: +([^ #\n][^ \n]*)/mg) { next unless defined; next if /^(https?:|mailto:)/;
         ($p = $_) =~ s/#.*//; print "$f -> $_\n" unless -e "$d$p" }'
 
 It is one command and not a loop of the shell's: a loop starts several
 programs for every link, which is a minute where the documents have some
-hundreds of links and the system is slow to start one.
+hundreds of links and the system is slow to start one. It reads the
+documents git tracks and those written and not yet added, and none that
+git ignores, what a build or a package manager left behind: run from the
+repository's root, as the paths it prints are.
 
 **The three substitutions are not optional.** They blank fenced and indented
 code blocks and strip inline code spans, because a document that *describes*
@@ -292,7 +296,12 @@ pointing at nothing teaches an agent to distrust the table.
 **And no row twice.** A table row that appears more than once is a local index
 repeating a toolkit row; nothing else flags it:
 
-    grep '^| ' AGENTS.md | sort | uniq -d
+    perl -e '@l = <>; s/\r?\n// for @l; for $i (0 .. $#l) { $_ = $l[$i]; next unless /^\| /;
+      next if ($l[$i + 1] // "") =~ /^\|[-: |]+$/; print "$_\n" if $n{$_}++ == 1 }' AGENTS.md
+
+The row that heads a table, the one with a line of dashes under it, is
+passed over: two tables of one shape have the same heading, and it is no
+row said twice. What the command prints is a finding.
 
 **The block between the `agentics:guidelines` comments is generated.** A
 finding inside it is fixed at its source — the toolkit's template, or the
