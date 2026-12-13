@@ -68,6 +68,21 @@ and the cheap one is the one that runs unasked.
   finds, are read in what the range under review changed and in its commit
   messages; with no range, a quick scrub says that names were not read.
   The whole of the documents read for names is the deep scrub's.
+- **Candidates are counted by the lines printed**, and the report gives
+  the number for each signal, since one is a section, one a list and one
+  a line: `3 sections, 1 list, 9 lines`.
+- **Check 11 is a command and then reading.** Its script is the quick
+  scrub's. What it cannot print is the deep scrub's: a comment in a
+  workflow that its own list has outrun, a file a test reads that no
+  entry names, and what the entries with `!` take away. A quick scrub
+  says of check 11 what the script printed, and never that the lists are
+  true.
+- **Two checks ask the host, 6 in part and 12.** A scrub that was asked
+  for asks it. One that runs as a step of something else does not go to
+  the network: it reports those as skipped, with that reason.
+- **A check with no command of its own is still the quick scrub's**
+  where it is a comparison of a few values, as check 6 is and the index
+  of check 7. What takes reading through documents is not.
 - **Full is not written yet.** What it would run is still being settled in
   the toolkit. Asked for it, run deep, then the build and the tests as
   `AGENTS.md` gives them under *Building and testing*, and say that the
@@ -77,7 +92,13 @@ and the cheap one is the one that runs unasked.
 
 ### 1. Markdown lint
 
-    npx --yes markdownlint-cli2@0.23.2 "**/*.md" "#node_modules"
+    npx --yes markdownlint-cli2@0.23.2 "**/*.md" "#node_modules" "#**/bin" "#**/obj"
+
+The last two leave out what a build wrote, a report of a benchmark say,
+which is ignored and nobody's to mend; without them the lint fails on a
+machine that has built and passes on one that has not. `Linting:` is then
+the number of `git ls-files '*.md'`, and more than that is a folder of
+output the command still reads.
 
 **Read the `Summary:` line, not the exit code — and the `Linting:` line above
 it.** `Summary: 0 issues in 0 files` counts the files *with issues*, so it
@@ -137,10 +158,15 @@ a placeholder looks like has to write one down.
 
 ### 4. No mixed line endings within a file
 
-    for f in $(git ls-files); do
-      cr=$(tr -dc '\r' < "$f" | wc -c); lf=$(tr -dc '\n' < "$f" | wc -c)
-      [ "$cr" = "$lf" ] || [ "$cr" = 0 ] || echo "mixed: $f ($cr CR, $lf LF)"
-    done
+    git ls-files -z | perl -0ne 'chomp; $f = $_; open $h, "<:raw", $f or next; { local $/; $t = <$h> }
+      next if $t =~ /\0/; $cr = () = $t =~ /\r/g; $lf = () = $t =~ /\n/g;
+      print "mixed: $f ($cr CR, $lf LF)\n" unless $cr == $lf || $cr == 0'
+
+It is one command, which reads each file once: a loop of the shell that
+counts with `tr` and `wc` starts four programs a file, and took six minutes
+over a thousand files where one pass took two seconds. A file with a zero
+byte in it is binary, as git tells one, and has no line endings to mix: a
+picture is passed over.
 
 **Whole-file LF and whole-file CRLF are both correct.** `.gitattributes` sets
 `* text=auto`, so the repository stores LF and each platform checks out its
@@ -177,7 +203,12 @@ values included. The standard is
 [`security-reminders.md`](security-reminders.md); read it rather than
 improvising a pattern list. A first sweep:
 
-    grep -rniE '[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.' .
+    git grep -nIiE '[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.'
+
+`git grep` reads what is tracked, and `-I` no binary file. A `grep -r` over
+the folder reads what a build left there too, thousands of lines from
+compiled output that is ignored and never published, among which a real
+finding is not seen.
 
 **Match the backslash with a bracket expression, `[\]`, never `\\`.** Escaping
 a backslash inside an alternation is fragile: `grep -E` reads `\\(` as an
@@ -462,6 +493,8 @@ last run.
            seen { exit }' "$1"
     }
 
+    reads='\.(cs|csproj|slnx?|props|targets|ruleset)$|(^|/)(packages\.lock\.json|BannedSymbols\.txt|\.editorconfig|\.gitattributes|global\.json|nuget\.config|stylecop\.json)$'
+
     for w in $(git ls-files '.github/workflows/*.yml'); do
       grep -q '^  workflow_call:' "$w" && ! grep -q -E '^  (push|pull_request):' "$w" && continue
       [ -n "$(triggers "$w")" ] || { echo "$w: no list, so every change starts it"; continue; }
@@ -469,9 +502,10 @@ last run.
         [ -n "$(git ls-files -- ":(glob)$p")" ] || echo "$w: matches nothing: $p"
       done
       grep -q '^  pull_request:' "$w" || continue
+      git ls-files -- $(triggers "$w" | grep -v '^!' | sed 's/^/:(glob)/') | grep -q -E "$reads" || continue
       git ls-files -- . $(triggers "$w" | grep -v '^!' | sed 's/^/:(exclude,glob)/') \
         | grep -v '^agentics/' \
-        | grep -E '\.(cs|csproj|slnx?|props|targets|ruleset)$|(^|/)(packages\.lock\.json|BannedSymbols\.txt|\.editorconfig|\.gitattributes|global\.json|nuget\.config|stylecop\.json)$' \
+        | grep -E "$reads" \
         | sed "s|^|$w: read by a build, and no entry matches it: |"
     done
 
@@ -483,9 +517,8 @@ last run.
       done
     fi
 
-The names the script takes for what a build reads, in its long `grep -E`
-line, are .NET's: sources, projects, solutions, the build files and the
-lock files. Another toolchain's are added to that line when the repository
+The names the script takes for what a build reads, in `reads`, are .NET's:
+sources, projects, solutions, the build files and the lock files. Another toolchain's are added to that line when the repository
 holds its code.
 
 It prints nothing when the lists stand, but for the last line, which it
@@ -512,7 +545,11 @@ build reads may be among them.
 **Which workflow is asked what.** One that is only called by others, the
 shared steps, has no list and is passed over. One that a change request
 starts is to name everything a build reads, so `matches nothing` and
-`read by a build` are both asked of it. One that only a push starts, the
+`read by a build` are both asked of it. One that a change request starts
+and whose list names nothing a build reads builds nothing, a workflow
+that lints the documents say, and `read by a build` is not asked of it:
+it would be printed for every source there is. One that only a push
+starts, the
 pipeline that publishes, names what a package is built from and leaves
 out tools, samples and tests on purpose, so only `matches nothing` is
 asked of it, and `on dev.yml's list and not on this one` sets its list

@@ -402,6 +402,27 @@ one read*. A script of the toolkit's that does the same for any
 repository, the host's rule for an anchor in it, would let the scrub do
 it without a toolchain. Not written.
 
+### Commands the scrub still leaves to be written each time
+
+A timed run of the quick scrub showed which checks give a description and
+no command, so that whoever runs them writes one, differently each time:
+
+- **Check 6**, the settings: a table of what to compare and no command.
+  Some ten small ones were written in the run.
+- **Check 7**, a row typed by hand into the generated block: called a
+  finding, with no command to find it. One was written in the run, every
+  row between the two comments to stand word for word in a template or
+  in the repository's own index, and found the one such row in seconds.
+  Its two lists are also left for the reader to compare, and its search
+  for a row said twice always prints the heading of a second table.
+- **Check 8**, the baselines: a template with three names to fill and no
+  word of where the output lands.
+- **Check 9**, a heading that a document names and a name of the code:
+  said to be a command each, and neither is given.
+
+Each wants a command that was tried on two repositories before it is
+written into the rule, as the signals of checks 9 and 10 were.
+
 ## Research
 
 Neighbouring projects and prior art, with what each is worth taking from.
