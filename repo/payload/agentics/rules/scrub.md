@@ -68,9 +68,11 @@ and the cheap one is the one that runs unasked.
   finds, are read in what the range under review changed and in its commit
   messages; with no range, a quick scrub says that names were not read.
   The whole of the documents read for names is the deep scrub's.
-- **Candidates are counted by the lines printed**, and the report gives
-  the number for each signal, since one is a section, one a list and one
-  a line: `3 sections, 1 list, 9 lines`.
+- **Candidates are counted by what each signal finds**, and the report
+  gives the number for each, since one finds a sentence, one a section,
+  one a list and one a line: `7 sentences` for check 9, where each is
+  printed with the documents that have it, and `3 sections, 1 list, 9
+  lines` for check 10.
 - **Check 11 is a command and then reading.** Its script is the quick
   scrub's. What it cannot print is the deep scrub's: a comment in a
   workflow that its own list has outrun, a file a test reads that no
@@ -114,8 +116,9 @@ every rule left enabled points at a real defect.
 
 Every `](path)` in every markdown file must point at something that exists:
 
-    find . -name '*.md' -not -path './node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' | perl -ne 'chomp; $f = $_;
-      open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!;
+    find . -name '*.md' -not -path './node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' \
+        -not -path '*/agentics/templates/*' | perl -ne 'chomp; $f = $_; $index = $f eq "./docs/rules/AGENTS.md";
+      open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!; $d = "./" if $index;
       $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*//msg; $t =~ s/^    [^\n]*//mg; $t =~ s/`[^`\n]*`//g;
       for ($t =~ /\]\(([^)#\s][^)\s]*)(?:\s+"[^"\n]*")?\)|^\[[^\]\n^][^\]\n]*\]: +([^ #\n][^ \n]*)/mg) { next unless defined; next if /^(https?:|mailto:)/;
         ($p = $_) =~ s/#.*//; print "$f -> $_\n" unless -e "$d$p" }'
@@ -132,14 +135,19 @@ quotes a path in backticks hits the same thing. A link with a title after its
 path is followed, and a footnote, `[^name]: text`, is no link.
 
 Template files are the other exception: `agentics/templates/*` link into the
-repository they are copied into, not the place they sit. Note them and move
-on.
+repository they are copied into, not the place they sit, and the command
+leaves them out.
 
 So is the index of the repository's own rules, `docs/rules/AGENTS.md` by
 default: its links are written from the repository's root, because the sync
-copies its rows into the root `AGENTS.md`. Resolve them from the root, and
-never rewrite them to resolve from where the index sits: the next sync would
-copy rows that lead nowhere.
+copies its rows into the root `AGENTS.md`. The command resolves that one
+document's links from the root; where `.agentics.yaml` names another folder
+for the rules, its name is given to the command in place of this one. Never
+rewrite those links to resolve from where the index sits: the next sync
+would copy rows that lead nowhere.
+
+So the command prints nothing where every link leads somewhere, and what
+it prints is a finding.
 
 **A link by reference is followed as one in line is**, from the line that
 gives its address, `[name]: path`. **A heading named after `#` is not
@@ -150,9 +158,11 @@ outgrown one read*, says.
 
 ### 3. No unfilled placeholders
 
-    for f in $(git ls-files '*.md' '*.yaml' | grep -v 'agentics/templates/\|\.template\.md'); do
-      sed -e 's/^    .*$//' -e 's/`[^`]*`//g' "$f" | grep -n "{{" | sed "s|^|$f:|"
-    done
+    git ls-files '*.md' '*.yaml' | grep -v 'agentics/templates/\|\.template\.md' | perl -ne 'chomp; $f = $_; open $h, "<", $f or next;
+      while (<$h>) { next if /^    /; s/`[^`]*`//g; print "$f:$.:$_" if /\{\{/ } close $h'
+
+A workflow, `*.yml`, is left out on purpose: the host's own expressions
+there are written between the same braces.
 
 A `{{PLACEHOLDER}}` outside a template is a document that shipped half-written.
 The same filtering applies and for the same reason: a document explaining what
@@ -461,6 +471,18 @@ with those. Where it has none and the three commands print nothing, the
 report says which words were looked for: silence from the wrong words is
 not a finding of nothing.
 
+First, whether the values fit this repository at all, which costs nothing
+and is printed only where they do not:
+
+    for f in $plans; do [ -f "$f" ] || echo "plans: no such document: $f"; done
+    cat $plans 2> /dev/null | B="$built" perl -0777 -ne 'print "the word for done, $ENV{B}, stands nowhere in the plans\n" unless /$ENV{B}/'
+
+A line from either says that the two commands after it are silent for no
+good reason: the plans are kept elsewhere, or say "done" in another word,
+a heading `Done` or `built` in small letters. The word is not simply
+matched in either case by default: `built` in small letters stands in
+"not built yet" too, and would make every section a candidate.
+
 A section of a plan that says both that it is not built and that it is:
 
     for f in $plans; do B="$built" N="$notbuilt" perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g; $n = 1;
@@ -642,7 +664,11 @@ under a licence that does not cover it.
            k == "path" { p = v } k == "terms" { t = v } k == "tag" { g = v } k == "tagged" { s = v }
            END { if (p != "") print p "|" t "|" g "|" s }' .agentics.yaml
     }
-    tags() { sed -n '1,40p' "$1" | tr -d '\r' | sed -n -E 's/^([[:alpha:]]{1,3}[[:space:]]+)?[^[:alnum:]"]*SPDX-License-Identifier: *([^ ]+).*/\2/p' | sort -u; }
+    # The tags of each file named on its input, the names ended by a zero byte: a line a file, its name, a tab, and its tags.
+    tagsof() { perl -0ne 'chomp; $f = $_; open $h, "<", $f or next; %t = (); { local $/ = "\n"; while (<$h>) { last if $. > 40; s/\r//;
+      $t{$2} = 1 if /^([[:alpha:]]{1,3}[[:space:]]+)?[^[:alnum:]"]*SPDX-License-Identifier: *([^ \n]+)/ } } close $h;
+      print "$f\t@{[ sort keys %t ]}\n"'; }
+    tab=$(printf '\t')
     own=$(awk '{ sub(/\r$/, "") } /^  licence:/ { gsub(/"/, ""); print $2; exit }' .agentics.yaml)
 
     set -f
@@ -650,13 +676,12 @@ under a licence that does not cover it.
       if [ ! -f "$terms" ]; then echo "$path: no terms file at $terms"
       elif ! grep -q -F -- "$tag" "$terms"; then echo "$terms: does not name the tag $tag"; fi
       for pattern in $tagged; do
-        git ls-files -co --exclude-standard -- ":(glob)$path/**/$pattern"
-      done | sort -u | while read -r f; do
-        found=$(tags "$f")
+        git ls-files -co --exclude-standard -z -- ":(glob)$path/**/$pattern"
+      done | sort -zu | tagsof | while IFS="$tab" read -r f found; do
         case "$found" in
           '') echo "$f: no tag" ;;
           "$own" | "$tag") ;;
-          *) echo "$f: tagged $(echo $found), and not $own or $tag" ;;
+          *) echo "$f: tagged $found, and not $own or $tag" ;;
         esac
       done
       # .NET: a package of the component names the terms file as its licence.
@@ -667,15 +692,17 @@ under a licence that does not cover it.
       # Outside the component: the same kinds of file, read the same way.
       kinds=
       for pattern in $tagged; do kinds="$kinds :(glob)**/$pattern"; done
-      git grep --untracked -l -F -e "SPDX-License-Identifier: $tag" -- $kinds ":(exclude)$path" \
-        | while read -r f; do
-            if tags "$f" | grep -q -x -F -- "$tag"; then echo "$f: tagged $tag, outside $path"; fi
+      git grep --untracked -l -z -F -e "SPDX-License-Identifier: $tag" -- $kinds ":(exclude)$path" \
+        | tagsof | while IFS="$tab" read -r f found; do
+            case " $found " in *" $tag "*) echo "$f: tagged $tag, outside $path" ;; esac
           done
     done
     set +f
 
 It reads every file git does not ignore, tracked or not, and the first 40
-lines of each. A file that is written as the project builds and is ignored
+lines of each, all in one program: a program started for each file was
+ten minutes over two and a half thousand files, where this is two
+seconds. A file that is written as the project builds and is ignored
 is not read here: the test of the tool that writes it holds it, and the
 day such files are committed this check reads them with nothing changed.
 The line that looks for a project's licence file is .NET's.
