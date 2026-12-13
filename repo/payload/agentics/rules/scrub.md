@@ -79,7 +79,9 @@ and the cheap one is the one that runs unasked.
   true.
 - **Two checks ask the host, 6 in part and 12.** A scrub that was asked
   for asks it. One that runs as a step of something else does not go to
-  the network: it reports those as skipped, with that reason.
+  the network: it reports those as skipped, with that reason. The lint of
+  check 1 fetches its tool where the machine has not got it; that is the
+  one fetch such a scrub makes.
 - **A check with no command of its own is still the quick scrub's**
   where it is a comparison of a few values, as check 6 is and the index
   of check 7. What takes reading through documents is not.
@@ -203,10 +205,11 @@ values included. The standard is
 [`security-reminders.md`](security-reminders.md); read it rather than
 improvising a pattern list. A first sweep:
 
-    git grep -nIiE '[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.'
+    git grep -nIiE --untracked '[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.'
 
-`git grep` reads what is tracked, and `-I` no binary file. A `grep -r` over
-the folder reads what a build left there too, thousands of lines from
+`git grep` reads what is tracked, with `--untracked` a new file that is not
+yet added and nothing that is ignored, and with `-I` no binary file. A
+`grep -r` over the folder reads what a build left there too, thousands of lines from
 compiled output that is ignored and never published, among which a real
 finding is not seen.
 
@@ -518,8 +521,8 @@ last run.
     fi
 
 The names the script takes for what a build reads, in `reads`, are .NET's:
-sources, projects, solutions, the build files and the lock files. Another toolchain's are added to that line when the repository
-holds its code.
+sources, projects, solutions, the build files and the lock files. Another
+toolchain's are added to that line when the repository holds its code.
 
 It prints nothing when the lists stand, but for the last line, which it
 prints for whatever is left off the publishing list on purpose. What it
@@ -549,10 +552,9 @@ starts is to name everything a build reads, so `matches nothing` and
 and whose list names nothing a build reads builds nothing, a workflow
 that lints the documents say, and `read by a build` is not asked of it:
 it would be printed for every source there is. One that only a push
-starts, the
-pipeline that publishes, names what a package is built from and leaves
-out tools, samples and tests on purpose, so only `matches nothing` is
-asked of it, and `on dev.yml's list and not on this one` sets its list
+starts, the pipeline that publishes, names what a package is built from and
+leaves out tools, samples and tests on purpose, so only `matches nothing`
+is asked of it, and `on dev.yml's list and not on this one` sets its list
 beside the change request's.
 
 The entries are matched as git matches a glob, which agrees with the host
