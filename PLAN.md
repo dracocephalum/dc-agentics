@@ -387,10 +387,13 @@ asked it to touch, which is how a useful check becomes one people turn off.
 A change to a document alone starts no run of the pipelines, by their
 lists, so the lint of Markdown is run by hand or not at all. A small
 workflow of its own, started by a change to any Markdown file or to the
-lint's configuration, runs the command the scrub gives and nothing else,
-in seconds. One repository has written it for itself. Whether it ships as
-a template, and whether a repository of documents alone wants it more than
-one of code, is not settled.
+lint's configuration, runs the command the scrub gives, in seconds. One
+repository has written it for itself, and has since given it a second
+job, the tests that read documents: `layout.md`, *A root document that
+has outgrown one read*, has it as a suggestion. The lint alone needs no
+toolchain and could ship as a template; the second job is the
+repository's own. Whether the first ships, and whether a repository of
+documents alone wants it more than one of code, is not settled.
 
 ### The check of links, following headings
 

@@ -370,9 +370,19 @@ found worth having there, not as rules:
   to its heading, as the host makes an anchor of one, and holds each
   part to its size. The scrub's check of links, in
   [`scrub.md`](scrub.md), is run by hand and stops at the file, for a
-  link by reference as for one in line. Where
-  such a test reads a document, the document is named in the pipeline's
-  list for pull requests, as that list's own comment says.
+  link by reference as for one in line.
+- **A pipeline of the documents, apart from the one that builds.** A
+  workflow of its own lints the Markdown and runs the tests that read
+  documents and no other, building only what those need. It starts for
+  every Markdown file, the toolkit's rules among them, and for whatever
+  else a link leads to: the settings file, the licence, a picture. The
+  pipeline that builds then lists what a build reads and no document,
+  as its own comment has it, and a change to the code still runs those
+  tests there with the rest. Named in the list of the pipeline that
+  builds instead, the documents were found to leave a gap: a link leads
+  to files that list does not name, a rule of the toolkit say, and a
+  sync that renamed one started nothing and broke the test for whoever
+  came next.
 - **A list of the documents for a reader that fetches files**,
   `llms.txt` at the root: each by the address that gives it as text,
   with what it holds. A host may let such a reader fetch a file and not
