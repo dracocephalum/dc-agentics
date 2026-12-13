@@ -474,12 +474,17 @@ not a finding of nothing.
 First, whether the values fit this repository at all, which costs nothing
 and is printed only where they do not:
 
-    for f in $plans; do [ -f "$f" ] || echo "plans: no such document: $f"; done
-    cat $plans 2> /dev/null | B="$built" perl -0777 -ne 'print "the word for done, $ENV{B}, stands nowhere in the plans\n" unless /$ENV{B}/'
+    here=; for f in $plans; do [ -f "$f" ] && here="$here $f"; done
+    [ -n "$here" ] || echo "plans: none of these is here: $plans"
+    [ -z "$here" ] || cat $here | B="$built" perl -0777 -ne 'print "the word for done, $ENV{B}, stands nowhere in the plans\n" unless /$ENV{B}/'
 
-A line from either says that the two commands after it are silent for no
-good reason: the plans are kept elsewhere, or say "done" in another word,
-a heading `Done` or `built` in small letters. The word is not simply
+One of the plans that is not there is nothing to say: a roadmap is
+optional, and a plan is in parts only where it was parted. None of them
+there is. A line from either says that the two commands after it are silent
+for no good reason: the plans are kept elsewhere, or say "done" in another
+word, a heading `Done` or `built` in small letters. A plan that holds only
+what is not built never says "done" at all, and the second line is then
+true of it at every scrub and no finding. The word is not simply
 matched in either case by default: `built` in small letters stands in
 "not built yet" too, and would make every section a candidate.
 
@@ -499,6 +504,11 @@ Outside the plans, a sentence that says something is not done, which is
 few lines and is looked at against what the repository says it does:
 
     git ls-files '*.md' | grep -v -E "$skip" | xargs grep -n -i -E "$notdone"
+
+Two kinds of line are found with the rest and are no finding: a sentence
+that says another party does not support the work, which a repository made
+from another's work is asked to carry, and the title of a heading that is
+cited, where the heading is of something not done.
 
 ### 11. A pipeline's trigger list is still true
 
