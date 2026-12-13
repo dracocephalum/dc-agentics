@@ -94,7 +94,7 @@ Every `](path)` in every markdown file must point at something that exists:
     find . -name '*.md' -not -path './node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' | perl -ne 'chomp; $f = $_;
       open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!;
       $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*//msg; $t =~ s/^    [^\n]*//mg; $t =~ s/`[^`\n]*`//g;
-      for ($t =~ /\]\(([^)#\s][^)\s]*)\)|^\[[^\]\n]*\]: +([^ #\n][^ \n]*)/mg) { next unless defined; next if /^(https?:|mailto:)/;
+      for ($t =~ /\]\(([^)#\s][^)\s]*)(?:\s+"[^"\n]*")?\)|^\[[^\]\n^][^\]\n]*\]: +([^ #\n][^ \n]*)/mg) { next unless defined; next if /^(https?:|mailto:)/;
         ($p = $_) =~ s/#.*//; print "$f -> $_\n" unless -e "$d$p" }'
 
 It is one command and not a loop of the shell's: a loop starts several
@@ -103,10 +103,10 @@ hundreds of links and the system is slow to start one.
 
 **The three substitutions are not optional.** They blank fenced and indented
 code blocks and strip inline code spans, because a document that *describes*
-this check
-contains link-shaped text that is not a link — this file does, and without the
-filter it reports itself. Any repository whose documentation quotes a path in
-backticks hits the same thing.
+this check contains link-shaped text that is not a link — this file does, and
+without the filter it reports itself. Any repository whose documentation
+quotes a path in backticks hits the same thing. A link with a title after its
+path is followed, and a footnote, `[^name]: text`, is no link.
 
 Template files are the other exception: `agentics/templates/*` link into the
 repository they are copied into, not the place they sit. Note them and move
@@ -324,7 +324,7 @@ the repository's own, is printed as it is written, with the documents:
       $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*|^\|[^\n]*|^#[^\n]*|^\[[^\]\n]+\]: [^\n]*//msg;
       $t =~ s/\n\n {4,}(?![-*+] |\d+\. )[^\n]*(?:\n {4,}[^\n]*)*//g;
       for (split /(?<=[.:;?!])\s+|\n\s*\n|\n\s*(?=[-*+] |\d+\. )/, $t) { s/\s+/ /g; s/^ ?(?:[-*+]|\d+\.) //; s/^ | $//g;
-        ($r = $_) =~ s/\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|`[^`]*`|\*[^*]+\*//g; next if (() = $r =~ /\w+/g) < 6;
+        ($r = $_) =~ s/\[[^\]]*\](?:\([^)]*\)|\[[^\]]*\])|`[^`]*`|(?<!\*)\*[^*]+\*(?!\*)//g; next if (() = $r =~ /\w+/g) < 6;
         $k = lc; $k =~ s/[^a-z0-9 ]//g; $k =~ s/ +/ /g; $k =~ s/^ | $//g;
         if (($k =~ tr/ //) >= 11) { $w{$k}{$f} = 1; $s{$k} //= $_ } }
       END { for (sort keys %w) { @f = sort keys %{ $w{$_} }; next unless @f > 1 && grep { !m!^agentics/! } @f;
@@ -333,8 +333,8 @@ the repository's own, is printed as it is written, with the documents:
 A sentence is the same whether it stands in a paragraph or heads an item of
 a list, at any depth. Code, tables and headings are not compared, nor is a
 sentence that is a citation and little else, a document's name and the
-title of what it has: two documents that cite one passage have said
-nothing twice. It finds
+title of what it has in italics: two documents that cite one passage have
+said nothing twice. A sentence in bold is compared as any other. It finds
 what was copied, a rule's own words in a second place and a line that three
 pages each carry, and none of what was said again in other words, which is
 the larger part and the deep scrub's. A line that every document of one

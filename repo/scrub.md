@@ -31,9 +31,12 @@ adjustments, because it is not a target:
 **The quick scrub's words here.** The payload stands in this repository
 where a target has its `agentics/`, under `repo/payload/`, and the plan is
 `PLAN.md`, which holds ideas, with `TODO.md` for what is decided. So the
-five values of the shipped check 10 are these, and the two commands of
-check 9 and check 10 that leave `agentics/` out leave `repo/payload/` out
-in its place:
+five values of the shipped check 10 are these, and its command that leaves
+`agentics/` out leaves `repo/payload/` out in its place, by `skip`. The
+command of check 9 leaves out the templates alone here,
+`^repo/payload/agentics/templates/`, and counts every other document as
+this repository's own: the payload is written here, and a rule stated
+twice in it is a finding here.
 
     plans='TODO.md PLAN.md'
     built='\bBuilt\b(?! (?:when|with|once|only|if|after)\b)'
