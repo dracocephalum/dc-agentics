@@ -110,8 +110,8 @@ push back* / *question, needs the author* — with the proposed reply or change.
 Present the whole set to the user as a summary first, then act only on the
 threads they confirm: apply fixes (as commits on the branch, per the
 pull-request rules), post replies, and resolve threads that are addressed or
-answered. A thread is resolved by the person who raised it or with their
-consent — resolving to empty the list is not a resolution.
+answered. A thread is resolved once its point is addressed, by the person
+who raised it or with their consent — never to empty the list.
 
 Saved reports go where the user says; suggest `docs/reviews/<ticket>-<date>.md`
 — that folder is **git-ignored by default**, so a report is a working note

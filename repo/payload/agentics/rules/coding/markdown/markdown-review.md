@@ -54,7 +54,7 @@ just the words:
 | **Runnable things are code blocks that run as written** | no `$` prompts, no prose inside a command; placeholders in angle brackets are called out |
 | **References resolve mechanically** | relative links from the file's own directory, or repository-root-relative paths in text; never "see above", "as discussed", "the earlier section"; a dead link is a rule nobody reaches |
 | **Every procedure ends in a verification** | a command and what its output must contain |
-| **Size matches load frequency** | always-loaded files (`AGENTS.md`) stay under ~150 lines; on-demand files may run longer but split at ~200 |
+| **Size matches load frequency**, as a target for shrinking | an always-loaded `AGENTS.md` aims at about 200 lines, and a rule read on demand at about 400, since every always-loaded line costs every session. Past the target, shrink first: compact, and replace what is said elsewhere by a pointer. Split only as a last resort, and then by trigger, never by size |
 | **Format is the cheapest that carries the meaning** | terse markdown; JSON/YAML only for genuinely tabular data (measured: JSON costs ~1.6× the tokens of the same rules as bullets, base64 ~3×) |
 
 Findings here are `suggestion` unless the document cannot be acted on

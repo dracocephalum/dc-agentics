@@ -182,6 +182,8 @@ element rather than opening a viewer:
 
 Report the line rate against the two numbers under `coverage:` in
 `.agentics.yaml`: below `minimum` is a failure and is said so plainly, at or
-above `target` is green, and between the two is a warning. A pipeline
-enforces the first by adding `--coverlet-threshold <minimum>` to the command,
-which fails the run when a module's line rate is below it.
+above `target` is green, and between the two is a warning. A pipeline that
+reports coverage enforces the first by adding `--coverlet-threshold <minimum>`
+to the command, which fails the run when a module's line rate is below it. One
+that does not report coverage yet, the shipped one among them, enforces
+nothing: the gate comes with the report, never before it.

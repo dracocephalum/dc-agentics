@@ -37,8 +37,9 @@ organization:
 
 coverage:
   # Line coverage per test run - agentics/rules/coding/csharp/csharp-unit-tests-rules.md, "Coverage".
-  # The collector measures and the agent reports the line rate against them; a pipeline enforces the
-  # minimum by passing it to the collector's threshold option. Below minimum is a failure; at or above
+  # The collector measures and the agent reports the line rate against them. A pipeline that reports
+  # coverage enforces the minimum by passing it to the collector's threshold option; one that does not
+  # report it yet enforces nothing, as the shipped one does not. Below minimum is a failure; at or above
   # target is green; between the two is a warning.
   minimum: 85                         # percent - the hard limit
   target: 90                          # percent - green

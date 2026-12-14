@@ -54,6 +54,7 @@ sections name,
 | Index change generated as `DropIndex` + `CreateIndex` | EF Core, Migrations | `issue` — `DROP_EXISTING` or create-then-drop |
 | Migration or `ModelSnapshot` edited by hand; real connection string in a design-time factory | EF Core, Migrations | `issue (blocking)` |
 | `Database.Migrate()` at startup in a service that can run more than one instance | EF Core, Migrations | `issue` |
+| A setting's default changed in its options class and not in the component's README row, or the other way | [`../where-facts-live.md`](../where-facts-live.md) | `issue` |
 | Scoped service injected into a singleton (captive dependency) | Design, *A service lives no shorter than what it holds* | `issue (blocking)` |
 | `IDisposable` created and not disposed / not `await using` | Design, *What you create, you dispose* | `issue` |
 | A well-known pattern worn in part: a disposed object given out again, `Equals` or `==` on instances that cannot stand in for each other, an `Open` whose forgotten `Close` leaves the program wrong, with nothing to dispose | Design | `issue` |

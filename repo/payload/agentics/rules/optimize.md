@@ -123,10 +123,12 @@ So it runs only under all of these:
    and history, the publish-safe rule, and any rule that says *never*.
 3. **Never on the toolkit's documents in a target**, for the reason under
    *Compact*, and because they are shared by every agent that reads them.
-4. **Every removal is logged** in `agentics/optimize-log.md`, created on the
+4. **Every removal is logged** in `docs/optimize-log.md`, created on the
    first run: the date, the model line, the document, and the removed text
-   verbatim. The log is what makes the change reversible; a removal that is
-   not in it is a deletion.
+   verbatim. The log is what makes the change reversible, model line by model
+   line, where the history mixes it with every other edit; a removal that is
+   not in it is a deletion. It is the repository's own, out of `agentics/`,
+   which a sync replaces whole.
 5. **Reported as an assertion.** The report says the removals rest on
    observed behaviour of the named model and are not verified.
 

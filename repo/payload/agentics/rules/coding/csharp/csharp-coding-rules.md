@@ -270,7 +270,10 @@ sub-sections as nested classes — *Configuration*, below.
     than a method, or several members share a receiver.
 - **Every `async` method takes a `CancellationToken`** and passes it on.
   **Never block on a task** — no `.Result`, `.Wait()`, or
-  `.GetAwaiter().GetResult()`. `ConfigureAwait(false)` in `libraries/` only.
+  `.GetAwaiter().GetResult()`. `ConfigureAwait(false)` in a library only, a
+  project others reference, which cannot know whose context it runs on; never
+  where the code after the `await` needs the caller's context, a UI or a
+  single-threaded host, library or not.
 - **Never `!` a nullable warning away.** Fix the flow or make the type nullable.
 
 ## Time
@@ -306,8 +309,11 @@ would be explained across a desk. The measure is cognitive load: the reader
 should not have to reconstruct the reasoning from the code, or open three
 other files to learn why this one exists.
 
-- **Why, not what.** The code says what. The comment says why this way: the
-  requirement, the constraint, the trade-off, the alternative rejected.
+- **Why, not what.** The code says what. The comment says why this way,
+  where the reason is local to the line or the type: the requirement, the
+  constraint, the trade-off, the alternative rejected. A choice across types
+  is `DESIGN.md`'s, and the type's comment names its seam in a line
+  ([`../where-facts-live.md`](../where-facts-live.md)).
   `// increment the counter` is noise; `// Counted before the write, so a
   crash between the two over-reports rather than under-reports; the
   reconciler tolerates that direction.` is a comment.

@@ -17,9 +17,9 @@ The rule: components reference each other as packages, never by path. Here
 that is a `PackageReference`, at a version, from a feed, and never a
 `ProjectReference` across component folders.
 
-Until a feed exists, a `ProjectReference` is the recorded workaround the rule
-allows, with this comment above each one, verbatim, and the entry in
-`TODO.md` the rule asks for:
+Until the repository publishes its packages, a `ProjectReference` is the
+recorded workaround the rule allows, with this comment above each one,
+verbatim, and the entry in `TODO.md` the rule asks for:
 
     <!-- TEMPORARY: cross-component project reference. Components reference each
          other as packages (agentics/rules/layout.md); this stands in until a

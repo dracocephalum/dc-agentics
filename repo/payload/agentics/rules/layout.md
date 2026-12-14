@@ -23,11 +23,12 @@ and neither can be released without the other — while the folders still claim
 they are separate. So a component consumes another as a package, at a
 version, from where packages are published.
 
-Until there is such a place, a reference by path is allowed as a **recorded**
-workaround, and the record is what keeps it temporary: the comment the
-toolchain's file gives, above each one, verbatim, and one entry under
-*Decisions pending* in `TODO.md` naming the switch to packages as what closes
-it.
+Until the repository publishes its packages, by
+[`delivery/delivery.md`](delivery/delivery.md), a reference by path is allowed
+as a **recorded** workaround, and the record is what keeps it temporary: the
+comment the toolchain's file gives, above each one, verbatim, and one entry
+under *Decisions pending* in `TODO.md` naming the switch to packages as what
+closes it.
 
 **A component that is never released may reference another by path.**
 The rule above protects a release: two components that are each released,
