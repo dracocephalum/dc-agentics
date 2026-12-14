@@ -45,18 +45,19 @@ scrubvalue() {
 value() { eval "e=\${$1-}"; [ -n "$e" ] || e=$(scrubvalue "$1"); [ -n "$e" ] || e=$2; printf '%s' "$e"; }
 
 # The places of this machine, as an extended regular expression for check 5, from the repository's root $1:
-# the folder under a drive the root is in, written with either slash and as Git Bash writes it (for a root
-# under C:/work: C:\work, C:/work, /c/work), or the two folders above it on a system with one root
-# (/srv/work). Nothing where the root
+# the folder under a drive the root is in, in every way a drive is written on Windows, whichever of them the
+# root came in (for a root under C:/work: C:\work, C:/work, Git Bash's /c/work, the Linux subsystem's
+# /mnt/c/work and Cygwin's /cygdrive/c/work), so that a path written on one side of a machine is found from
+# the other; or the two folders above it on a system with one root (/srv/work). Nothing where the root
 # sits right under a drive or a home, which the homes of the platforms cover. Set once the root is known.
 rootplaces() {
   perl -e '$r = shift; $r =~ s![\\]!/!g; @w = ();
     sub esc { my $s = shift; $s =~ s/([.^\$*+?(){}|\[\]\\])/\\$1/g; return $s }
     $end = "([\\\\/]|[^a-z0-9_-]|\$)";
-    if ($r =~ m!^([a-z]):/([^/]+)/!i || $r =~ m!^/([a-z])/([^/]+)/!i) {
+    if ($r =~ m!^([a-z]):/([^/]+)/!i || $r =~ m!^/(?:mnt/|cygdrive/)?([a-z])/([^/]+)/!i) {
       ($d, $top) = (lc $1, esc($2));
-      push @w, "(^|[^a-z0-9])$d:[\\\\/]$top$end", "(^|[^a-z0-9_.~-])/$d/$top$end";
-    } elsif ($r =~ m!^/([^/]+)/([^/]+)/! && $1 !~ /^(home|users)$/i) {
+      push @w, "(^|[^a-z0-9])$d:[\\\\/]$top$end", "(^|[^a-z0-9_.~-])/((mnt|cygdrive)/)?$d/$top$end";
+    } elsif ($r =~ m!^/([^/]+)/([^/]+)/! && $1 !~ /^(home|users)$/i && $r !~ m!^/(mnt|cygdrive)/[a-z]/!i) {
       push @w, "(^|[^a-z0-9_.~-])/" . esc($1) . "/" . esc($2) . $end;
     }
     print join "|", @w' "$1"
