@@ -106,12 +106,15 @@ check_4() {
 
 # --- 5. Privacy: paths and addresses ------------------------------------------------------------
 # What git tracks, and a new file not yet added; nothing ignored, no binary. The backslash is matched by
-# a bracket expression, [\]: an escaped one inside an alternation breaks the groups apart. Derived work is
-# passed over: its text is another party's, an example path in its comments among it, and check 14 holds
-# it to its terms.
+# a bracket expression, [\]: an escaped one inside an alternation breaks the groups apart. Derived files
+# are passed over, the kinds a component's declaration names: their text is another party's, an example
+# path in its comments among it, and check 14 holds them to their terms.
 check_5() {
   set -f
-  theirs_paths=$(declared | cut -d'|' -f1 | sed 's/^/:(exclude)/')
+  # Of each component, the kinds of file its declaration names; its other files are the repository's own.
+  theirs_paths=$(declared | while IFS='|' read -r path terms tag tagged; do
+    for pattern in $tagged; do echo ":(exclude,glob)$path/**/$pattern"; done
+  done)
   git grep -nIiE --untracked '[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.' -- . $theirs_paths
   set +f
   return 0
