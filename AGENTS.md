@@ -36,7 +36,7 @@ them.
 | Change a StyleCop severity, or asked why a rule is set the way it is | [`repo/stylecop.md`](repo/stylecop.md) — the ruleset's own header carries the principle |
 | Check privacy/security before a first push | [`repo/payload/agentics/rules/security-reminders.md`](repo/payload/agentics/rules/security-reminders.md) |
 | Asked what a term here means — payload, baseline, component, toolkit upgrade, drift | [`GLOSSARY.md`](GLOSSARY.md) — an index to the document that owns each term, never a second definition |
-| Capture an idea that is not committed work, or asked what might be built later | [`PLAN.md`](PLAN.md) — `TODO.md` is for decided work; see the table at the top of either |
+| Capture an idea that is not committed work, or asked what might be built later | [`IDEAS.md`](IDEAS.md) — `TODO.md` is for decided work; see the table at the top of either |
 
 Supported toolchains today: **.NET (dotnet core)** only, and a repository
 with none, which holds documents. For anything else, say so rather than
@@ -61,7 +61,7 @@ improvising.
 Three kinds of file, told apart by location:
 
     (3) workspace - about this repo; never copied
-    README.md  AGENTS.md  TODO.md  PLAN.md  GLOSSARY.md  LICENSE  NOTICE  .gitignore  .gitattributes
+    README.md  AGENTS.md  TODO.md  IDEAS.md  GLOSSARY.md  LICENSE  NOTICE  .gitignore  .gitattributes
     .agentics.yaml  .markdownlint.yaml   this repository's own settings, in the payload's shape; the lint
                                    configuration is one line that extends the payload's, so it cannot drift
     machine/                       setting up a machine: README.md first; Windows and interactive today,
@@ -130,7 +130,7 @@ root) and the skill shims in `.claude/skills/`. Written to be consumed in
 *someone else's* project, on an unknown machine. Must be portable and
 self-contained.
 
-**Workspace** — everything else: this file, `README.md`, `TODO.md`, `PLAN.md`, the
+**Workspace** — everything else: this file, `README.md`, `TODO.md`, `IDEAS.md`, the
 procedures under `machine/` and `repo/`, and the repo tooling. Instructions for
 an agent working *on* dc-agentics itself.
 
@@ -214,7 +214,7 @@ local config file and reference that file instead.
 ## Status
 
 Open items live in [`TODO.md`](TODO.md) and uncommitted ideas in
-[`PLAN.md`](PLAN.md); check both before assuming something
+[`IDEAS.md`](IDEAS.md); check both before assuming something
 was never considered.
 
 Early scaffold. There is no build, no test suite, and no release process yet.

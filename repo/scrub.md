@@ -65,19 +65,21 @@ ask, and offer a deep scrub over everything, which sets it.
 
 **The quick scrub's words here.** The payload stands in this repository
 where a target has its `agentics/`, under `repo/payload/`, and the plan is
-`PLAN.md`, which holds ideas, with `TODO.md` for what is decided. So the
-five values of the shipped check 10 are these, and its command that leaves
-`agentics/` out leaves `repo/payload/` out in its place, by `skip`. The
-command of check 9 leaves out the templates alone here,
+`IDEAS.md`, which holds ideas, with `TODO.md` for what is decided. Neither
+says "Built": an idea is "not written" or "not settled" until something "is
+written" or "now ships". So the five values of the shipped check 10 are
+these, and its command that leaves `agentics/` out leaves `repo/payload/`
+out in its place, by `skip`. The command of check 9 leaves out the
+templates alone here,
 `^repo/payload/agentics/templates/`, and counts every other document as
 this repository's own: the payload is written here, and a rule stated
 twice in it is a finding here.
 
-    plans='TODO.md PLAN.md'
-    built='\bBuilt\b(?! (?:when|with|once|only|if|after)\b)'
-    notbuilt='not built yet|come next|are next|is next|not tried'
+    plans='TODO.md IDEAS.md'
+    built='\b(?:is written|was written|has been written|is shipped|now ships|now has)\b'
+    notbuilt='not written|not settled'
     notdone='does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'
-    skip='^repo/payload/|^repo/scrub\.md|TODO\.md|PLAN\.md'
+    skip='^repo/payload/|^repo/scrub\.md|TODO\.md|IDEAS\.md'
 
 Without them the check reports the shipped rule itself: a document that
 says which words mean "not done" has them in it, this one too.

@@ -1,4 +1,4 @@
-# PLAN
+# IDEAS
 
 Ideas for the toolkit. **Nothing here is a commitment.** An entry may turn out
 not to be worth doing, may not survive contact with the toolchain, or may be
@@ -10,14 +10,20 @@ rediscovering the same thought in six months.
 | File | Holds | Test for belonging |
 |---|---|---|
 | [`TODO.md`](TODO.md) | decided work | someone could pick it up cold and know when it is done |
-| `PLAN.md` | ideas | the shape is not settled, or it may not be worth doing at all |
+| `IDEAS.md` | ideas | the shape is not settled, or it may not be worth doing at all |
 
 An idea graduates to `TODO.md` when its shape is decided and it has a closing
 condition. Until then it stays here, where it is allowed to be vague and
 allowed to be wrong.
 
+The rule for this file is the one every repository has:
+[`repo/payload/agentics/rules/layout.md`](repo/payload/agentics/rules/layout.md),
+*What is planned, and what is only an idea*. The toolkit keeps no
+`PLANNED.md`: what it means to do and is not doing yet is an entry of
+`TODO.md` with its closing condition.
+
 **Initialized repositories get `TODO.md` only.** The payload ships no
-`PLAN.md`, and initialization never writes one: what it produces is a list of
+`IDEAS.md`, and initialization never writes one: what it produces is a list of
 actions the user must take to conclude the initialization, which is exactly
 what `TODO.md` is for. Whether a repository also wants somewhere to keep its
 ideas is its own decision, and copying an empty file in would be presuming it.

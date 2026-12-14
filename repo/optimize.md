@@ -19,7 +19,7 @@ reads are written:
   to every target. If it is tried at all it is tried on `machine/` and
   `repo/`, which are read by whatever agent the user runs here, so a mistake
   stays here. What it would take to re-test such a trim when the model moves
-  is in [`PLAN.md`](../PLAN.md), *Re-testing a trim to a model's defaults*.
+  is in [`IDEAS.md`](../IDEAS.md), *Re-testing a trim to a model's defaults*.
 - **The always-loaded group is measured in lines as well as bytes**, below.
 
 ## Always-loaded documents stay within budget
