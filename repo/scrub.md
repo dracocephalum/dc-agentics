@@ -23,10 +23,10 @@ adjustments, because it is not a target:
   the toolkit, not a target, and is built with no toolchain. What remains
   to check is `change-tracking`, `source-control` and `guidelines`.
 - **`payload/.agentics.yaml` is unfilled on purpose**, so the placeholder
-  check finds eight `{{…}}` tokens in it every time. That file is a template
-  in everything but name — its placeholders are filled at initialization. Add
-  it to that check's exclusions here; in a target the same file is filled, so
-  a hit there is a real finding.
+  check would find eight `{{…}}` tokens in it every time. That file is a
+  template in everything but name — its placeholders are filled at
+  initialization — and the command below leaves it out, as `templates`; in a
+  target the same file is filled, so a hit there is a real finding.
 
 **Which depth, here.** The documents are what this repository makes, and a
 rule stated twice here is copied to every repository at its next sync. So
@@ -67,22 +67,24 @@ ask, and offer a deep scrub over everything, which sets it.
 where a target has its `agentics/`, under `repo/payload/`, and the plan is
 `IDEAS.md`, which holds ideas, with `TODO.md` for what is decided. Neither
 says "Built": an idea is "not written" or "not settled" until something "is
-written" or "now ships". So the five values of the shipped check 10 are
-these, and its command that leaves `agentics/` out leaves `repo/payload/`
-out in its place, by `skip`. The command of check 9 leaves out the
-templates alone here,
-`^repo/payload/agentics/templates/`, and counts every other document as
-this repository's own: the payload is written here, and a rule stated
-twice in it is a finding here.
+written" or "now ships". So the script of the quick scrub is run here
+with these, from the root:
 
-    plans='TODO.md IDEAS.md'
-    built='\b(?:is written|was written|has been written|is shipped|now ships|now has)\b'
-    notbuilt='not written|not settled'
-    notdone='does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'
-    skip='^repo/payload/|^repo/scrub\.md|TODO\.md|IDEAS\.md'
+    AGENTICS=repo/payload/agentics theirs= templates='^repo/payload/\.agentics\.yaml$' \
+    plans='TODO.md IDEAS.md' \
+    built='\b(?:is written|was written|has been written|is shipped|now ships|now has)\b' \
+    notbuilt='not written|not settled' \
+    skip='^repo/payload/|^repo/scrub\.md|TODO\.md|IDEAS\.md' \
+    sh repo/payload/agentics/scripts/scrub.sh
 
-Without them the check reports the shipped rule itself: a document that
-says which words mean "not done" has them in it, this one too.
+`AGENTICS` is where the payload's folder stands in for a target's
+`agentics/`. `theirs` is empty because the payload is written here: check
+9 leaves out the templates alone and counts every other document as this
+repository's own, so a rule stated twice in it is a finding here.
+`templates` is the payload's `.agentics.yaml`, whose placeholders are
+filled at initialization. Check 10's `skip` leaves `repo/payload/` out:
+without it the check reports the shipped rule itself, since a document
+that says which words mean "not done" has them in it, this one too.
 
 Then the checks below, which exist only here. Report as the shipped file says:
 a findings table, no fixes without being asked. What the documents cost to

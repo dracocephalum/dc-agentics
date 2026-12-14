@@ -7,13 +7,13 @@ skill shims. Two layers: mechanics, then content.
 
 ## Mechanics — run the linter, do not eyeball
 
-    npx --yes markdownlint-cli2@0.23.2 "**/*.md" "#node_modules"
+    sh agentics/scripts/scrub.sh 1
 
-`--yes` because it is rarely on `PATH` and npx otherwise stops to ask, which
-reads as a hang. The version is pinned so a new release cannot change the
-verdict mid-review — bump it deliberately. `"#node_modules"` keeps vendored
-markdown out. Read the `Summary:` line: the exit code says pass or fail and
-nothing about how much.
+It is check 1 of [`../../scrub.md`](../../scrub.md), and the script holds
+the command: a pinned version of the lint, so a new release cannot change
+the verdict mid-review, and what a build wrote left out. It reads the
+`Summary:` line, since the exit code says pass or fail and nothing about
+how much, and prints the issues.
 
 **This checklist is about files.** Issue bodies, change-request descriptions
 and review comments are not files: the host renders every newline in them as a
@@ -65,10 +65,11 @@ Findings here are `suggestion` unless the document cannot be acted on
 mechanically — an unresolvable reference or a command that does not run as
 written is an `issue`.
 
-Link check: the script is check 2 in [`../../scrub.md`](../../scrub.md), and
-lives there only. It filters code blocks and inline code first, because a
-document that describes a link check contains link-shaped text that is not a
-link, and it names the one legitimate exception — `agentics/templates/`, whose
+Link check: check 2 in [`../../scrub.md`](../../scrub.md), run by
+`sh agentics/scripts/scrub.sh 2`, whose script is the only one. It
+filters code blocks and inline code first, because a document that
+describes a link check contains link-shaped text that is not a link, and it
+names the one legitimate exception — `agentics/templates/`, whose
 links are relative to the repository root where their output lands.
 
 ## Labels

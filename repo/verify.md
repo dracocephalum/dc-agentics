@@ -16,21 +16,19 @@ any first push, check the commit identity:
     git var GIT_AUTHOR_IDENT
 
 An unset identity does not stop a commit; it is written into history as a
-derived value instead — [`../machine/README.md`](../machine/README.md), *Git*.
+derived value instead — [`../machine/README.md`](../machine/README.md),
+*Git — set your identity before the first commit*.
 
 ## 2. Verify
 
 **With no toolchain there is nothing to build**, and everything from here
 to the licence check is skipped: the format pass, the build, the analyzer
 probe, the test platform, the coverage run and the licence check. The
-stage is then the markdown lint at the end of this step, and after it two
-checks of
+stage is then three checks of
 [`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md), run
-from the target's root as that file gives them: check 2, relative links,
-and check 3, placeholders. The link check also reports links out of
-`agentics/templates/`, which resolve only from where a template is copied
-to; they are noted and passed over, as the check says. Never report success
-on a repository where either was not run.
+by its script in the target: `sh agentics/scripts/scrub.sh 1 2 3`, the
+lint, relative links and placeholders. Never report success on a
+repository where one of them was not run.
 
 Never report success on an unbuilt repository.
 
@@ -100,12 +98,12 @@ in the licence column means an old package with no SPDX metadata — resolve it
 per [`payload/agentics/rules/dependencies.md`](payload/agentics/rules/dependencies.md), never by widening
 the allow-list.
 
-Last, lint the markdown the procedure has just written. The command and the
-checklist are in
-[`payload/agentics/rules/coding/markdown/markdown-review.md`](payload/agentics/rules/coding/markdown/markdown-review.md);
-read its `Summary:` line rather than the exit code. `AGENTS.md` and `README.md`
-are the freshly written prose, so a long line or a mangled table will be there —
-the shipped rules documents already lint clean.
+Last, lint the markdown the procedure has just written:
+`sh agentics/scripts/scrub.sh 1`. What it reports is read against
+[`payload/agentics/rules/coding/markdown/markdown-review.md`](payload/agentics/rules/coding/markdown/markdown-review.md).
+`AGENTS.md` and `README.md` are the freshly written prose, so a long line or
+a mangled table will be there — the shipped rules documents already lint
+clean.
 
 **The recurring form of these checks is
 [`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md)**, which lands in
