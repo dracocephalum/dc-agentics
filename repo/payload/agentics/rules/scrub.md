@@ -351,6 +351,14 @@ The fix is a pointer, not a second copy: name the document that owns the rule
 and delete the restatement. Report these; deciding which copy is authoritative
 is the user's call, not a mechanical one.
 
+**Not every copy is a finding.** A copy kept on purpose, a heading that
+saves a load, the same step on two paths, a row that repeats, text for a
+reader who does not follow links, a template's header, a quotation, the
+shape of sibling files, is passed over; and for the rest, the question is
+whether one copy must change when the other does.
+[`coding/where-facts-live.md`](coding/where-facts-live.md), *Said twice on
+purpose*, has the cases and the test.
+
 A pointer is a claim too, and these two are mechanical
 ([`coding/where-facts-live.md`](coding/where-facts-live.md)): every heading a
 comment or a document names exists in the document it names, and every type,
@@ -376,8 +384,9 @@ title of what it has in italics: two documents that cite one passage have
 said nothing twice. A sentence in bold is compared as any other. It finds
 what was copied, a rule's own words in a second place and a line that three
 pages each carry, and none of what was said again in other words, which is
-the larger part and the deep scrub's. A line that every document of one
-kind has from its template is found too, and is no finding. The two
+the larger part and the deep scrub's. A copy kept on purpose is found
+too, a line every document of one kind has from its template among them,
+and is judged by the cases above. The two
 mechanical claims above, a heading that is named and a name of the code,
 are a command each and belong to the quick scrub whole.
 

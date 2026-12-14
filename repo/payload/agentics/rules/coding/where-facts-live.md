@@ -46,7 +46,24 @@ its own, kept small because a large document is never kept up to date.
   and a document that names a type, a member or a setting, are claims the
   scrub checks ([`../scrub.md`](../scrub.md), *No rule stated twice*).
 
-## Smells
+## Said twice on purpose
+
+**The test: if one copy changes, must the other change with it?** Where it
+need not, the two are not one fact, and nothing has drifted. Where it must,
+the second copy is a finding, unless one of the cases below keeps it; and a
+copy that is kept points at its home wherever its reader can follow a link,
+so that the change finds both.
+
+| Kept because | As |
+|---|---|
+| Loading the home would cost more than the copy | a rule's one-line heading in a file read often, with the home a link away |
+| Two readers arrive by two paths, and no file both read fits | the same step in the procedure of each of two operations |
+| The words mean another thing where they stand | a term that one context narrows |
+| A table or a list is read row by row | an item repeated in each row where "as above" would leave the row unread |
+| Its reader does not follow links | a shim's description, a package's page on a registry, a profile shown by the host, a list for a reader that fetches files |
+| It was made from one template | the header every copy of a template has; the template is the home |
+| It is quoted, and must be word for word | an error message, a passage cited, the text of a licence, the words a check looks for |
+| The files are built to one shape on purpose | the file for each host, each with the same sections |
 
 | Smell | What it usually means |
 |---|---|
