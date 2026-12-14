@@ -163,8 +163,8 @@ Recorded because each one cost time to discover; none is obvious from an error
 message.
 
 - **Windows binaries do not understand MSYS paths.** From Git Bash, `node`,
-  `dotnet`, `gh` and other native tools receive `/w/dev/x` and read it as
-  `W:\w\dev\x`. Pass `W:/dev/x` (forward slashes are fine) or convert with
+  `dotnet`, `gh` and other native tools receive `/c/work/x` and read it as
+  `C:\c\work\x`. Pass `C:/work/x` (forward slashes are fine) or convert with
   `cygpath -w`. Bash-side tools (`ls`, `grep`, `git`) take either form.
 - **`python` may be a Store stub**, not Python — see *3. Python* above. Use
   `uv run`.

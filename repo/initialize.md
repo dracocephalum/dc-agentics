@@ -61,7 +61,8 @@ the worse question.
                                  component-LICENSE.md — the terms file of a component that holds derived work
                                  organization-profile.md, organization-rules.md — the profile and the rules of an
                                  organization, copied out in the organization's repository alone (documents.md)
-                                 dotnet/manifest — the rules and templates that are .NET's; dotnet/root/ — its root files,
+                                 dotnet/manifest — the rules and templates that are .NET's; dotnet/toolchain.yaml — what
+                                 the toolkit needs to know of .NET; dotnet/root/ — its root files,
                                  listed below; dotnet/root-AGENTS.md — its parts of AGENTS.md (documents.md)
                                  all of them kept in both modes (documents.md)
     .editorconfig                editor conventions (root = true)

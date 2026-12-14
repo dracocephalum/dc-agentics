@@ -140,13 +140,13 @@ scrub has a depth, and the cheap one is the one that runs unasked.
 
 ### 1. Markdown lint
 
-`sh agentics/scripts/scrub.sh 1` runs it, at the version the script pins:
-the lint on the `PATH` where it is that version, and otherwise that version
-fetched by `npx`.
-What a build wrote, under `bin/` and `obj/`, is left out: it is ignored,
-and nobody's to mend, and without that the lint fails on a machine that
-has built and passes on one that has not. The check fails where the lint
-read more files than git has, a folder of output it still reads.
+`sh agentics/scripts/scrub.sh 1` runs it, at the version the script pins: the
+lint on the `PATH` where it is that version, and otherwise that version fetched
+by `npx`. What a build wrote, the folders the `toolchain.yaml` of each listed
+toolchain names (`bin/` and `obj/` for .NET), is left out: it is ignored, and
+nobody's to mend, and without that the lint fails on a machine that has built
+and passes on one that has not. The check fails where the lint read more files
+than git has, a folder of output it still reads.
 
 **The script reads the `Summary:` line, not the exit code — and the
 `Linting:` line above it.** `Summary: 0 issues in 0 files` counts the files
@@ -183,8 +183,16 @@ links from the root, for the index of each folder `rules.local` in
 to resolve from where the index sits: the next sync would copy rows that
 lead nowhere.
 
-So the check prints nothing where every link leads somewhere, and what
-it prints is a finding.
+**A link that leaves the repository is a finding, whether or not its file
+is there:** one that climbs above the root, to a sibling repository or a
+folder beside it, and one with an absolute path. On the machine it was
+written on it resolves, so a check of existence alone passes it; for
+everyone else it leads nowhere, and it names a layout that is the
+machine's ([`security-reminders.md`](security-reminders.md)). Another
+repository is reached by its address, never by where it is cloned.
+
+So the check prints nothing where every link leads somewhere inside the
+repository, and what it prints is a finding.
 
 **A link by reference is followed as one in line is**, from the line that
 gives its address, `[name]: path`. **A heading named after `#` is not
@@ -246,7 +254,18 @@ values included. The standard is
 improvising a pattern list. A first sweep:
 
 `sh agentics/scripts/scrub.sh 5` runs it, over what git tracks and a new
-file not yet added, and never what is ignored or binary. A sweep of the
+file not yet added, and never what is ignored or binary. It looks for a path
+in the home of a user on any platform, an address of a mail host most people
+have, and the places of the machine it runs on, read from the repository's
+root: the folder under a drive the root is in, in each way it is written, or
+the two folders above it on a system with one root. Nothing has to be set for
+it, on the machine or in the repository, and no repository holds a machine's
+layout. Beside the sweep, a path that names a drive letter is
+printed as a candidate, to be made relative or a neutral example where it is
+a machine's own layout ([`security-reminders.md`](security-reminders.md)).
+One every machine has is passed over and may stand: under `Windows`,
+`Program Files` or `ProgramData`, or written with a placeholder, `<you>`
+say. A sweep of the
 folder reads what a build left there too, thousands of lines from
 compiled output that is ignored and never published, among which a real
 finding is not seen.
@@ -503,10 +522,13 @@ whose own subject that is. The script has each, with what it means.
 
 A repository whose plans have other names, that says "done" and "to do"
 otherwise, or that has a document of what it does not support, gives its
-own five in a rule of its own under `docs/rules/`, as the environment the
-script is run in:
+own five in the `scrub:` block of its `.agentics.yaml`, where the script
+reads them however it is run, a sync's gate among the ways; a value in the
+environment wins for one run:
 
-    plans='PLANNED.md' skip='^agentics/|TODO\.md|PLANNED\.md|UNSUPPORTED\.md' sh agentics/scripts/scrub.sh 10
+    scrub:
+      plans: 'PLANNED.md'
+      skip: '^agentics/|TODO\.md|PLANNED\.md|UNSUPPORTED\.md'
 
 Where it has none and the signals print nothing, the report says which
 words were looked for: silence from the wrong words is not a finding of
@@ -548,9 +570,12 @@ started for the file it does not name, and stays green from its last run.
 
 `sh agentics/scripts/scrub.sh 11` runs it.
 
-The names the script takes for what a build reads, in `reads`, are .NET's:
-sources, projects, solutions, the build files and the lock files. Another
-toolchain's are added to that line when the repository holds its code.
+What a build reads is each listed toolchain's `reads`, in its
+`toolchain.yaml`: for
+.NET sources, projects, solutions, the build files and the lock files. A
+repository that lists no toolchain is asked only `matches nothing`. The
+pipelines are read as the host keeps them, and only GitHub's are read yet: on
+another host, `repository.host`, the check is skipped and says so.
 
 It prints nothing when the lists stand, but for the last line, which it
 prints for whatever is left off the publishing list on purpose. What it
@@ -601,12 +626,14 @@ until its owner makes it private, so this is looked at early.
 `sh agentics/scripts/scrub.sh 12` alone. It prints the packages of the
 repository that are not private.
 
-`nuget` is the host's name for .NET's packages; a toolchain that publishes no
-package to the host has nothing here to list. A line it prints is a finding,
-and never one an agent fixes: it is the user's to say whether the package was
-meant to be seen, and the user's to change on its page. A package the list has
-and no project of the repository packs any more is a second finding, a name
-left behind by a rename, for the user to remove.
+The kinds of package are each listed toolchain's `packages`, in its
+`toolchain.yaml`:
+`nuget` for .NET. A repository whose toolchains publish none to the host, or
+whose host has no check here yet, is skipped and says so. A line it prints is a
+finding, and never one an agent fixes: it is the user's to say whether the
+package was meant to be seen, and the user's to change on its page. A package
+the list has and no project of the repository packs any more is a second
+finding, a name left behind by a rename, for the user to remove.
 
 The host has no command that says which repositories may read a package,
 so that is not checked here. It shows where it matters, as a restore

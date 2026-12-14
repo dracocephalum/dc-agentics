@@ -11,9 +11,14 @@
 # A check ends as one of four: pass, fail (it printed a finding), candidates (it printed lines to read,
 # never a pass), or skipped with the reason. The script exits 1 where a check failed, and 0 otherwise.
 #
-# What a repository may set, in the environment, in a rule of its own under docs/rules/ (scrub.md, check 10):
-#   plans built notbuilt notdone skip     check 10's words; the defaults are below
-# And, where its tree is laid out otherwise than the toolkit lays one out:
+# What a repository may set, in the scrub: block of its .agentics.yaml, which a sync adds with every value
+# empty; an empty value is the default below, and a value in the environment wins over both:
+#   plans built notbuilt notdone skip    check 10's words (scrub.md, check 10)
+# The places of the machine are read from the repository's root: the folders above it are the machine's
+# layout, and check 5 looks for them, so that nothing has to be set anywhere.
+# What a toolchain's build reads and writes, and what it publishes, are in agentics/templates/<toolchain>/toolchain.yaml,
+# for the toolchains repository.toolchains lists; the host is repository.host.
+# And, in the environment only, where a tree is laid out otherwise than the toolkit lays one out:
 #   AGENTICS   where the toolkit's folder is; agentics by default
 #   theirs     the paths whose text is not the repository's own, for check 9; ^agentics/ by default, and empty
 #              where every document is the repository's own
@@ -26,12 +31,44 @@ A=${AGENTICS:-agentics}
 theirs=${theirs-^agentics/}
 templates=${templates-}
 
+# A value of the scrub: block of .agentics.yaml, its quotes taken off; nothing where it is empty or absent.
+scrubvalue() {
+  awk -v k="$1" '{ sub(/\r$/, "") }
+       /^[A-Za-z]/ { on = ($0 ~ /^scrub:/); next }
+       on && $0 ~ "^  " k ":" { v = $0; sub(/^[^:]*:[ \t]*/, "", v)
+         if (v ~ /^'\''/) { sub(/^'\''/, "", v); sub(/'\''[ \t]*(#.*)?$/, "", v); gsub(/'\'''\''/, "'\''", v) }
+         else if (v ~ /^"/) { sub(/^"/, "", v); sub(/"[ \t]*(#.*)?$/, "", v) }
+         else sub(/[ \t]+#.*$/, "", v)
+         print v; exit }' .agentics.yaml 2> /dev/null
+}
+# A value: the environment's, else the settings', else the default.
+value() { eval "e=\${$1-}"; [ -n "$e" ] || e=$(scrubvalue "$1"); [ -n "$e" ] || e=$2; printf '%s' "$e"; }
+
+# The places of this machine, as an extended regular expression for check 5, from the repository's root $1:
+# the folder under a drive the root is in, in every way a drive is written on Windows, whichever of them the
+# root came in (for a root under C:/work: C:\work, C:/work, Git Bash's /c/work, the Linux subsystem's
+# /mnt/c/work and Cygwin's /cygdrive/c/work), so that a path written on one side of a machine is found from
+# the other; or the two folders above it on a system with one root (/srv/work). Nothing where the root
+# sits right under a drive or a home, which the homes of the platforms cover. Set once the root is known.
+rootplaces() {
+  perl -e '$r = shift; $r =~ s![\\]!/!g; @w = ();
+    sub esc { my $s = shift; $s =~ s/([.^\$*+?(){}|\[\]\\])/\\$1/g; return $s }
+    $end = "([\\\\/]|[^a-z0-9_-]|\$)";
+    if ($r =~ m!^([a-z]):/([^/]+)/!i || $r =~ m!^/(?:mnt/|cygdrive/)?([a-z])/([^/]+)/!i) {
+      ($d, $top) = (lc $1, esc($2));
+      push @w, "(^|[^a-z0-9])$d:[\\\\/]$top$end", "(^|[^a-z0-9_.~-])/((mnt|cygdrive)/)?$d/$top$end";
+    } elsif ($r =~ m!^/([^/]+)/([^/]+)/! && $1 !~ /^(home|users)$/i && $r !~ m!^/(mnt|cygdrive)/[a-z]/!i) {
+      push @w, "(^|[^a-z0-9_.~-])/" . esc($1) . "/" . esc($2) . $end;
+    }
+    print join "|", @w' "$1"
+}
+places=
 # Check 10's words: how one repository's documents say "planned", "done" and "not done".
-plans=${plans-ROADMAP.md PLANNED.md docs/planned/*.md}                  # the documents that hold what is planned
-built=${built-'\bBuilt\b(?! (?:when|with|once|only|if|after)\b)'}       # how a plan says a thing is done; "Built when" is a condition
-notbuilt=${notbuilt-'not built yet|come next|are next|is next|not tried'}  # how it says a thing is not
-notdone=${notdone-'does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported'}
-skip=${skip-'^agentics/|^docs/planned/|TODO\.md|ROADMAP\.md|PLANNED\.md|IDEAS\.md|VARIANCES\.md'}  # where "not done" is the document's own subject
+plans=$(value plans 'ROADMAP.md PLANNED.md docs/planned/*.md')                        # the documents that hold what is planned
+built=$(value built '\bBuilt\b(?! (?:when|with|once|only|if|after)\b)')               # how a plan says a thing is done; "Built when" is a condition
+notbuilt=$(value notbuilt 'not built yet|come next|are next|is next|not tried')       # how it says a thing is not
+notdone=$(value notdone 'does not (translate|support|handle)|not (translated|supported|handled) yet|is not supported')
+skip=$(value skip '^agentics/|^docs/planned/|TODO\.md|ROADMAP\.md|PLANNED\.md|IDEAS\.md|VARIANCES\.md')  # where "not done" is the document's own subject
 
 # A check that cannot run prints its reason with this and returns 3.
 skipped() { echo "$1"; return 3; }
@@ -54,6 +91,21 @@ toolchains() {
          next }
        on && /^    - / { v = $0; sub(/^    - */, "", v); sub(/[ \t]*#.*$/, "", v); gsub(/"/, "", v); if (v != "") print v; next }
        on { exit }' .agentics.yaml 2> /dev/null
+}
+# Names ended by a zero byte, each once, in the order met: sort -z is not POSIX.
+uniqz() { perl -0ne 'print unless $seen{$_}++'; }
+# A value of the listed toolchains, from each one's toolchain.yaml, one a line: a string in single quotes as it
+# is, a list in brackets an item a line.
+fact() {
+  toolchains | while read -r tc; do
+    [ -f "$A/templates/$tc/toolchain.yaml" ] || continue
+    awk -v k="$1" '{ sub(/\r$/, "") }
+         $0 ~ "^" k ":" { v = $0; sub(/^[^:]*:[ \t]*/, "", v)
+           if (v ~ /^'\''/) { sub(/^'\''/, "", v); sub(/'\''[ \t]*(#.*)?$/, "", v); gsub(/'\'''\''/, "'\''", v); print v }
+           else if (v ~ /^\[/) { sub(/^\[/, "", v); sub(/\][ \t]*(#.*)?$/, "", v); n = split(v, a, ","); for (i = 1; i <= n; i++) { gsub(/^[ \t]+|[ \t]+$/, "", a[i]); if (a[i] != "") print a[i] } }
+           else { sub(/[ \t]+#.*$/, "", v); print v }
+           exit }' "$A/templates/$tc/toolchain.yaml"
+  done
 }
 setting() { awk -v k="$1" '{ sub(/\r$/, "") } $0 ~ "^ *" k ":" { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); gsub(/"/, "", v); print v; exit }' .agentics.yaml 2> /dev/null; }
 # The components that hold derived work, from derived-work in .agentics.yaml: a line each, path|terms|tag|tagged.
@@ -80,21 +132,27 @@ tagsof() { perl -0ne 'chomp; $f = $_; open $h, "<", $f or next; %t = (); { local
 # used only where it is this version. Initialization offers to install it.
 lintversion=0.23.2
 check_1() {
-  # What a build wrote is left out: ignored, and nobody's to mend. The lint names its version on its first
-  # line, so one on the PATH is run, and run again by npx where that line names another.
+  # What a build wrote is left out, the folders the listed toolchains' toolchain.yaml name: ignored, nobody's to
+  # mend. The lint names its version on its first line, so one on the PATH is run, and run again by npx
+  # where that line names another.
+  out=$(fact output | sort -u)
+  set -f; set -- "**/*.md" "#node_modules"
+  for d in $out; do set -- "$@" "#**/$d"; done
+  set +f
   res=
   if has markdownlint-cli2; then
-    res=$(markdownlint-cli2 "**/*.md" "#node_modules" "#**/bin" "#**/obj" 2>&1)
+    res=$(markdownlint-cli2 "$@" 2>&1)
     echo "$res" | head -1 | grep -q "v$lintversion " || res=
   fi
   if [ -z "$res" ]; then
     has npx || { skipped "no markdownlint-cli2 $lintversion and no npx"; return; }
-    res=$(npx --yes "markdownlint-cli2@$lintversion" "**/*.md" "#node_modules" "#**/bin" "#**/obj" 2>&1)
+    res=$(npx --yes "markdownlint-cli2@$lintversion" "$@" 2>&1)
   fi
   linted=$(echo "$res" | sed -n 's/^Linting: \([0-9]*\) file.*/\1/p')
   [ -n "$linted" ] && [ "$linted" != 0 ] || { echo "the lint looked at no file:"; echo "$res"; return; }
   echo "$res" | grep -q '^Summary: 0 issues' || echo "$res" | grep -v -e '^markdownlint-cli2 v' -e '^Finding:' -e '^Linting:'
-  tracked=$(git ls-files -co --exclude-standard '*.md' | grep -c -v -e '^node_modules/' -e '/bin/' -e '/obj/')
+  tracked=$(git ls-files -co --exclude-standard '*.md' | grep -v '^node_modules/' \
+    | O="$out" perl -ne 'BEGIN { @o = split " ", $ENV{O} } $f = $_; print unless grep { $f =~ m!(^|/)\Q$_\E/! } @o' | grep -c .)
   [ "$linted" -le "$tracked" ] || echo "the lint read $linted files, and git has $tracked: a folder of output is still read"
 }
 
@@ -107,7 +165,13 @@ check_2() {
     open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!; $d = "" if $index;
     $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*//msg; $t =~ s/^    [^\n]*//mg; $t =~ s/`[^`\n]*`//g;
     for ($t =~ /\]\(([^)#\s][^)\s]*)(?:\s+"[^"\n]*")?\)|^\[[^\]\n^][^\]\n]*\]: +([^ #\n][^ \n]*)/mg) { next unless defined; next if /^(https?:|mailto:)/;
-      ($p = $_) =~ s/#.*//; print "$f -> $_\n" unless -e "$d$p" }'
+      ($p = $_) =~ s/#.*//;
+      # A link that leaves the repository, by climbing above its root or by an absolute path, leads to what
+      # only this machine has: a finding whether or not the file is there.
+      @s = (); $out = $p =~ m!^(/|[A-Za-z]:)!;
+      for my $c (split m!/!, "$d$p") { next if $c eq "" || $c eq "."; if ($c eq "..") { if (@s) { pop @s } else { $out = 1; last } } else { push @s, $c } }
+      if ($out) { print "$f -> $_: leaves the repository\n"; next }
+      print "$f -> $_\n" unless -e "$d$p" }'
 }
 
 # --- 3. No unfilled placeholders ----------------------------------------------------------------
@@ -128,12 +192,15 @@ check_4() {
 }
 
 # --- 5. Privacy: paths and addresses ------------------------------------------------------------
-# What git tracks, and a new file not yet added; nothing ignored, no binary. The backslash is matched by
+# What git tracks, and a new file not yet added; nothing ignored, no binary. A path in the home of a user on
+# any platform, an address of a mail host most people have, and the places of this machine, the folders
+# above the repository's root. The backslash is matched by
 # a bracket expression, [\]: an escaped one inside an alternation breaks the groups apart. Derived files
 # are passed over, the kinds a component's declaration names: their text is another party's, an example
 # path in its comments among it, and check 14 holds them to their terms.
 check_5() {
-  pattern='[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.'
+  pattern='[a-z]:[\]users[\]|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.'
+  [ -z "$places" ] || pattern="$pattern|$places"
   set -f
   # Everything but the kinds of file each component's declaration names.
   theirs_paths=$(declared | while IFS='|' read -r path terms tag tagged; do
@@ -143,12 +210,32 @@ check_5() {
   # Of those kinds, a file whose tag is not the component's is the repository's own, and is swept: a
   # program of its own beside the derived files, or one with no tag yet.
   tab=$(printf '\t')
+  own="$scrubdir/5.own"
   declared | while IFS='|' read -r path terms tag tagged; do
     for kind in $tagged; do git ls-files -co --exclude-standard -z -- ":(glob)$path/**/$kind"; done \
-      | sort -zu | tagsof | while IFS="$tab" read -r f found; do
+      | uniqz | tagsof | while IFS="$tab" read -r f found; do
           case " $found " in *" $tag "*) ;; *) printf '%s\0' "$f" ;; esac
         done
-  done | xargs -0 -r git grep -nIiE --untracked "$pattern" --
+  done > "$own"
+  # An empty list would have git grep search everything: it is run only on a list that has a name.
+  [ ! -s "$own" ] || xargs -0 git grep -nIiE --untracked "$pattern" -- < "$own"
+  set +f
+  return 0
+}
+
+# --- 5. Privacy: a path on a drive -------------------------------------------------------------
+# Every path that names a drive letter, to be read, but those every machine has: one of a machine's own
+# layout is made relative or a neutral example.
+# Derived files are passed over, as in the sweep above.
+check_5d() {
+  set -f
+  theirs_paths=$(declared | while IFS='|' read -r path terms tag tagged; do
+    for kind in $tagged; do echo ":(exclude,glob)$path/**/$kind"; done
+  done)
+  # A path every machine has is passed over: the system's folders and a tool's install location, and a path
+  # written with a placeholder, <you> say.
+  git grep -nIE --untracked '(^|[^A-Za-z0-9])[A-Za-z]:[\/][^/]' -- . ":!$A" $theirs_paths \
+    | grep -v -i -E '[a-z]:[\/]{1,2}(windows|program files|program files \(x86\)|programdata)[\/]|[a-z]:[\/][^ ]*<[a-z]' || true
   set +f
   return 0
 }
@@ -178,7 +265,8 @@ check_8() {
   if has sha256sum; then sum=sha256sum; elif has shasum; then sum="shasum -a 256"; else skipped "no sha256sum or shasum"; return; fi
   scratch="$(git rev-parse --git-dir)/scrub-baseline.$$"
   for f in .editorconfig .gitignore .gitattributes; do
-    marker=$(grep -m1 'agentics-baseline:' "$f" 2> /dev/null) || continue
+    marker=$(sed -n '/agentics-baseline:/{p;q;}' "$f" 2> /dev/null)
+    [ -n "$marker" ] || continue
     name=$(echo "$marker" | sed -n 's/.*source=\([^ ]*\).*/\1/p')
     want=$(echo "$marker" | sed -n 's/.*sha256=\([0-9a-f]*\).*/\1/p')
     sdk=$(echo "$marker" | sed -n 's/.*sdk=\([^ ]*\).*/\1/p')
@@ -232,10 +320,13 @@ triggers() {
        seen && /^ *- / { sub(/^ *- */, ""); gsub(/["\047]/, ""); print; next }
        seen { exit }' "$1"
 }
-# The names of what a build reads, in reads, are .NET's; another toolchain's are added there.
+# What a build reads is each listed toolchain's reads; the pipelines are the host's, GitHub's only yet.
 check_11() {
+  h=$(setting host); [ -n "$h" ] || h=github
+  [ "$h" = github ] || { skipped "no check of pipelines on $h yet"; return; }
   [ -n "$(git ls-files '.github/workflows/*.yml')" ] || { skipped "no pipeline is tracked"; return; }
-  reads='\.(cs|csproj|slnx?|props|targets|ruleset)$|(^|/)(packages\.lock\.json|BannedSymbols\.txt|\.editorconfig|\.gitattributes|global\.json|nuget\.config|stylecop\.json)$'
+  reads=$(fact reads | paste -s -d '|' -)
+  [ -n "$reads" ] || reads='^$'
   for w in $(git ls-files '.github/workflows/*.yml'); do
     grep -q '^  workflow_call:' "$w" && ! grep -q -E '^  (push|pull_request):' "$w" && continue
     [ -n "$(triggers "$w")" ] || { echo "$w: no list, so every change starts it"; continue; }
@@ -261,14 +352,21 @@ check_11() {
 # --- 12. The host's packages are as private as they are meant to be -----------------------------
 check_12() {
   [ $host = 1 ] || { skipped "it asks the host: --host runs it"; return; }
+  h=$(setting host); [ -n "$h" ] || h=github
+  [ "$h" = github ] || { skipped "no check of packages on $h yet"; return; }
   [ "$(setting pipeline)" != none ] || { skipped "delivery.pipeline is none"; return; }
+  types=$(fact packages | sort -u)
+  [ -n "$types" ] || { skipped "no listed toolchain publishes packages to the host"; return; }
   has gh || { skipped "no gh on this machine"; return; }
   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2> /dev/null) || { skipped "no remote the host knows"; return; }
   owner=${repo%%/*}
   case "$(gh api "users/$owner" --jq .type)" in Organization) scope="orgs/$owner" ;; *) scope="users/$owner" ;; esac
-  list=$(gh api --paginate "$scope/packages?package_type=nuget" \
-    --jq ".[] | select(.repository.full_name == \"$repo\") | \"\(.name) \(.visibility)\"" 2>&1) || { skipped "the stored login cannot read packages"; return; }
-  echo "$list" | grep -v ' private$' | grep .
+  for type in $types; do
+    list=$(gh api --paginate "$scope/packages?package_type=$type" \
+      --jq ".[] | select(.repository.full_name == \"$repo\") | \"$type \(.name) \(.visibility)\"" 2>&1) \
+      || { skipped "the stored login cannot read packages"; return; }
+    echo "$list" | grep -v ' private$' | grep .
+  done
   return 0
 }
 
@@ -302,7 +400,7 @@ check_14() {
     elif ! grep -q -F -- "$tag" "$terms"; then echo "$terms: does not name the tag $tag"; fi
     for pattern in $tagged; do
       git ls-files -co --exclude-standard -z -- ":(glob)$path/**/$pattern"
-    done | sort -zu | tagsof | while IFS="$tab" read -r f found; do
+    done | uniqz | tagsof | while IFS="$tab" read -r f found; do
       case "$found" in
         '') echo "$f: no tag" ;;
         "$own" | "$tag") ;;
@@ -330,14 +428,15 @@ check_14() {
 title() {
   case "$1" in
     1) echo "Markdown lint" ;; 2) echo "Relative links resolve" ;; 3) echo "No unfilled placeholders" ;;
-    4) echo "No mixed line endings" ;; 5) echo "Privacy: paths and addresses" ;; 5c) echo "Privacy: communications" ;;
+    4) echo "No mixed line endings" ;; 5) echo "Privacy: paths and addresses" ;; 5d) echo "Privacy: a path on a drive" ;;
+    5c) echo "Privacy: communications" ;;
     7) echo "AGENTS.md: no row twice" ;; 8) echo "Baseline drift" ;; 9) echo "No rule stated twice: signals" ;;
     10) echo "TODO.md is still true: signals" ;; 11) echo "A pipeline's trigger list" ;; 12) echo "The host's packages" ;;
     13) echo "A toolchain's root files" ;; 14) echo "Derived work is marked" ;;
   esac
 }
 # What a check prints is a finding, or lines to read.
-candidates() { case " 5c 9 10 11 " in *" $1 "*) return 0 ;; esac; return 1; }
+candidates() { case " 5c 5d 9 10 11 " in *" $1 "*) return 0 ;; esac; return 1; }
 
 # What no entry of a workflow's list matches, to be read: check 11's last step.
 if [ "${1-}" = --unmatched ]; then
@@ -355,19 +454,22 @@ for a in "$@"; do
     --gate) gate=1 ;;
     --host) host=1 ;;
     -h | --help) awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"; exit 0 ;;
-    5) which="$which 5 5c" ;;
+    5) which="$which 5 5d 5c" ;;
     12) which="$which 12"; host=1 ;;
     1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 13 | 14) which="$which $a" ;;
     *) echo "scrub.sh: no check $a; checks 6 and the index of 7 are read, not run" >&2; exit 2 ;;
   esac
 done
 named=0; [ -z "$which" ] || named=1
-[ -n "$which" ] || if [ $gate = 1 ]; then which="1 2 3 4 5 7 13 14"; else which="1 2 3 4 5 5c 7 8 9 10 11 12 13 14"; fi
+[ -n "$which" ] || if [ $gate = 1 ]; then which="1 2 3 4 5 7 13 14"; else which="1 2 3 4 5 5d 5c 7 8 9 10 11 12 13 14"; fi
 [ $host = 1 ] && case " $which " in *" 12 "*) ;; *) which="$which 12" ;; esac
 
 root=$(git rev-parse --show-toplevel 2> /dev/null) || { echo "scrub.sh: not inside a git repository" >&2; exit 2; }
 cd "$root" || exit 2
+# The settings are at the root of every repository the toolkit sets up; without them nothing here is known.
+[ -f .agentics.yaml ] || { echo "scrub.sh: no .agentics.yaml at $root: not a repository the toolkit set up" >&2; exit 2; }
 has perl || { echo "scrub.sh: needs perl" >&2; exit 2; }
+places=$(rootplaces "$root")
 now() { perl -MTime::HiRes=time -e 'printf "%.1f", time'; }
 scrubdir="$(git rev-parse --git-dir)/scrub.$$"
 # An interrupt ends the run, and the folder goes with the exit.

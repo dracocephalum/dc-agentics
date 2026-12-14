@@ -62,6 +62,10 @@ file is what agents read before any source-control action and what a future
 update of the repository diffs from; every choice made above is recorded in
 it, so fill it last, when the choices are final.
 
+The `scrub:` block is not asked about and stays as shipped, every value empty:
+the script's defaults hold until the repository has words or places of its
+own, [`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md).
+
 One block is **not** filled in, because it describes the toolkit rather than
 the target and travels with the payload as fixed values. Leave it alone: the
 `guidelines:` block, which records the model line the shipped rules were
