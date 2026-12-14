@@ -39,7 +39,7 @@ sections name,
 | Enum property without `.HasConversion<string>().HasMaxLength(…)` | EF Core, Model | `issue` |
 | New `DbContext` without a `ModelConventions.Check` test, or the check loosened to let a violation pass | EF Core, Model | `issue (blocking)` |
 | Context over tables another tool owns without the test that compares its model with the owner's definitions, or with migrations of its own | EF Core, *A schema another tool owns* | `issue (blocking)` |
-| Query in a loop; `Include` missing where navigation is read | EF Core | `issue` |
+| Query in a loop; `Include` or a projection missing where a navigation is read | EF Core, *Queries* | `issue` |
 | `DateTimeOffset` with non-zero offset saved on PostgreSQL | EF Core | `issue (blocking)` |
 | `decimal` property named like a money amount without `HasPrecision(19, 4)` | EF Core, Model | `issue` |
 | `DeleteBehavior.Cascade` or `ClientCascade`; `ON UPDATE CASCADE` in a migration | EF Core, Model | `issue (blocking)` |
@@ -54,8 +54,8 @@ sections name,
 | Index change generated as `DropIndex` + `CreateIndex` | EF Core, Migrations | `issue` — `DROP_EXISTING` or create-then-drop |
 | Migration or `ModelSnapshot` edited by hand; real connection string in a design-time factory | EF Core, Migrations | `issue (blocking)` |
 | `Database.Migrate()` at startup in a service that can run more than one instance | EF Core, Migrations | `issue` |
-| Scoped service injected into a singleton (captive dependency) | Design | `issue (blocking)` |
-| `IDisposable` created and not disposed / not `await using` | Design | `issue` |
+| Scoped service injected into a singleton (captive dependency) | Design, *A service lives no shorter than what it holds* | `issue (blocking)` |
+| `IDisposable` created and not disposed / not `await using` | Design, *What you create, you dispose* | `issue` |
 | A well-known pattern worn in part: a disposed object given out again, `Equals` or `==` on instances that cannot stand in for each other, an `Open` whose forgotten `Close` leaves the program wrong, with nothing to dispose | Design | `issue` |
 | A class written for dependency injection with two public constructors, its options not first, a concrete collaborator where an interface exists, or an optional parameter with no reason beside it | Design | `suggestion` |
 | In a library: a `public` member with no caller outside, an interface wider than its consumer calls, a consumer calling `protected` or `internal` members | Design | `suggestion` |
