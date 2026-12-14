@@ -59,6 +59,11 @@ declared() {
        k == "path" { p = v } k == "terms" { t = v } k == "tag" { g = v } k == "tagged" { s = v }
        END { if (p != "") print p "|" t "|" g "|" s }' .agentics.yaml 2> /dev/null
 }
+# The tags of each file named on its input, the names ended by a zero byte: a line a file, its name, a tab, and
+# its tags. A tag is found in the first 40 lines, behind any comment mark.
+tagsof() { perl -0ne 'chomp; $f = $_; open $h, "<", $f or next; %t = (); { local $/ = "\n"; while (<$h>) { last if $. > 40; s/\r//;
+  $t{$2} = 1 if /^([[:alpha:]]{1,3}[[:space:]]+)?[^[:alnum:]"]*SPDX-License-Identifier: *([^ \n]+)/ } } close $h;
+  print "$f\t@{[ sort keys %t ]}\n"'; }
 
 # --- 1. Markdown lint ---------------------------------------------------------------------------
 # A lint on the PATH is used where there is one; otherwise npx fetches the pinned version.
@@ -110,12 +115,22 @@ check_4() {
 # are passed over, the kinds a component's declaration names: their text is another party's, an example
 # path in its comments among it, and check 14 holds them to their terms.
 check_5() {
+  pattern='[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.'
   set -f
-  # Of each component, the kinds of file its declaration names; its other files are the repository's own.
+  # Everything but the kinds of file each component's declaration names.
   theirs_paths=$(declared | while IFS='|' read -r path terms tag tagged; do
-    for pattern in $tagged; do echo ":(exclude,glob)$path/**/$pattern"; done
+    for kind in $tagged; do echo ":(exclude,glob)$path/**/$kind"; done
   done)
-  git grep -nIiE --untracked '[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.' -- . $theirs_paths
+  git grep -nIiE --untracked "$pattern" -- . $theirs_paths
+  # Of those kinds, a file whose tag is not the component's is the repository's own, and is swept: a
+  # program of its own beside the derived files, or one with no tag yet.
+  tab=$(printf '\t')
+  declared | while IFS='|' read -r path terms tag tagged; do
+    for kind in $tagged; do git ls-files -co --exclude-standard -z -- ":(glob)$path/**/$kind"; done \
+      | sort -zu | tagsof | while IFS="$tab" read -r f found; do
+          case " $found " in *" $tag "*) ;; *) printf '%s\0' "$f" ;; esac
+        done
+  done | xargs -0 -r git grep -nIiE --untracked "$pattern" --
   set +f
   return 0
 }
@@ -259,10 +274,6 @@ check_13() {
 # found behind any comment mark, and outside a component only in the kinds of file the declaration names.
 check_14() {
   [ -n "$(declared)" ] || { skipped "no component holds derived work"; return; }
-  # The tags of each file named on its input, the names ended by a zero byte: a line a file, its name, a tab, and its tags.
-  tagsof() { perl -0ne 'chomp; $f = $_; open $h, "<", $f or next; %t = (); { local $/ = "\n"; while (<$h>) { last if $. > 40; s/\r//;
-    $t{$2} = 1 if /^([[:alpha:]]{1,3}[[:space:]]+)?[^[:alnum:]"]*SPDX-License-Identifier: *([^ \n]+)/ } } close $h;
-    print "$f\t@{[ sort keys %t ]}\n"'; }
   tab=$(printf '\t')
   own=$(setting licence)
   set -f

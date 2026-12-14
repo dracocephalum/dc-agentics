@@ -246,14 +246,16 @@ compiled output that is ignored and never published, among which a real
 finding is not seen.
 
 It passes over the derived files of each component that `derived-work` in
-`.agentics.yaml` declares: in the component, the kinds of file its
-declaration names, as check 14 reads them. Their text is another party's,
-and a translated library keeps the comments of the original, an example
-path among them, which the repository may not change and which say nothing
-of its owner. Check 14 holds those files to their terms. The component's
-other files, a page, a project file, data, are the repository's own and
-are swept as the rest are; and a line the repository wrote into a derived
-file is read at a deep scrub.
+`.agentics.yaml` declares: in the component, a file of the kinds its
+declaration names whose tag is the component's, as check 14 reads it.
+Their text is another party's, and a translated library keeps the
+comments of the original, an example path among them, which the
+repository may not change and which say nothing of its owner. Check 14
+holds those files to their terms. The component's other files are the
+repository's own and are swept as the rest are: a page, a project file,
+data, and a file of the same kind that carries the repository's own tag
+or none, a program written beside the derived files. A line the
+repository wrote into a derived file is read at a deep scrub.
 
 **Match the backslash with a bracket expression, `[\]`, never `\\`.** Escaping
 a backslash inside an alternation is fragile: `grep -E` reads `\\(` as an
