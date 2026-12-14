@@ -74,6 +74,27 @@ and the cheap one is the one that runs unasked.
 - **A deep scrub may be given a scope**: a folder, or the documents a
   branch changed. The reading checks then read those and what they cite,
   and the report says what was not read.
+- **Who reads is decided by how much there is to read.** Before the
+  reading starts, measure what is in scope: its bytes over four, in tokens
+  ([`optimize.md`](optimize.md), *Measure*), and as much again for the code
+  the claims are checked against.
+  - **Well under half of the session's context: the scrub's own session
+    reads it all.** One reader sees every pair, judges alike throughout,
+    and loses nothing in a hand-off.
+  - **More than that, and still within one reading: one agent is given
+    all of it**, or the session reads area by area and writes each finding
+    into the report as it is found, so that a summary of the session loses
+    nothing.
+  - **Too much for one reading: it is divided by what divides.** Check 10
+    by plan file or section, each read against the code on its own; check
+    9 by candidate pairs or by subject, never by folder alone, since a pair
+    split across two folders would be seen by no one. Then one session
+    reads every finding together.
+  - **Whoever reads changes nothing.** An agent is told what to check each
+    claim against, gives the file and the name it found as evidence, and
+    marks what it read apart from what it inferred; what it reports is
+    checked against the code before anything is changed on its word.
+  - **The report says what was measured and which way was taken.**
 - **The report says its depth first**, and names what that depth did not
   look at. A check that gave candidates says so, with their number: `9
   candidates, not judged`, and never `pass`. A quick scrub that finds
@@ -420,11 +441,8 @@ name:
 A comment in a project file or a settings file that names a section of a
 document goes stale as a document does, and is read with it.
 
-Where the plan is long, the reading may be given to an agent that changes
-nothing: it is told what to check each claim against, asked for the file
-and the name it found as evidence, and asked to mark what it read apart
-from what it inferred. What it reports is checked against the code before
-anything is changed on its word.
+Where the plan is long, who reads it is decided by its size, as *Three
+depths* has it.
 
 Where the order of the work has itself become what cannot be found, that
 is the sign for a roadmap: [`layout.md`](layout.md), *A roadmap, where the
