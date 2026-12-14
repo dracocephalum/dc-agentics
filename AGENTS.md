@@ -104,7 +104,7 @@ Three kinds of file, told apart by location:
         rules-AGENTS.md            the start of a target's own rules index, docs/rules/AGENTS.md
         dev.yml  ci.yml            the pipelines, copied out when a repository adopts delivery
         <toolchain>/               manifest - the rules and templates that are the toolchain's
-                                   facts - what its build reads and writes, and its packages, for the quick scrub
+                                   toolchain.yaml - what its build reads and writes, and its packages, for the quick scrub
                                    root/ - its files for a target's root, each at its path there, copied out
                                    for a repository that lists the toolchain
                                    root-AGENTS.md - its parts of a target's AGENTS.md

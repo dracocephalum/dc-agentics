@@ -239,7 +239,7 @@ each decided on the local side and needing its server-side half:
       .NET's files; the root README's standalone and monorepo variants and
       the component README say `dotnet build` and "one solution each". The
       manifest claims none of them. The quick scrub's script takes its
-      toolchain facts from `agentics/templates/<toolchain>/facts` already
+      toolchain facts from `agentics/templates/<toolchain>/toolchain.yaml` already
       (#209). Close by: with the second toolchain, its parts moved under
       `agentics/templates/<toolchain>/`, as `root-AGENTS.md`'s are, or a
       pipeline for each toolchain, whichever that toolchain shows is right.

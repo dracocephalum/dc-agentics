@@ -15,7 +15,7 @@
 # empty; an empty value is the default below, and a value in the environment wins over both:
 #   places                               check 5's places of a machine beside the homes of the platforms
 #   plans built notbuilt notdone skip    check 10's words (scrub.md, check 10)
-# What a toolchain's build reads and writes, and what it publishes, are in agentics/templates/<toolchain>/facts,
+# What a toolchain's build reads and writes, and what it publishes, are in agentics/templates/<toolchain>/toolchain.yaml,
 # for the toolchains repository.toolchains lists; the host is repository.host.
 # And, in the environment only, where a tree is laid out otherwise than the toolkit lays one out:
 #   AGENTICS   where the toolkit's folder is; agentics by default
@@ -76,11 +76,17 @@ toolchains() {
 }
 # Names ended by a zero byte, each once, in the order met: sort -z is not POSIX.
 uniqz() { perl -0ne 'print unless $seen{$_}++'; }
-# A fact of the listed toolchains, from each one's facts file: the values one a line, as each file has them.
+# A value of the listed toolchains, from each one's toolchain.yaml, one a line: a string in single quotes as it
+# is, a list in brackets an item a line.
 fact() {
   toolchains | while read -r tc; do
-    [ -f "$A/templates/$tc/facts" ] || continue
-    sed -n "s/^$1=//p" "$A/templates/$tc/facts" | tr -d '\r'
+    [ -f "$A/templates/$tc/toolchain.yaml" ] || continue
+    awk -v k="$1" '{ sub(/\r$/, "") }
+         $0 ~ "^" k ":" { v = $0; sub(/^[^:]*:[ \t]*/, "", v)
+           if (v ~ /^'\''/) { sub(/^'\''/, "", v); sub(/'\''[ \t]*(#.*)?$/, "", v); gsub(/'\'''\''/, "'\''", v); print v }
+           else if (v ~ /^\[/) { sub(/^\[/, "", v); sub(/\][ \t]*(#.*)?$/, "", v); n = split(v, a, ","); for (i = 1; i <= n; i++) { gsub(/^[ \t]+|[ \t]+$/, "", a[i]); if (a[i] != "") print a[i] } }
+           else { sub(/[ \t]+#.*$/, "", v); print v }
+           exit }' "$A/templates/$tc/toolchain.yaml"
   done
 }
 setting() { awk -v k="$1" '{ sub(/\r$/, "") } $0 ~ "^ *" k ":" { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); gsub(/"/, "", v); print v; exit }' .agentics.yaml 2> /dev/null; }
@@ -108,10 +114,10 @@ tagsof() { perl -0ne 'chomp; $f = $_; open $h, "<", $f or next; %t = (); { local
 # used only where it is this version. Initialization offers to install it.
 lintversion=0.23.2
 check_1() {
-  # What a build wrote is left out, the folders the listed toolchains' facts name: ignored, and nobody's to
+  # What a build wrote is left out, the folders the listed toolchains' toolchain.yaml name: ignored, nobody's to
   # mend. The lint names its version on its first line, so one on the PATH is run, and run again by npx
   # where that line names another.
-  out=$(fact output | tr ' ' '\n' | grep . | sort -u)
+  out=$(fact output | sort -u)
   set -f; set -- "**/*.md" "#node_modules"
   for d in $out; do set -- "$@" "#**/$d"; done
   set +f
@@ -273,7 +279,7 @@ triggers() {
        seen && /^ *- / { sub(/^ *- */, ""); gsub(/["\047]/, ""); print; next }
        seen { exit }' "$1"
 }
-# What a build reads is each listed toolchain's facts' reads; the pipelines are the host's, GitHub's only yet.
+# What a build reads is each listed toolchain's reads; the pipelines are the host's, GitHub's only yet.
 check_11() {
   h=$(setting host); [ -n "$h" ] || h=github
   [ "$h" = github ] || { skipped "no check of pipelines on $h yet"; return; }
@@ -308,7 +314,7 @@ check_12() {
   h=$(setting host); [ -n "$h" ] || h=github
   [ "$h" = github ] || { skipped "no check of packages on $h yet"; return; }
   [ "$(setting pipeline)" != none ] || { skipped "delivery.pipeline is none"; return; }
-  types=$(fact packages | tr ' ' '\n' | grep . | sort -u)
+  types=$(fact packages | sort -u)
   [ -n "$types" ] || { skipped "no listed toolchain publishes packages to the host"; return; }
   has gh || { skipped "no gh on this machine"; return; }
   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2> /dev/null) || { skipped "no remote the host knows"; return; }

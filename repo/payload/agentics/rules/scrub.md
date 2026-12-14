@@ -140,14 +140,13 @@ scrub has a depth, and the cheap one is the one that runs unasked.
 
 ### 1. Markdown lint
 
-`sh agentics/scripts/scrub.sh 1` runs it, at the version the script pins:
-the lint on the `PATH` where it is that version, and otherwise that version
-fetched by `npx`.
-What a build wrote, the folders the facts of each listed toolchain name
-(`bin/` and `obj/` for .NET), is left out: it is ignored, and nobody's to
-mend, and without that the lint fails on a machine that
-has built and passes on one that has not. The check fails where the lint
-read more files than git has, a folder of output it still reads.
+`sh agentics/scripts/scrub.sh 1` runs it, at the version the script pins: the
+lint on the `PATH` where it is that version, and otherwise that version fetched
+by `npx`. What a build wrote, the folders the `toolchain.yaml` of each listed
+toolchain names (`bin/` and `obj/` for .NET), is left out: it is ignored, and
+nobody's to mend, and without that the lint fails on a machine that has built
+and passes on one that has not. The check fails where the lint read more files
+than git has, a folder of output it still reads.
 
 **The script reads the `Summary:` line, not the exit code — and the
 `Linting:` line above it.** `Summary: 0 issues in 0 files` counts the files
@@ -556,7 +555,8 @@ started for the file it does not name, and stays green from its last run.
 
 `sh agentics/scripts/scrub.sh 11` runs it.
 
-What a build reads is each listed toolchain's `reads`, in its `facts`: for
+What a build reads is each listed toolchain's `reads`, in its
+`toolchain.yaml`: for
 .NET sources, projects, solutions, the build files and the lock files. A
 repository that lists no toolchain is asked only `matches nothing`. The
 pipelines are read as the host keeps them, and only GitHub's are read yet: on
@@ -611,7 +611,8 @@ until its owner makes it private, so this is looked at early.
 `sh agentics/scripts/scrub.sh 12` alone. It prints the packages of the
 repository that are not private.
 
-The kinds of package are each listed toolchain's `packages`, in its `facts`:
+The kinds of package are each listed toolchain's `packages`, in its
+`toolchain.yaml`:
 `nuget` for .NET. A repository whose toolchains publish none to the host, or
 whose host has no check here yet, is skipped and says so. A line it prints is a
 finding, and never one an agent fixes: it is the user's to say whether the
