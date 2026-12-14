@@ -245,6 +245,14 @@ folder reads what a build left there too, thousands of lines from
 compiled output that is ignored and never published, among which a real
 finding is not seen.
 
+It passes over the components that `derived-work` in `.agentics.yaml`
+declares. Their text is another party's, and a translated library keeps
+the comments of the original, an example path among them, which the
+repository may not change and which say nothing of its owner. Check 14
+holds such a component to its terms. A line the repository wrote into
+one is still its own: what it adds there is read as the rest is, at a
+deep scrub.
+
 **Match the backslash with a bracket expression, `[\]`, never `\\`.** Escaping
 a backslash inside an alternation is fragile: `grep -E` reads `\\(` as an
 escaped literal paren, the groups fall apart, the `|` regroups at the top

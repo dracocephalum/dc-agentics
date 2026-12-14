@@ -47,6 +47,18 @@ indexes() {
        intop && /^  [A-Za-z]/ { insub = 0 }' .agentics.yaml 2> /dev/null
 }
 setting() { awk -v k="$1" '{ sub(/\r$/, "") } $0 ~ "^ *" k ":" { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); gsub(/"/, "", v); print v; exit }' .agentics.yaml 2> /dev/null; }
+# The components that hold derived work, from derived-work in .agentics.yaml: a line each, path|terms|tag|tagged.
+declared() {
+  awk '{ sub(/\r$/, "") }
+       /^derived-work:/ { on = 1; next }
+       on && /^[^ #]/ { on = 0 }
+       !on || /^ *#/ { next }
+       { k = $0; sub(/^[ -]*/, "", k); v = k; sub(/:.*/, "", k)
+         sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); gsub(/["\047]/, "", v) }
+       /^ *- / { if (p != "") print p "|" t "|" g "|" s; p = t = g = s = "" }
+       k == "path" { p = v } k == "terms" { t = v } k == "tag" { g = v } k == "tagged" { s = v }
+       END { if (p != "") print p "|" t "|" g "|" s }' .agentics.yaml 2> /dev/null
+}
 
 # --- 1. Markdown lint ---------------------------------------------------------------------------
 # A lint on the PATH is used where there is one; otherwise npx fetches the pinned version.
@@ -94,9 +106,14 @@ check_4() {
 
 # --- 5. Privacy: paths and addresses ------------------------------------------------------------
 # What git tracks, and a new file not yet added; nothing ignored, no binary. The backslash is matched by
-# a bracket expression, [\]: an escaped one inside an alternation breaks the groups apart.
+# a bracket expression, [\]: an escaped one inside an alternation breaks the groups apart. Derived work is
+# passed over: its text is another party's, an example path in its comments among it, and check 14 holds
+# it to its terms.
 check_5() {
-  git grep -nIiE --untracked '[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.'
+  set -f
+  theirs_paths=$(declared | cut -d'|' -f1 | sed 's/^/:(exclude)/')
+  git grep -nIiE --untracked '[a-z]:[\](users|dev)|/(home|users)/[a-z]|@(gmail|outlook|hotmail)\.' -- . $theirs_paths
+  set +f
   return 0
 }
 
@@ -238,17 +255,6 @@ check_13() {
 # Every file git does not ignore, tracked or not, the first 40 lines of each, in one program. The tag is
 # found behind any comment mark, and outside a component only in the kinds of file the declaration names.
 check_14() {
-  declared() {
-    awk '{ sub(/\r$/, "") }
-         /^derived-work:/ { on = 1; next }
-         on && /^[^ #]/ { on = 0 }
-         !on || /^ *#/ { next }
-         { k = $0; sub(/^[ -]*/, "", k); v = k; sub(/:.*/, "", k)
-           sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); gsub(/["\047]/, "", v) }
-         /^ *- / { if (p != "") print p "|" t "|" g "|" s; p = t = g = s = "" }
-         k == "path" { p = v } k == "terms" { t = v } k == "tag" { g = v } k == "tagged" { s = v }
-         END { if (p != "") print p "|" t "|" g "|" s }' .agentics.yaml
-  }
   [ -n "$(declared)" ] || { skipped "no component holds derived work"; return; }
   # The tags of each file named on its input, the names ended by a zero byte: a line a file, its name, a tab, and its tags.
   tagsof() { perl -0ne 'chomp; $f = $_; open $h, "<", $f or next; %t = (); { local $/ = "\n"; while (<$h>) { last if $. > 40; s/\r//;
