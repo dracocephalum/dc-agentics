@@ -402,8 +402,8 @@ found worth having there, not as rules:
 - **A test that follows every link** of the documents to its file and
   to its heading, as the host makes an anchor of one, and holds each
   part to its size. The scrub's check of links, in
-  [`scrub.md`](scrub.md), is run by hand and stops at the file, for a
-  link by reference as for one in line.
+  [`scrub.md`](scrub.md), stops at the file, for a link by reference as
+  for one in line.
 - **A pipeline of the documents, apart from the one that builds.** A
   workflow of its own lints the Markdown and runs the tests that read
   documents and no other, building only what those need. It starts for

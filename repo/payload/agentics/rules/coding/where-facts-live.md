@@ -65,6 +65,8 @@ so that the change finds both.
 | It is quoted, and must be word for word | an error message, a passage cited, the text of a licence, the words a check looks for |
 | The files are built to one shape on purpose | the file for each host, each with the same sections |
 
+## Smells
+
 | Smell | What it usually means |
 |---|---|
 | A doc comment that walks through the steps of the method | the how, in the contract's place: move it into the body, beside the steps |

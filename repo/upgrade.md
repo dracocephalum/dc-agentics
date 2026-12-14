@@ -116,7 +116,9 @@ toolkit's rules and the repository's*.
 
 From the toolkit checkout, against a clean target: plan, read, apply. POSIX
 `sh` and `awk`, so it runs wherever git does; nothing to install and nothing
-to fall back from. In order:
+to fall back from. Its last step runs the target's own scrub, which needs
+`perl` as well, and the lint or `npx`; without them it says so, and the
+sync is done all the same. In order:
 
 | Step | Does | Reports |
 |---|---|---|
@@ -126,7 +128,7 @@ to fall back from. In order:
 | exclude | removes each `rules.excluded` path from `agentics/rules/` | a path the payload does not have |
 | block | regenerates the block between `<!-- agentics:guidelines -->` and `<!-- /agentics:guidelines -->`: the template's rows minus the excluded ones and minus those of a toolchain `repository.toolchains` does not list, then the rows of every `rules.local` index, then the template's closing paragraphs — in the file's own line endings | that there is no local index yet, which is the normal state until the repository adds a rule; a trigger stated twice, which is a local row competing with a toolkit row — see *Precedence* in `layout.md` |
 | settings | `toolkit.commit` to the toolkit's `HEAD`, `-dirty` when the checkout is not clean; a top-level block the payload has and the target lacks is appended with its defaults | the appended block; a top-level key the payload no longer defines, for you to remove |
-| verify | the gate of the quick scrub, by the target's own copy of `agentics/scripts/scrub.sh` as the sync has just written it: the lint, links, placeholders, line endings, paths and addresses, rows twice, root files and derived work | a line a check, and what a failing one printed; a failure is reported and the sync goes on, since it never commits |
+| verify | the gate of the quick scrub, by the target's own copy of `agentics/scripts/scrub.sh` as the sync has just written it; which checks that is, [`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md), *Three depths* | a line a check, and what a failing one printed; a failure is reported and the sync goes on, since it never commits |
 
 It never commits. Review `git status` and the diff, then commit under the
 target's `source-control.mode`: the diff *is* the sync, and

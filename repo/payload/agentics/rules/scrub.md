@@ -57,14 +57,18 @@ and the cheap one is the one that runs unasked.
   `agentics/scripts/scrub.sh`, run from anywhere in the repository. It
   runs every check that is a command at once, ends each as `pass`,
   `fail`, candidates or `skipped` with the reason, and exits 1 where one
-  failed; a check whose tool the machine has not got is skipped, and the
-  rest still run. Given numbers, it runs those checks alone. Check 6 and
-  the index of check 7 are read by hand beside it.
+  failed. It needs `git` and `perl`, and stops without them; any other
+  tool a check needs, the lint, `dotnet`, `gh`, is that check's, and a
+  check whose tool the machine has not got is skipped while the rest still
+  run. Given numbers, it runs those checks alone. Run whole, it ends by
+  naming what it did not run: check 6 and the index of check 7, read by
+  hand beside it, and the two claims of check 9 that have no command yet.
 - **`--gate` is the part fit to run before every push**: the checks that
-  print nothing where all is well, which are the lint, links,
-  placeholders, line endings, paths and addresses, rows twice, root files
-  and derived work. What any of them prints is a finding, so the gate
-  fails on it. It takes about as long as the lint.
+  print nothing where all is well and need neither a toolchain's SDK nor
+  the network, which are the lint, links, placeholders, line endings,
+  paths and addresses, rows twice, root files and derived work. What any
+  of them prints is a finding, so the gate fails on it. It takes about as
+  long as the lint.
 - **A scrub nobody asked for is quick.** After a move or a rename,
   before a release, as a step of another procedure: quick, always.
 - **Asked to scrub, with nothing that says how deep: ask.** Say what each
@@ -101,16 +105,16 @@ and the cheap one is the one that runs unasked.
   nothing has not found the documents true.
 - **A deep scrub's report ends with what it cost**, the time and the
   documents read, so that the next one can be asked for knowingly.
-- **Check 5 reads too, and is in the quick scrub with a bound.** Its sweeps
-  print lines, and those are read at any depth. Names, which no command
+- **Check 5 reads too, and is in the quick scrub with a bound.** Its sweep
+  for paths and addresses prints findings; its sweep for communications
+  prints candidates, read at any depth. Names, which no command
   finds, are read in what the range under review changed and in its commit
   messages; with no range, a quick scrub says that names were not read.
   The whole of the documents read for names is the deep scrub's.
-- **Candidates are counted by what each signal finds**, and the report
-  gives the number for each, since one finds a sentence, one a section,
-  one a list and one a line: `7 sentences` for check 9, where each is
-  printed with the documents that have it, and `3 sections, 1 list, 9
-  lines` for check 10.
+- **Candidates are counted, never passed**: check 9 by the sentences it
+  prints, each with the documents that have it, `7 sentences`; every
+  other by its lines, `9 lines`, which for check 10 counts a section, a
+  list and a line alike.
 - **Check 11 is a command and then reading.** Its script is the quick
   scrub's. What it cannot print is the deep scrub's: a comment in a
   workflow that its own list has outrun, a file a test reads that no
@@ -384,13 +388,10 @@ The fix is a pointer, not a second copy: name the document that owns the rule
 and delete the restatement. Report these; deciding which copy is authoritative
 is the user's call, not a mechanical one.
 
-**Not every copy is a finding.** A copy kept on purpose, a heading that
-saves a load, the same step on two paths, a row that repeats, text for a
-reader who does not follow links, a template's header, a quotation, the
-shape of sibling files, is passed over; and for the rest, the question is
-whether one copy must change when the other does.
-[`coding/where-facts-live.md`](coding/where-facts-live.md), *Said twice on
-purpose*, has the cases and the test.
+**Not every copy is a finding.** A copy kept on purpose is passed over,
+and for the rest the question is whether one copy must change when the
+other does: [`coding/where-facts-live.md`](coding/where-facts-live.md),
+*Said twice on purpose*, has the cases and the test.
 
 A pointer is a claim too, and these two are mechanical
 ([`coding/where-facts-live.md`](coding/where-facts-live.md)): every heading a
@@ -421,7 +422,8 @@ the larger part and the deep scrub's. A copy kept on purpose is found
 too, a line every document of one kind has from its template among them,
 and is judged by the cases above. The two
 mechanical claims above, a heading that is named and a name of the code,
-are a command each and belong to the quick scrub whole.
+have no command in the script yet: a quick scrub names them as not run,
+and a deep scrub reads for them.
 
 ### 10. `TODO.md` is still true
 
@@ -566,9 +568,9 @@ prints is one of four:
 | `no list` | a workflow every change starts; a finding for one that builds, not for one that is meant to |
 
 **Then read what no entry matches**, since `read by a build` knows a build
-file only by its name, with the script's `triggers` for the workflow's list:
+file only by its name:
 
-    git ls-files -- . $(triggers <workflow> | grep -v '^!' | sed 's/^/:(exclude,glob)/')
+    sh agentics/scripts/scrub.sh --unmatched <workflow>
 
 A finding there is a file some project includes by its path, a file that is
 packed, or one a step of the workflow reads. Read the entries that begin
@@ -648,8 +650,10 @@ under a licence that does not cover it.
 
 `sh agentics/scripts/scrub.sh 14` runs it.
 
-It reads every file git does not ignore, tracked or not, and the first 40
-lines of each, all in one program. A file that is written as the project
+Inside a component it reads every file of the kinds the declaration
+names, and outside it every such file that names the tag; each tracked or
+not, so long as git does not ignore it, and the first 40 lines of each,
+all in one program. A file that is written as the project
 builds and is ignored is not read here: the test of the tool that writes it
 holds it, and the day such files are committed this check reads them with
 nothing changed.

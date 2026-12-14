@@ -23,10 +23,10 @@ adjustments, because it is not a target:
   the toolkit, not a target, and is built with no toolchain. What remains
   to check is `change-tracking`, `source-control` and `guidelines`.
 - **`payload/.agentics.yaml` is unfilled on purpose**, so the placeholder
-  check finds eight `{{…}}` tokens in it every time. That file is a template
-  in everything but name — its placeholders are filled at initialization. Add
-  it to that check's exclusions here; in a target the same file is filled, so
-  a hit there is a real finding.
+  check would find eight `{{…}}` tokens in it every time. That file is a
+  template in everything but name — its placeholders are filled at
+  initialization — and the command below leaves it out, as `templates`; in a
+  target the same file is filled, so a hit there is a real finding.
 
 **Which depth, here.** The documents are what this repository makes, and a
 rule stated twice here is copied to every repository at its next sync. So

@@ -38,6 +38,8 @@ skipped() { echo "$1"; return 3; }
 has() { command -v "$1" > /dev/null 2>&1; }
 # The index of each folder of the repository's own rules: rules.local, a list in either form YAML has.
 indexes() {
+  # A settings file from before the rules: block has the default folder, as a sync takes it.
+  grep -q '^rules:' .agentics.yaml 2> /dev/null || { echo docs/rules/AGENTS.md; return; }
   awk '{ sub(/\r$/, "") }
        /^[A-Za-z]/ { intop = ($0 ~ /^rules:/); insub = 0 }
        intop && /^  local:/ { insub = 1; rest = $0; sub(/^[^:]*:[ \t]*/, "", rest); sub(/[ \t]*#.*$/, "", rest)
@@ -67,12 +69,21 @@ tagsof() { perl -0ne 'chomp; $f = $_; open $h, "<", $f or next; %t = (); { local
 
 # --- 1. Markdown lint ---------------------------------------------------------------------------
 # A lint on the PATH is used where there is one; otherwise npx fetches the pinned version.
+# The version is pinned, so that a new release of the lint cannot change the verdict: one on the PATH is
+# used only where it is this version. Initialization offers to install it.
+lintversion=0.23.2
 check_1() {
-  if has markdownlint-cli2; then lint=markdownlint-cli2
-  elif has npx; then lint="npx --yes markdownlint-cli2@0.23.2"
-  else skipped "no markdownlint-cli2 and no npx"; return; fi
-  # What a build wrote is left out: ignored, and nobody's to mend.
-  res=$($lint "**/*.md" "#node_modules" "#**/bin" "#**/obj" 2>&1)
+  # What a build wrote is left out: ignored, and nobody's to mend. The lint names its version on its first
+  # line, so one on the PATH is run, and run again by npx where that line names another.
+  res=
+  if has markdownlint-cli2; then
+    res=$(markdownlint-cli2 "**/*.md" "#node_modules" "#**/bin" "#**/obj" 2>&1)
+    echo "$res" | head -1 | grep -q "v$lintversion " || res=
+  fi
+  if [ -z "$res" ]; then
+    has npx || { skipped "no markdownlint-cli2 $lintversion and no npx"; return; }
+    res=$(npx --yes "markdownlint-cli2@$lintversion" "**/*.md" "#node_modules" "#**/bin" "#**/obj" 2>&1)
+  fi
   linted=$(echo "$res" | sed -n 's/^Linting: \([0-9]*\) file.*/\1/p')
   [ -n "$linted" ] && [ "$linted" != 0 ] || { echo "the lint looked at no file:"; echo "$res"; return; }
   echo "$res" | grep -q '^Summary: 0 issues' || echo "$res" | grep -v -e '^markdownlint-cli2 v' -e '^Finding:' -e '^Linting:'
@@ -97,8 +108,8 @@ check_2() {
 check_3() {
   git ls-files '*.md' '*.yaml' | grep -v 'agentics/templates/\|\.template\.md' \
     | { if [ -n "$templates" ]; then grep -v -E "$templates"; else cat; fi; } \
-    | perl -ne 'chomp; $f = $_; open $h, "<", $f or next;
-      while (<$h>) { next if /^    /; s/`[^`]*`//g; print "$f:$.:$_" if /\{\{/ } close $h'
+    | perl -ne 'chomp; $f = $_; open $h, "<", $f or next; $in = 0;
+      while (<$h>) { if (/^ *```/) { $in = !$in; next } next if $in || /^    /; s/`[^`]*`//g; print "$f:$.:$_" if /\{\{/ } close $h'
 }
 
 # --- 4. No mixed line endings within a file -----------------------------------------------------
@@ -243,6 +254,7 @@ check_11() {
 
 # --- 12. The host's packages are as private as they are meant to be -----------------------------
 check_12() {
+  [ $host = 1 ] || { skipped "it asks the host: --host runs it"; return; }
   [ "$(setting pipeline)" != none ] || { skipped "delivery.pipeline is none"; return; }
   has gh || { skipped "no gh on this machine"; return; }
   repo=$(gh repo view --json nameWithOwner --jq .nameWithOwner 2> /dev/null) || { skipped "no remote the host knows"; return; }
@@ -256,6 +268,8 @@ check_12() {
 
 # --- 13. A toolchain's root files are where the list says ---------------------------------------
 check_13() {
+  for m in "$A"/templates/*/manifest; do [ -f "$m" ] && break; done
+  [ -f "$m" ] || { skipped "no toolchain's folder under $A/templates"; return; }
   toolchains=$(setting toolchains | tr -d '[] "' | tr ',' '\n')
   for m in "$A"/templates/*/manifest; do
     [ -f "$m" ] || continue
@@ -333,11 +347,13 @@ for a in "$@"; do
     --host) host=1 ;;
     -h | --help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     5) which="$which 5 5c" ;;
-    1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14) which="$which $a" ;;
+    12) which="$which 12"; host=1 ;;
+    1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 13 | 14) which="$which $a" ;;
     *) echo "scrub.sh: no check $a; checks 6 and the index of 7 are read, not run" >&2; exit 2 ;;
   esac
 done
-[ -n "$which" ] || if [ $gate = 1 ]; then which="1 2 3 4 5 7 13 14"; else which="1 2 3 4 5 5c 7 8 9 10 11 13 14"; fi
+named=0; [ -z "$which" ] || named=1
+[ -n "$which" ] || if [ $gate = 1 ]; then which="1 2 3 4 5 7 13 14"; else which="1 2 3 4 5 5c 7 8 9 10 11 12 13 14"; fi
 [ $host = 1 ] && case " $which " in *" 12 "*) ;; *) which="$which 12" ;; esac
 
 root=$(git rev-parse --show-toplevel 2> /dev/null) || { echo "scrub.sh: not inside a git repository" >&2; exit 2; }
@@ -365,6 +381,8 @@ for n in $which; do
   printf '%-4s %-34s %6ss  %s\n' "$n" "$(title "$n")" "$secs" "$result"
   [ $show = 0 ] || sed 's/^/       /' "$scrubdir/$n"
 done
+# What no command here does, so that a clean run is not read as the whole of the quick scrub.
+[ $gate = 1 ] || [ $named = 1 ] || echo "not run here: check 6 and the index of check 7, which are read; check 9's headings and names of the code, which have no command yet"
 printf 'quick scrub%s: %s pass, %s fail, %s with candidates, %s skipped, in %ss\n' \
   "$( [ $gate = 1 ] && echo ' (gate)')" "$np" "$nf" "$nc" "$ns" "$(awk -v a="$t0" -v b="$(now)" 'BEGIN { printf "%.1f", b - a }')"
 exit $failed

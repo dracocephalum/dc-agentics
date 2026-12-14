@@ -16,7 +16,8 @@ quick one stays cheap enough to run without deciding to.
 `quick` runs every check that is a command and gives candidates for the two
 that are reading; `deep` reads for those two as well; `full` adds a build
 and the tests. Asked to scrub with no depth said: **ask which**, with what
-each costs here, and do not go deep on a guess. A scrub that is a step of
+each costs here, and do not go deep on a guess, unless the standard you
+follow decides it, as the toolkit's does. A scrub that is a step of
 something else is `quick`. The standard below has the rest under *Three
 depths*.
 
@@ -35,14 +36,16 @@ the checks exist because each one caught something that review did not.
 
 ## Scope
 
-The whole repository, always. Most checks are repository-wide by nature - the
-`AGENTS.md` index, `.agentics.yaml` truthfulness, `TODO.md`, baseline drift,
-duplication - and a narrowed pass reported as clean is worse than no pass. If
-`$ARGUMENTS` names paths, run everything and lead the report with those.
+The quick scrub is the whole repository, always: most checks are
+repository-wide by nature, and a narrowed pass reported as clean is worse
+than no pass. A deep one may be given a scope, as the standard says, and its
+report says what it did not read. If `$ARGUMENTS` names paths, run everything
+and lead the report with those.
 
 ## Report
 
-A findings table - number, check, `pass` / `fail` / `skipped`, and detail - with
-what would close each failure. **Change nothing.** Fixes happen only when asked,
+A findings table - number, check, `pass` / `fail` / candidates / `skipped`, and
+detail - with what would close each failure; candidates are counted, never
+passed. **Change nothing.** Fixes happen only when asked,
 as a separate reviewable change, and a baseline drift is a decision for the user
 rather than a file to rewrite.
