@@ -95,13 +95,6 @@ the interaction with the `pre-commit` framework are in
 `git config --global --get core.hooksPath` must print the path back, and a
 staged fake key must actually be refused.
 
-Where this machine's work lives in a folder no platform names, a folder
-beside the user's home say, the quick scrub's sweep for paths is told so in
-the environment, in the shell's profile, so that every repository's scrub and
-every sync's gate look for it, and no repository holds it:
-
-    export AGENTICS_SCRUB_PLACES='[a-z]:[\/]work'    # a drive's work folder, written either way
-
 ## 2. .NET — two environment variables
 
 `dotnet --list-sdks` shows every installed SDK. A repository can pin one with a

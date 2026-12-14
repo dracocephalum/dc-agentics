@@ -14,8 +14,8 @@
 # What a repository may set, in the scrub: block of its .agentics.yaml, which a sync adds with every value
 # empty; an empty value is the default below, and a value in the environment wins over both:
 #   plans built notbuilt notdone skip    check 10's words (scrub.md, check 10)
-# A machine's own places, a folder where its work lives that no platform names, are the machine's, never a
-# repository's: AGENTICS_SCRUB_PLACES in the environment, an extended regular expression that check 5 adds.
+# The places of the machine are read from the repository's root: the folders above it are the machine's
+# layout, and check 5 looks for them, so that nothing has to be set anywhere.
 # What a toolchain's build reads and writes, and what it publishes, are in agentics/templates/<toolchain>/toolchain.yaml,
 # for the toolchains repository.toolchains lists; the host is repository.host.
 # And, in the environment only, where a tree is laid out otherwise than the toolkit lays one out:
@@ -44,8 +44,24 @@ scrubvalue() {
 # A value: the environment's, else the settings', else the default.
 value() { eval "e=\${$1-}"; [ -n "$e" ] || e=$(scrubvalue "$1"); [ -n "$e" ] || e=$2; printf '%s' "$e"; }
 
-# Check 5's places of this machine, beside the homes of the platforms: the machine's, from its environment.
-places=${AGENTICS_SCRUB_PLACES-}
+# The places of this machine, as an extended regular expression for check 5, from the repository's root $1:
+# the folder under a drive the root is in, written with either slash and as Git Bash writes it (for a root
+# under C:/work: C:\work, C:/work, /c/work), or the two folders above it on a system with one root
+# (/srv/work). Nothing where the root
+# sits right under a drive or a home, which the homes of the platforms cover. Set once the root is known.
+rootplaces() {
+  perl -e '$r = shift; $r =~ s![\\]!/!g; @w = ();
+    sub esc { my $s = shift; $s =~ s/([.^\$*+?(){}|\[\]\\])/\\$1/g; return $s }
+    $end = "([\\\\/]|[^a-z0-9_-]|\$)";
+    if ($r =~ m!^([a-z]):/([^/]+)/!i || $r =~ m!^/([a-z])/([^/]+)/!i) {
+      ($d, $top) = (lc $1, esc($2));
+      push @w, "(^|[^a-z0-9])$d:[\\\\/]$top$end", "(^|[^a-z0-9_.~-])/$d/$top$end";
+    } elsif ($r =~ m!^/([^/]+)/([^/]+)/! && $1 !~ /^(home|users)$/i) {
+      push @w, "(^|[^a-z0-9_.~-])/" . esc($1) . "/" . esc($2) . $end;
+    }
+    print join "|", @w' "$1"
+}
+places=
 # Check 10's words: how one repository's documents say "planned", "done" and "not done".
 plans=$(value plans 'ROADMAP.md PLANNED.md docs/planned/*.md')                        # the documents that hold what is planned
 built=$(value built '\bBuilt\b(?! (?:when|with|once|only|if|after)\b)')               # how a plan says a thing is done; "Built when" is a condition
@@ -170,8 +186,8 @@ check_4() {
 
 # --- 5. Privacy: paths and addresses ------------------------------------------------------------
 # What git tracks, and a new file not yet added; nothing ignored, no binary. A path in the home of a user on
-# any platform, an address of a mail host most people have, and the places of this machine, which its
-# environment gives in AGENTICS_SCRUB_PLACES. The backslash is matched by
+# any platform, an address of a mail host most people have, and the places of this machine, the folders
+# above the repository's root. The backslash is matched by
 # a bracket expression, [\]: an escaped one inside an alternation breaks the groups apart. Derived files
 # are passed over, the kinds a component's declaration names: their text is another party's, an example
 # path in its comments among it, and check 14 holds them to their terms.
@@ -443,7 +459,10 @@ named=0; [ -z "$which" ] || named=1
 
 root=$(git rev-parse --show-toplevel 2> /dev/null) || { echo "scrub.sh: not inside a git repository" >&2; exit 2; }
 cd "$root" || exit 2
+# The settings are at the root of every repository the toolkit sets up; without them nothing here is known.
+[ -f .agentics.yaml ] || { echo "scrub.sh: no .agentics.yaml at $root: not a repository the toolkit set up" >&2; exit 2; }
 has perl || { echo "scrub.sh: needs perl" >&2; exit 2; }
+places=$(rootplaces "$root")
 now() { perl -MTime::HiRes=time -e 'printf "%.1f", time'; }
 scrubdir="$(git rev-parse --git-dir)/scrub.$$"
 # An interrupt ends the run, and the folder goes with the exit.

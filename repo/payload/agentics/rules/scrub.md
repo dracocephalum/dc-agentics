@@ -248,10 +248,11 @@ improvising a pattern list. A first sweep:
 `sh agentics/scripts/scrub.sh 5` runs it, over what git tracks and a new
 file not yet added, and never what is ignored or binary. It looks for a path
 in the home of a user on any platform, an address of a mail host most people
-have, and the places of the machine it runs on: a folder where its work
-lives that no platform names, which the machine's environment gives in
-`AGENTICS_SCRUB_PLACES`, as an extended regular expression, and no
-repository holds. Beside the sweep, a path that names a drive letter is
+have, and the places of the machine it runs on, read from the repository's
+root: the folder under a drive the root is in, in each way it is written, or
+the two folders above it on a system with one root. Nothing has to be set for
+it, on the machine or in the repository, and no repository holds a machine's
+layout. Beside the sweep, a path that names a drive letter is
 printed as a candidate, to be made relative or a neutral example where it is
 a machine's own layout ([`security-reminders.md`](security-reminders.md)).
 One every machine has is passed over and may stand: under `Windows`,
