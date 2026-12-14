@@ -30,43 +30,32 @@ ideas is its own decision, and copying an empty file in would be presuming it.
 
 ## Release and distribution
 
-The toolkit currently takes a repository as far as a green build. Everything
-past that — producing an artifact, signing it, publishing it — is unwritten,
-and is the largest single gap.
+The toolkit takes a repository from a green build to a package on the host's
+registry, by the opt-in delivery rule
+([`repo/payload/agentics/rules/delivery/delivery.md`](repo/payload/agentics/rules/delivery/delivery.md)).
+What is still unwritten is a release itself, below, and signing.
 
 ### Packaging a library to NuGet
 
-The standalone reference repository is the likely first packable library, so
-this is the one that will be needed first.
-
-`csharp-new-project.md` already sets `IsPackable=false` for services, jobs and
-tools and leaves `libraries/` packable, which is the entry point. What a golden
-path would still owe:
-
-- **Package metadata** as inherited defaults rather than per-project
-  boilerplate — `PackageId`, `Description`, `PackageLicenseExpression`,
-  `PackageProjectUrl`, `RepositoryUrl`, `PackageReadmeFile`, `PackageIcon`.
-  Most belong in `Directory.Build.props`, since they are the same for every
-  package in a repository.
-- **Deterministic builds and SourceLink**, so a consumer can step into the
-  source, plus symbol packages (`.snupkg`).
-- **`dotnet pack` and publishing**, including how the API key or trusted
-  publishing is configured without a secret landing in the repository.
-- **`THIRD-PARTY-NOTICES.txt`** — already a `TODO.md` entry, and this is the
-  context that makes it matter.
+**Built.** `Packaging.props` sets the metadata as inherited defaults, with
+SourceLink, a deterministic build and the symbols embedded in the assembly, not
+a separate `.snupkg`; the `ci` pipeline packs and publishes
+([`repo/payload/agentics/rules/delivery/dotnet.md`](repo/payload/agentics/rules/delivery/dotnet.md)).
+Left of it: `THIRD-PARTY-NOTICES.txt`, an entry of `TODO.md`, and publishing to
+nuget.org with trusted publishing, which is the release below.
 
 ### Release versioning
 
-**Decided for everything short of a release**, and shipped as an opt-in:
-the number is kept in a file, the build says what kind it is, and the
-pipeline's counter arrives as a property —
+**Decided for everything short of a release**, and shipped as an opt-in: the
+number is kept in a file, the build says what kind it is, and the pipeline's
+counter arrives as a property —
 [`repo/payload/agentics/rules/delivery/delivery.md`](repo/payload/agentics/rules/delivery/delivery.md).
 What is left open here is the release itself: what starts it (a pushed tag,
 `v1.2.0`, or `<component>/v1.2.0` for a component versioned apart, is the
-leaning), the checks before it publishes (the tag is the version in the
-code, the commit is on the default branch, the version is not published
-already), and nuget.org's trusted publishing. The rest of this section is
-the reasoning that led there.
+leaning), the checks before it publishes (the tag is the version in the code,
+the commit is on the default branch, the version is not published already), and
+nuget.org's trusted publishing. The rest of this section is the reasoning that
+led there.
 
 **Decided since, and in the rule and the templates:** a release may carry
 a label, `preview` or `rc`, which the version file says; and the number is
@@ -112,7 +101,7 @@ the stamp, so the two can disagree unless the pipeline sets both.
 The tradeoff against MinVer and Nerdbank is portability: a host-supplied
 version is one pipeline setting and no dependency, but it lives outside the
 repository, cannot be reproduced by building locally, and has to be
-reimplemented on every CI host. Deciding this belongs with *Pipelines* below.
+reimplemented on every CI host. Decided: the host supplies it, as above.
 
 ### Files attached to a release
 
@@ -154,13 +143,13 @@ and money. Worth knowing before it is urgent.
 
 ### Pipelines
 
-A first pipeline is shipped as an opt-in template, a GitHub Actions workflow
-of two jobs —
-[`repo/payload/agentics/rules/delivery/github.md`](repo/payload/agentics/rules/delivery/github.md).
-It builds every solution on every change, which is right for one component
-and wasteful for many; the CI group in `TODO.md` lists what it does not do
-yet. The comparison below was written before it and still holds for the
-question it leaves open, a monorepo of many components.
+The pipelines are shipped as opt-in templates on GitHub Actions, three files:
+`dev.yml`, `ci.yml` and the toolchain's `build.yml`
+([`repo/payload/agentics/rules/delivery/github.md`](repo/payload/agentics/rules/delivery/github.md)).
+They build every solution on every change, which is right for one component and
+wasteful for many; the CI group in `TODO.md` lists what they do not do yet. The
+comparison below was written before the host was chosen, and is kept for the
+question still open, a monorepo of many components.
 
 **Azure Pipelines** is friendlier to a monorepo than most: a `.yaml` per
 component, path-filtered triggers, and several pipelines against a single
@@ -168,18 +157,16 @@ component when that is useful. That maps cleanly onto one-solution-per-component
 and would close the existing *build only affected components* item, which is
 the reason there is no root solution.
 
-**GitHub Actions** needs a closer look before choosing — `paths:` filters and
-reusable workflows cover much of the same ground, and the toolkit already
-assumes GitHub for source control and change tracking. Adding a second host for
-CI is a real coupling decision, not a detail: it doubles the accounts, the
-credentials, and the places a failure can hide.
+**GitHub Actions** was chosen: `paths:` filters and reusable workflows cover
+much of the same ground, and the toolkit already assumes GitHub for source
+control and change tracking. A second host for CI would double the accounts,
+the credentials, and the places a failure can hide.
 
-**A coverage gate belongs here, not in the repository.** The shipped
-`coverage.config` measures through the platform's own collector, which cannot
-fail a run on a threshold. Enforcing one means a report step in the pipeline
-over the cobertura files, which also keeps the local run and the gate apart —
-the better default. The numbers are already recorded, under `coverage:` in
-each repository's `.agentics.yaml` (85 the hard limit, 90 green, shipped as
+**A coverage gate belongs in the pipeline, not in the repository.** The
+collector, coverlet.MTP, fails a run below a threshold where it is given one,
+and the shipped pipeline does not report coverage yet, so it enforces nothing;
+the unit-test rules say so. The numbers are already recorded, under `coverage:`
+in each repository's `.agentics.yaml` (85 the hard limit, 90 green, shipped as
 defaults), so the pipeline step reads them from there rather than carrying its
 own copy.
 
@@ -245,10 +232,10 @@ last three are where the rules differ most, and they are all in
 
 ### Command-line design
 
-The rule is [`command-line.md`](repo/payload/agentics/rules/coding/command-line.md),
-language-neutral: how commands, options, settings keys and a tool's files
-are named. Its *Not settled* is what is open, for a design session of its
-own:
+The rule is
+[`command-line.md`](repo/payload/agentics/rules/coding/command-line.md),
+language-neutral: how commands, options, settings keys and a tool's files are
+named. Its *Not settled* is what is open, for a design session of its own:
 
 - Commands: how deep they nest.
 - Options: full names, and the short forms a prompt accepts and how they
@@ -297,11 +284,11 @@ machine the toolkit will meet.
 
 ### A full `/scrub`
 
-`/scrub` as shipped is a **consistency** pass: lint, links, placeholders, line
-endings, privacy, settings that still match reality, a complete `AGENTS.md`
-index, stale `TODO.md` entries, and baseline drift. It deliberately stops
-short of anything that needs a build, so it stays cheap enough to run without
-deciding to.
+`/scrub` as shipped is a **consistency** pass: the checks of
+[`repo/payload/agentics/rules/scrub.md`](repo/payload/agentics/rules/scrub.md),
+fourteen of them, the commands among them run by its script. It deliberately
+stops short of anything that needs a build, so it stays cheap enough to run
+without deciding to.
 
 The scrub now has three depths, quick, deep and full, and `scrub.md` says
 what the first two run; full is named there and is still this idea. A
@@ -501,12 +488,13 @@ further.
 ### Sources
 
 - [dotnet/skills](https://github.com/dotnet/skills)
-- [github/spec-kit](https://github.com/github/spec-kit) and
-  [Microsoft's write-up](https://developer.microsoft.com/blog/spec-driven-development-spec-kit/)
+- [github/spec-kit](https://github.com/github/spec-kit) and [Microsoft's
+  write-up](https://developer.microsoft.com/blog/spec-driven-development-spec-kit/)
 - [Nerdbank.GitVersioning](https://github.com/dotnet/Nerdbank.GitVersioning)
 - [MinVer](https://github.com/adamralph/minver)
 - [jasontaylordev/CleanArchitecture](https://github.com/jasontaylordev/CleanArchitecture)
   and [ardalis/CleanArchitecture](https://github.com/ardalis/CleanArchitecture)
 - [SignPath](https://signpath.io) and [Sigstore](https://www.sigstore.dev)
-- [The Architect's Guide to .NET Templates: Building Scalable Golden Paths](https://bradjolicoeur.com/article/architect-dotnet-new-platform)
-  — where the *golden path* framing in [`README.md`](README.md) comes from
+- [The Architect's Guide to .NET Templates: Building Scalable Golden
+  Paths](https://bradjolicoeur.com/article/architect-dotnet-new-platform) —
+  where the *golden path* framing in [`README.md`](README.md) comes from

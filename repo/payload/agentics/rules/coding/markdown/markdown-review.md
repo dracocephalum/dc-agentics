@@ -1,9 +1,9 @@
 # Markdown review checklist
 
-Applies after the general pass in [`../code-review.md`](../code-review.md),
-to documentation
-and to agent-facing files — `AGENTS.md`, anything under `agentics/rules/`,
-skill shims. Two layers: mechanics, then content.
+Applies after the general pass in [`../code-review.md`](../code-review.md), to
+documentation and to agent-facing files — `AGENTS.md`, anything under
+`agentics/rules/` or the repository's own `docs/rules/`, skill shims. Two
+layers: mechanics, then content.
 
 ## Mechanics — run the linter, do not eyeball
 
@@ -68,9 +68,9 @@ written is an `issue`.
 Link check: check 2 in [`../../scrub.md`](../../scrub.md), run by
 `sh agentics/scripts/scrub.sh 2`, whose script is the only one. It
 filters code blocks and inline code first, because a document that
-describes a link check contains link-shaped text that is not a link, and it
-names the one legitimate exception — `agentics/templates/`, whose
-links are relative to the repository root where their output lands.
+describes a link check contains link-shaped text that is not a link; its
+exceptions, the templates and the index of the repository's own rules, are
+there.
 
 ## Labels
 

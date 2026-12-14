@@ -85,11 +85,11 @@ Tests:
 | Smell | Rule | Label |
 |---|---|---|
 | `A.Fake<T>()` without `.Strict()` | Strict fakes | `issue` |
-| Asserting on an AutoFixture value that was never set | Assert what you set | `issue` |
+| Asserting on an AutoFixture value that was never set | Assert only what you set | `issue` |
 | `Thread.Sleep`, `Task.Delay`, real clock | Independent and deterministic | `issue (blocking)` |
 | A test that waits out a production duration, or one on shortened time never shown to fail without the fix | A long wait is shortened, and the test still reproduces | `issue` |
 | Test name not `Method_WhenCondition_ShouldResult` (or the Given form) | Naming | `nitpick` |
-| No `// Arrange` / `// Act` / `// Assert` | Structure | `nitpick` |
+| No `// Arrange` / `// Act` / `// Assert` | `// Arrange`, `// Act`, `// Assert` | `nitpick` |
 | Private method tested via reflection | Public behaviour only | `issue` |
 | Second test for the same behaviour | No duplicates | `suggestion` |
 | Test project with its own `PackageReference`s | `Tests.props` | `issue` |
@@ -103,5 +103,5 @@ Project and packages:
 | Package added without `nuget-license -t` passing on the whole graph | [`dependencies.md`](../../dependencies.md) | `issue (blocking)` |
 | A `LicenseRef-` override or allow-list entry without its record in `license-exceptions.json` and its text under `licenses/` | [`dependencies.md`](../../dependencies.md) | `issue (blocking)` |
 | `Directory.Build.props` or `Directory.Packages.props` below the root | layout | `issue (blocking)` — severs the subtree |
-| `.csproj` in `services/`, `jobs/`, `tools/`, `examples/` without `IsPackable=false` | layout | `todo` |
+| `.csproj` in `services/`, `jobs/`, `tools/`, `examples/` without `IsPackable=false`, other than a service library, which is packable on purpose ([`csharp-new-project.md`](csharp-new-project.md)) | layout | `todo` |
 | A root-level solution in a monorepo | layout | `issue` |

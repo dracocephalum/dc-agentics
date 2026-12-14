@@ -89,13 +89,12 @@ then the scrub, since a pointer is a link and a moved rule can orphan an
 index row.
 
 **Know whose document it is.** In a repository the toolkit initialized, the
-documents under `agentics/rules/` and `agentics/templates/`, and the skill
-shims, are the toolkit's: an upgrade replaces them when they are unmodified
-and has to merge them by hand when they are not. Compacting them here turns
-every later upgrade into that merge. They are compacted in the toolkit and
-arrive by upgrade. What this repository compacts is its own: the rows and
-sections it added to `AGENTS.md`, its READMEs, `DESIGN.md`, `TODO.md`,
-`PLANNED.md`, `IDEAS.md`, `VARIANCES.md`, `ROADMAP.md`, and `docs/`.
+documents under `agentics/`, and the skill shims, are the toolkit's: a sync
+replaces them whole, so a compaction here is lost at the next one. They are
+compacted in the toolkit and arrive by a sync. What this repository compacts is
+its own: the rows and sections it added to `AGENTS.md`, its READMEs,
+`DESIGN.md`, `TODO.md`, `PLANNED.md`, `IDEAS.md`, `VARIANCES.md`, `ROADMAP.md`,
+and `docs/`.
 
 ## 3. Defaults
 

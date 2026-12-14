@@ -10,7 +10,8 @@ If a GitHub remote exists (or once it does), apply the merge behaviour the
 pull-request rules assume — squash only, delete the branch on merge — and,
 after the first push, the default-branch ruleset. The three commands are in
 [`payload/agentics/rules/source-control/github.md`](payload/agentics/rules/source-control/github.md),
-*Repository settings*; `/source-control setup` runs them.
+*Repository settings — once, after the repository exists on GitHub*;
+`/source-control setup` runs them.
 
 The ruleset is refused on a private repository under GitHub Free; that is the
 user's choice to make (Pro, public, or none), not a step to skip silently —

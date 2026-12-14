@@ -124,8 +124,9 @@ The GitHub commands each mode uses are in
 
 ## For an agent
 
-- Read this repository's `AGENTS.md` and the rules under `agentics/rules/` before
-  judging — the standard is *this* repository's rules, not general taste.
+- Read this repository's `AGENTS.md`, the rules under `agentics/rules/`, and
+  its own under `docs/rules/`, before judging — the standard is *this*
+  repository's rules, not general taste.
 - Verify, do not assume: run the build and tests when the change is checked
   out; state which claims were checked and which were not.
 - Report in the Conventional Comments format with `path:line`, most severe
@@ -140,4 +141,5 @@ The GitHub commands each mode uses are in
 After the general pass, apply the checklist for the language of the change:
 
 - C# — [`csharp/csharp-code-review.md`](csharp/csharp-code-review.md)
-- Markdown and agent-facing docs — [`markdown/markdown-review.md`](markdown/markdown-review.md)
+- Markdown and agent-facing docs —
+  [`markdown/markdown-review.md`](markdown/markdown-review.md)

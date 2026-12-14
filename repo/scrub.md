@@ -5,23 +5,25 @@ repository dc-agentics initialized, the shipped checklist is the whole
 procedure.
 
 **Start with the shipped checklist**,
-[`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md), read as though
-this repository were a target — the toolkit is held to what it ships. Three
-adjustments, because it is not a target:
+[`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md), read as
+though this repository were a target — the toolkit is held to what it ships.
+Three adjustments, because it is not a target:
 
-- **Judge the payload's documents against `payload/agentics/templates/root-AGENTS.md`, not
-  against this repository's `AGENTS.md`.** The template is the table a target
-  actually gets; this repository's own index lists only what an agent working
-  *here* needs, and it correctly omits the C# rules because there is no C# code
-  here. Checking payload docs against the wrong index reports four false
-  orphans. This repository's `AGENTS.md` links into the payload by the longer
-  `repo/payload/agentics/rules/...` path; that path is what its own reverse check
-  must resolve.
+- **Judge the payload's documents against
+  `payload/agentics/templates/root-AGENTS.md`, not against this repository's
+  `AGENTS.md`.** The template is the table a target actually gets; this
+  repository's own index lists only what an agent working *here* needs, and it
+  correctly omits the C# rules because there is no C# code here. Checking
+  payload docs against the wrong index reports four false orphans. This
+  repository's `AGENTS.md` links into the payload by the longer
+  `repo/payload/agentics/rules/...` path; that path is what its own reverse
+  check must resolve.
 - The settings-truth check has less to do here. This repository's
   `.agentics.yaml` has a `repository:` block of two keys, `publish-safe` and
   an empty `toolchains` — no licence, layout or namespace — because it is
   the toolkit, not a target, and is built with no toolchain. What remains
-  to check is `change-tracking`, `source-control` and `guidelines`.
+  to check is `change-tracking`, `source-control`, `delivery`, `support`
+  and `guidelines`.
 - **`payload/.agentics.yaml` is unfilled on purpose**, so the placeholder
   check would find eight `{{…}}` tokens in it every time. That file is a
   template in everything but name — its placeholders are filled at
@@ -108,14 +110,15 @@ Run it after **any** move or rename, and again once the rewrite is done — the
 second run is the one that catches what the first rewrite missed. Also check
 `.agentics.yaml` comments, the payload's `.editorconfig` and `.gitignore`,
 `Directory.Build.props` and `Directory.Packages.props` under
-`payload/agentics/templates/dotnet/root/`, and the root `.gitignore`: all of them name toolkit paths in prose.
+`payload/agentics/templates/dotnet/root/`, and the root `.gitignore`: all of
+them name toolkit paths in prose.
 
 ## 2. `.original` files still hash to their markers
 
 Each forked file has a pristine `.original` sibling that hashes **directly** to
 the marker in its live counterpart, with no newline normalization:
 
-    sha256sum < baselines/.editorconfig.original
+    sha256sum < repo/baselines/.editorconfig.original    # macOS: shasum -a 256
 
 Compare against the `sha256=` field in `payload/.editorconfig`, and the same
 for `.gitignore` and `.gitattributes`. This is a different check from baseline
@@ -147,19 +150,20 @@ toolkit's own directory structure does not exist. So:
 
 ## 4. Skill shim fallbacks
 
-Each `.claude/skills/*/SKILL.md` names the document it follows — for the rules
-shims, the target's `agentics/rules/...` then the toolkit's
+Each `.claude/skills/*/SKILL.md` names the document it follows — for the
+rules shims, the target's `agentics/rules/...` then the toolkit's
 `repo/payload/agentics/rules/...`; for `scrub`, `optimize` and `upgrade`, a
-toolkit document under `repo/` as well. The shims are copied into targets, so a wrong path
-ships. Also confirm each frontmatter is valid YAML: an `argument-hint` such as
-`[a] [b]` opens a flow sequence and continues past it, the whole block fails to
-parse, and the skill's description degrades to its body's first line — which is
-how `review` shipped for weeks. Quote any value that starts with `[`.
+toolkit document under `repo/` as well. The shims are copied into targets, so a
+wrong path ships. Also confirm each frontmatter is valid YAML: an
+`argument-hint` such as `[a] [b]` opens a flow sequence and continues past it,
+the whole block fails to parse, and the skill's description degrades to its
+body's first line — which is how `review` shipped for weeks. Quote any value
+that starts with `[`.
 
     grep -rn "repo/payload/agentics/rules" .claude/skills/*/SKILL.md
 
-Every path printed must exist here, and its `agentics/rules/...` counterpart must be
-the same document.
+Every path printed must exist here, and its `agentics/rules/...` counterpart
+must be the same document.
 
 ## 5. Root and payload parity
 
@@ -169,8 +173,9 @@ the shipped shape:
 - `.agentics.yaml` — same keys as `payload/.agentics.yaml`, minus the
   provenance and rules blocks (the toolkit has no `agentics/` to sync), the
   keys of the repository block an initialization fills (licence, layout,
-  namespace, host and holder), and `coverage`, which is read only where a
-  toolchain has tests. A key added to the payload and not
+  namespace, host and holder), `coverage`, which is read only where a toolchain
+  has tests, `role` and the `organization` and `derived-work` blocks, which
+  describe a repository the toolkit is not. A key added to the payload and not
   considered here is a divergence.
 - `.markdownlint.yaml` — one line, extending the payload copy, so the two
   cannot drift. If it has grown rules of its own, that is the finding.
@@ -183,7 +188,7 @@ It goes stale the moment a payload file is added without updating it — which i
 exactly what happened when `change-tracking/SKILL.md` was added and the listing
 kept naming three shims.
 
-    find payload -type f | sed 's|^payload/||' | sort
+    git ls-files repo/payload | sed 's|^repo/payload/||' | sort
     ls .claude/skills
 
 Compare against the listing, in both directions. No exclusion is needed: since

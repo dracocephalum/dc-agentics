@@ -36,7 +36,7 @@ them.
 | Change a StyleCop severity, or asked why a rule is set the way it is | [`repo/stylecop.md`](repo/stylecop.md) — the ruleset's own header carries the principle |
 | Check privacy/security before a first push | [`repo/payload/agentics/rules/security-reminders.md`](repo/payload/agentics/rules/security-reminders.md) |
 | Asked what a term here means — payload, baseline, component, toolkit upgrade, drift | [`GLOSSARY.md`](GLOSSARY.md) — an index to the document that owns each term, never a second definition |
-| Capture an idea that is not committed work, or asked what might be built later | [`IDEAS.md`](IDEAS.md) — `TODO.md` is for decided work; see the table at the top of either |
+| Capture an idea that is not committed work, or asked what might be built later | [`IDEAS.md`](IDEAS.md) — `TODO.md` is for decided work; the table at the top of `IDEAS.md` |
 
 Supported toolchains today: **.NET (dotnet core)** only, and a repository
 with none, which holds documents. For anything else, say so rather than

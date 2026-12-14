@@ -198,14 +198,6 @@ each decided on the local side and needing its server-side half:
       third pipeline, `release`, which calls the same shared steps. Close
       by: `release.yml`, the checks before it publishes, and the rule's
       section on nuget.org.
-- [ ] **A sync does not say that a pipeline or a version template
-      changed.** A repository that copied a pipeline, `Version.props` or
-      `Packaging.props` out of `agentics/templates/` keeps its copy when
-      the template moves on. A toolchain's root files are covered: the
-      sync lists those that changed, and each can be compared with its
-      template under `agentics/templates/<toolchain>/root/`. Close by: the
-      sync's plan listing the other templates that changed since the
-      recorded commit, beside the root files it already lists.
 - [ ] **Adopting it has no shim, and the offer at initialization has not
       been tried.** Initialization asks, and an opt-out leaves an entry in
       the target's `TODO.md`; the adoption itself is a procedure in the
