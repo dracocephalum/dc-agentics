@@ -501,7 +501,9 @@ file under the heading it had.
 
 **What a toolchain owns is listed.** `agentics/templates/<toolchain>/manifest`
 names its rules and its templates, and `root/` beside it holds the files it
-puts at the repository root, each at the path it has there. Every
+puts at the repository root, each at the path it has there. `facts` beside
+them says what a check needs to know of it: what its build reads, the
+folders its build writes, and the host's name for its packages. Every
 toolchain's files are under `agentics/`, listed in `repository.toolchains`
 or not; only a listed one has its files at the root and its rows in
 `AGENTS.md`.
