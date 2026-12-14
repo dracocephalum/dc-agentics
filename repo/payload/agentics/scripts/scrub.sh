@@ -38,8 +38,6 @@ skipped() { echo "$1"; return 3; }
 has() { command -v "$1" > /dev/null 2>&1; }
 # The index of each folder of the repository's own rules: rules.local, a list in either form YAML has.
 indexes() {
-  # A settings file from before the rules: block has the default folder, as a sync takes it.
-  grep -q '^rules:' .agentics.yaml 2> /dev/null || { echo docs/rules/AGENTS.md; return; }
   awk '{ sub(/\r$/, "") }
        /^[A-Za-z]/ { intop = ($0 ~ /^rules:/); insub = 0 }
        intop && /^  local:/ { insub = 1; rest = $0; sub(/^[^:]*:[ \t]*/, "", rest); sub(/[ \t]*#.*$/, "", rest)
@@ -210,8 +208,6 @@ check_9() {
 check_10() {
   here=; for f in $plans; do [ -f "$f" ] && here="$here $f"; done
   [ -n "$here" ] || echo "plans: none of these is here: $plans"
-  case "$plans" in *PENDING.md* | *docs/pending*) ;; *) for f in PENDING.md docs/pending; do
-    [ ! -e "$f" ] || echo "plans: $f has the name the plans had, and is not read: PLANNED.md and docs/planned are the names now"; done ;; esac
   [ -z "$here" ] || cat $here | B="$built" perl -0777 -ne 'print "the word for done, $ENV{B}, stands nowhere in the plans\n" unless /$ENV{B}/'
   # A section of a plan that says both that it is not built and that it is.
   for f in $here; do B="$built" N="$notbuilt" perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g; $n = 1;

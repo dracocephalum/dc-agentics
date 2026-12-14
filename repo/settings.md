@@ -61,14 +61,10 @@ file is what agents read before any source-control action and what a future
 update of the repository diffs from; every choice made above is recorded in
 it, so fill it last, when the choices are final.
 
-Two values are **not** filled in, because they describe the toolkit rather than
-the target and travel with the payload as fixed values. Leave both alone:
-`toolkit.payload-path`, which records where the payload lived at the recorded
-commit so a later upgrade diffs the right root — its presence is also what
-marks the repository as above the upgrade's support floor; and the
-`guidelines:` block,
-which records the model line the shipped rules were written and verified
-against.
+One block is **not** filled in, because it describes the toolkit rather than
+the target and travels with the payload as fixed values. Leave it alone: the
+`guidelines:` block, which records the model line the shipped rules were
+written and verified against.
 
 Fill every quoted double-brace placeholder in `.agentics.yaml` — `LAYOUT`
 and `PREFIX` are the answers already given for the layout mode and the

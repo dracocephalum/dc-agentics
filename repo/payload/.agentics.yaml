@@ -6,7 +6,6 @@
 toolkit:
   url: https://github.com/dracocephalum/dc-agentics
   commit: "{{TOOLKIT_COMMIT}}"        # the dc-agentics commit, never this repository's: 12-char hash, "-dirty" if that tree was not clean; what an update diffs from
-  payload-path: "repo/payload"        # where the payload lived AT that commit - the toolkit restructures, and an upgrade diffing the wrong root sees every file as new. Fixed value, not a placeholder
   initialized: "{{DATE}}"             # yyyy-mm-dd
   by: "{{AGENT_TOOL}} / {{MODEL}}"    # e.g. Claude Code / claude-fable-5-1
 
@@ -25,7 +24,7 @@ repository:
   # because the history already holds what it holds.
   publish-safe: true
   host: github                        # where the remote lives - agentics/rules/source-control/<host>.md
-  role: none                          # none | organization - organization where this is the repository that holds an organization's profile and rules, agentics/rules/organization/organization.md; absent means none
+  role: none                          # none | organization - organization where this is the repository that holds an organization's profile and rules, agentics/rules/organization/organization.md
   licence: "{{LICENCE}}"              # none | Apache-2.0 | MIT | <SPDX id>; matches the LICENSE file
   copyright-holder: "{{COPYRIGHT_HOLDER}}"   # the legal owner named in LICENSE or NOTICE; empty when licence is none
 

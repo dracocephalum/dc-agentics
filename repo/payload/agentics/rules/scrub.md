@@ -310,7 +310,7 @@ silently, because nothing enforces it:
 | `toolchains` | the actual tree: every toolchain listed has code here, and no code is of one that is not. `dotnet` is known by a `.csproj`, `go` by a `go.mod`, and the folder that holds one says which its component is. A file that still says `framework` is from before the list; the next sync renames the key |
 | `layout` | the actual tree: `standalone` has its one component at the root, for .NET a solution there; `monorepo` has category folders and no component at the root. Where `toolchains` is empty: `standalone`, no component anywhere and no category folder |
 | `delivery.pipeline` | the pipeline files git tracks: `none` has none, a host's name has that host's |
-| `role` | `organization` has the profile at the host's path, `docs/organization.md`, and no toolchain; `none`, or the key absent, has neither file |
+| `role` | `organization` has the profile at the host's path, `docs/organization.md`, and no toolchain; `none` has neither file |
 | `organization.name` | the owner of the remote, where that is an organization, which the host's file says how to tell, for GitHub [`organization/github.md`](organization/github.md); empty where the repository belongs to none. A repository moved in and never told so still has the former owner's, or none |
 | `organization.rules` | an address: it answers, and `AGENTS.md` has the row that names it, outside the block. A path: the file is there. Empty: no such row, which beside a name says the organization has no rules of its own. [`organization/organization.md`](organization/organization.md), *A repository that belongs to one* |
 | `derived-work.components` | the tree: each folder it names is there. What the folders hold is check 14 |
@@ -514,14 +514,8 @@ and is printed only where they do not.
 
 One of the plans that is not there is nothing to say: a roadmap is
 optional, and a plan is in parts only where it was parted. None of them
-there is. A repository that still has `PENDING.md` or `docs/pending`, the
-names `PLANNED.md` and `docs/planned` had, is told so by a line of its
-own: it has a roadmap as a rule, so the line before
-never speaks of it, and its plans would go unread and nothing say so.
-[`layout.md`](layout.md), *What is planned, and what is only an idea*,
-has what it does; one that keeps the old names on purpose names them in
-`plans` and is told nothing. A line from any of the three says that the
-signals after it are silent for no good reason: the plans are kept
+there is. A line from either says that the signals after it are silent
+for no good reason: the plans are kept
 elsewhere, or say "done" in another word, a heading `Done` or `built` in
 small letters. A plan that holds only
 what is not built never says "done" at all, and the second line is then

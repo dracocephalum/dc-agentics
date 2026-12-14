@@ -36,9 +36,7 @@ rewrite() {
   awk -v ORS="$(endings "$f")" "$@" "{ sub(/\r\$/, \"\") } $prog" "$f" > "$f.sync~" && mv "$f.sync~" "$f"
 }
 # Items of the list rules.<$2> in the settings file $1, one per line; block or inline form.
-# A settings file from before the block existed falls back to the payload's defaults.
 yaml_list() {
-  grep -q '^rules:' "$1" || set -- "$payload/.agentics.yaml" "$2"
   awk -v key="$2" '
     { sub(/\r$/, "") }
     /^[A-Za-z]/ { intop = ($0 ~ /^rules:/); insub = 0 }
@@ -59,7 +57,7 @@ git -C "$target" rev-parse --git-dir > /dev/null 2>&1 || refuse "$target is not 
 [ -f "$target/.agentics.yaml" ] || refuse "no .agentics.yaml at $target: not an initialized repository"
 [ -z "$(git -C "$target" status --porcelain)" ] || refuse "the target tree is not clean; commit or stash first - the diff must be the sync alone"
 grep -q "^$open" "$target/AGENTS.md" 2> /dev/null && grep -q "^$close" "$target/AGENTS.md" \
-  || refuse "AGENTS.md has no guidelines block; adopt it once by hand - repo/upgrade.md, 'Adopting the block'"
+  || refuse "AGENTS.md has no guidelines block: the repository is older than the toolkit's floor; re-initialize it (repo/version-check.md)"
 template=$payload/agentics/templates/root-AGENTS.md
 if awk -v o="$open" -v c="$close" '{ sub(/\r$/, "") } $0 == o { f = 1; next } $0 == c { f = 0 } f' "$template" | grep -q '{{'; then
   refuse "the template's guidelines block carries a placeholder; the toolkit is at fault, not the target"
@@ -67,6 +65,14 @@ fi
 
 recorded=$(awk '{ sub(/\r$/, "") } /^  commit:/ { gsub(/"/, ""); print $2; exit }' "$target/.agentics.yaml")
 base=${recorded%-dirty}
+# The floor: a repository recorded below it is re-initialized, not synced, and nothing here knows how it
+# looked before (repo/version-check.md). Anchored: a bare "baseline:" also matches model-baseline.
+floor=$(awk '{ sub(/\r$/, "") } /^  baseline:/ { gsub(/"/, ""); print $2; exit }' "$toolkit/.agentics.yaml")
+if [ -n "$floor" ] && git -C "$toolkit" cat-file -e "$base^{commit}" 2> /dev/null \
+  && [ "$(git -C "$toolkit" rev-parse "$base")" != "$(git -C "$toolkit" rev-parse "$floor")" ] \
+  && git -C "$toolkit" merge-base --is-ancestor "$base" "$floor"; then
+  refuse "$target records $recorded, below the toolkit's floor $floor: re-initialize it (repo/version-check.md)"
+fi
 head=$(git -C "$toolkit" rev-parse --short=12 HEAD)
 [ -z "$(git -C "$toolkit" status --porcelain)" ] || head="$head-dirty"
 say "== sync $target: $recorded -> $head"
@@ -111,10 +117,9 @@ new_skills=$(ls "$toolkit/.claude/skills")
 # --- replace what the toolkit owns -----------------------------------------------------
 excluded=$(yaml_list "$target/.agentics.yaml" excluded)
 local_dirs=$(yaml_list "$target/.agentics.yaml" local)
-# The toolchains the repository lists, one a line: repository.toolchains, or the framework key it replaced.
+# The toolchains the repository lists, one a line: repository.toolchains.
 toolchains=$(awk '{ sub(/\r$/, "") }
-  /^  toolchains:/ { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]*#.*$/, "", v); gsub(/[][ "]/, "", v); gsub(/,/, "\n", v); print v; exit }
-  /^  framework:/ { print $2; exit }' "$target/.agentics.yaml")
+  /^  toolchains:/ { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]*#.*$/, "", v); gsub(/[][ "]/, "", v); gsub(/,/, "\n", v); print v; exit }' "$target/.agentics.yaml")
 if [ $plan = 1 ]; then
   say "== plan: replace agentics/ and the toolkit's shims ($(echo $new_skills | tr ' ' ','))"
   [ -z "$excluded" ] || say "== plan: exclude $(echo $excluded | tr ' ' ',')"
@@ -199,14 +204,13 @@ else
     { print }' -v c="$head"
   say "== toolkit.commit -> $head"
 fi
-# repository.framework became repository.toolchains, a list. The one key a sync renames: the value carries
-# over, so there is no choice in it for anyone to make.
-if grep -q '^  framework:' "$settings" && ! grep -q '^  toolchains:' "$settings"; then
-  if [ $plan = 1 ]; then say "== plan: repository.framework -> repository.toolchains, a list of the one value"
+# toolkit.payload-path recorded where the payload was, for a diff across a move; every repository the sync
+# takes is past the last move, and the toolkit knows its own history. The one key a sync removes itself.
+if grep -q '^  payload-path:' "$settings"; then
+  if [ $plan = 1 ]; then say "== plan: remove toolkit.payload-path, which nothing reads"
   else
-    rewrite "$settings" '/^  framework:/ { v = $2; sub(/\[[^]]*\]/, "[" v "]", l); print l; next } { print }' \
-      -v l="$(grep '^  toolchains:' "$payload/.agentics.yaml" | tr -d '\r')"
-    say "== repository.framework -> repository.toolchains, a list of the one value"
+    rewrite "$settings" '/^  payload-path:/ { next } { print }'
+    say "== removed toolkit.payload-path, which nothing reads"
   fi
 fi
 payload_keys=$(awk '{ sub(/\r$/, "") } /^[a-z][a-z-]*:/ { sub(/:.*/, ""); print }' "$payload/.agentics.yaml")
@@ -234,15 +238,11 @@ done
 say "== verify: the gate of the quick scrub, as the target now has it"
 # The target's own copy, just replaced: the sync checks it with the scrub it delivered, and holds no copy of
 # its commands. A finding is reported, and the sync goes on: it never commits, and the diff is read next.
-if [ -f "$target/agentics/scripts/scrub.sh" ]; then
-  # The script runs under set -e, which would end here at the gate's first finding: the code is taken apart.
-  rc=0; (cd "$target" && sh agentics/scripts/scrub.sh --gate) || rc=$?
-  case $rc in
-    0) ;;
-    1) say "the gate found something: read it before committing" ;;
-    *) say "the gate could not run here; run it where it can before committing" ;;
-  esac
-else
-  say "no agentics/scripts/scrub.sh in the target: the payload did not carry it"
-fi
+# The script runs under set -e, which would end here at the gate's first finding: the code is taken apart.
+rc=0; (cd "$target" && sh agentics/scripts/scrub.sh --gate) || rc=$?
+case $rc in
+  0) ;;
+  1) say "the gate found something: read it before committing" ;;
+  *) say "the gate could not run here; run it where it can before committing" ;;
+esac
 say "== done: review 'git -C $target status' and the diff, then commit under the target's source-control.mode"

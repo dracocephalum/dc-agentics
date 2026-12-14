@@ -177,28 +177,8 @@ copy where the target has one, and take the change across by intent.
 `.agentics.yaml` is never replaced: it carries the target's choices. The script
 merges a new top-level block and names a dead one; a new key *inside* an
 existing block is in the change list for you to add by hand, with the
-payload's comment beside it. One key it renames itself, since nothing is
-chosen: `repository.framework` became `repository.toolchains`, a list, and a
-file that has the old key gets the new one with its one value.
-
-### Adopting the block
-
-A target initialized before the block existed has the same table with no
-markers, and the script refuses it until, once, by hand:
-
-1. Put `<!-- agentics:guidelines -->` on its own line, with a blank line after
-   it, above the `| When you are | Read |` header; put
-   `<!-- /agentics:guidelines -->`, with a blank line before it, after the
-   paragraph that ends "will not be read". The table and the two paragraphs
-   after it are the block.
-2. Move every row that is the repository's own — one the template does not
-   have — into `docs/rules/AGENTS.md`, created from
-   `agentics/templates/rules-AGENTS.md`, and
-   delete it from the root table. A row the template *does* have, reworded,
-   is replaced by the template's wording; keep the rewording in the index as
-   a second row only if it says something the template's does not.
-3. Commit, then run the sync. The `rules:` block is appended to
-   `.agentics.yaml` with its defaults on that first run.
+payload's comment beside it. One key it removes itself, since nothing reads
+it: `toolkit.payload-path`.
 
 ### Verify
 
@@ -375,7 +355,7 @@ the root failing `MSB1003` as intended.
 
 | Symptom | Cause |
 |---|---|
-| The script refuses with "no guidelines block" | a target from before the block existed; adopt it once, *Adopting the block* |
+| The script refuses with "no guidelines block", or a commit below the floor | a repository older than the toolkit's floor, `repo/version-check.md`: re-initialize it |
 | No way to tell the sync's changes from the user's | applied to a dirty tree; the precondition exists so that `git checkout -- . && git clean -fd` is the whole undo |
 | An edit under `agentics/` is gone after a sync | by design: the folder is the toolkit's; the edit belongs in `docs/rules/`, or in a toolkit pull request |
 | A row typed into the root `AGENTS.md` table is gone after a sync | it was inside the generated block; a row of the repository's own goes in `docs/rules/AGENTS.md` |

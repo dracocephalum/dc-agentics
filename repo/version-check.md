@@ -37,8 +37,15 @@ none of that history: it replaces the toolkit's folders whole and expects the
 block to be there. What is *not* kept is a table of where things used to live.
 A repository below the baseline is not upgraded through that history; it is
 re-initialized, which on a repository that old is the cheaper operation anyway.
-A repository at or above it that predates the block adopts it once by hand
-(`upgrade.md`, *Adopting the block*).
+The sync refuses one itself.
+
+**The baseline follows the repositories that use the toolkit.** At each round
+of syncs, it is raised to the oldest commit any of them records, and what the
+toolkit carried only for a repository below it, a key it renamed, a name it
+changed, a file it accepted in an older form, is removed in the same change.
+So the toolkit is compatible only with the window between two rounds, and
+what it has to keep stays small. A repository that cannot sync that far is
+re-initialized, as above.
 
     floor=$(grep -E '^  baseline:' <toolkit>/.agentics.yaml | cut -d'"' -f2)   # anchored: a bare "baseline:" also matches model-baseline
     [ "$(git rev-parse <recorded>)" != "$(git rev-parse $floor)" ] \
