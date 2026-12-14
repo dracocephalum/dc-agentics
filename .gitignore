@@ -1,8 +1,8 @@
 # dc-agentics has no build output of its own. This list is deliberately small;
 # grow it when something actually needs ignoring rather than pre-emptively.
 #
-# Consuming .NET repos get the full official list instead, via
-# `dotnet new gitignore` - see repo/initialize.md.
+# Consuming repos get the payload's copy instead: `dotnet new gitignore` with a
+# few additions, held to its template - see repo/copy.md.
 
 # OS
 .DS_Store

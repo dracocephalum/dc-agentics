@@ -16,7 +16,7 @@ full twice drifts, and the reader cannot tell which copy is right.
 | What does this do, promise, refuse | the declaration's doc comment | one to three sentences: inputs, result, failures, ordering, thread safety. Never the algorithm |
 | How does it do it | the body, above the line that raises the question | a sentence on the trick, the lock, the literal, and the reason when it is local to that line |
 | Why is it shaped this way | `DESIGN.md`, the seam; where the design is in parts, the part of the area, as [`../layout.md`](../layout.md), *A root document that has outgrown one read*, has it | the decision, its reason, the alternative rejected; it names the type that holds the how |
-| What does an operator set, and to what by default | the component's `README.md` | one table row a setting; the value appears nowhere else |
+| What does an operator set, and to what by default | the options class, beside the setting; and a row of the component's `README.md` for the operator, who does not open the code | the default and its reason in the class; one table row a setting in the README, a copy kept on purpose and held equal to the class, by a test where there are many |
 | What is owed, blocked or undecided | `TODO.md` | as [`../layout.md`](../layout.md), *Root documents*, says |
 | How does it differ from the reference product | `VARIANCES.md`, where the repository has one | what the reference does, what this does, why |
 | What is planned or deferred, or declined | `PLANNED.md`, `UNSUPPORTED.md`, where the repository has them | what it waits for, and the approach where one is decided; the reason it was set aside |
@@ -72,7 +72,7 @@ so that the change finds both.
 | A doc comment that walks through the steps of the method | the how, in the contract's place: move it into the body, beside the steps |
 | A doc comment that explains why the system is built this way | a seam's reason: move it to `DESIGN.md` and name the seam |
 | A design document that lists a type's members or a method's parameters | reference written by hand: the declarations already say it, and will keep saying it |
-| A default value written in a comment, a design document and a README | three copies of an operator's fact: the README's row is the home |
+| A default value written in a comment, a design document and a README | copies of an operator's fact past the two kept on purpose: the options class is the home, the README row its one copy |
 | The same paragraph, reworded, in two documents | one is the home; the other becomes a pointer, or goes |
 | A pointer to a heading, a type or a setting that is not there | the home moved or was renamed, and the pointer was not in the same change |
 

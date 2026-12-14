@@ -96,6 +96,7 @@ the worse question.
       optimize.md                what the documents cost to read: measure, compact, defaults
       security-reminders.md      privacy + data-security checklist
       change-tracking/         change-tracking.md (rules), github.md (mechanics)
+      delivery/                  delivery.md (rules), dotnet.md (the toolchain), github.md (the host)
       source-control/            source-control.md (rules), github.md (mechanics)
       coding/code-review.md
       coding/architecture.md     boundaries: the core, its adapters, what crosses a seam

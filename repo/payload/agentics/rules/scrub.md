@@ -9,10 +9,11 @@ something else, with nobody asking for it, is the quick one.
 **This finds inconsistency, not bugs and not rule violations.** The bug pass is
 the built-in `/code-review`; the rules pass is
 [`coding/code-review.md`](coding/code-review.md). What the documents cost to
-read, and making them smaller, is [`optimize.md`](optimize.md), and no part of
-it runs here. Building and testing are in
-`AGENTS.md` under *Building and testing*, and are deliberately not repeated
-here: a scrub should be cheap enough to run without thinking about it.
+read, and making them smaller, is [`optimize.md`](optimize.md): a scrub
+borrows its way of measuring to size a deep one, and changes nothing by it.
+Building and testing are in `AGENTS.md` under *Building and testing*, where
+the repository has a toolchain, and are not repeated here: the quick scrub
+is cheap enough to run without thinking about it.
 
 ## Report, do not fix
 
@@ -43,9 +44,9 @@ check, with its result and its time, and under it what the check printed.
 The checks do not cost alike. Most are a command and its output; two are
 reading, *No rule stated twice* and *`TODO.md` is still true*, and what they
 cost grows with what there is to read. In a repository of some ninety
-documents, 680 KB, the commands took a few minutes and the reading most of
-half an hour and several hundred thousand tokens. So a scrub has a depth,
-and the cheap one is the one that runs unasked.
+documents, 680 KB, the commands took under half a minute, run as one script,
+and the reading most of half an hour and several hundred thousand tokens. So a
+scrub has a depth, and the cheap one is the one that runs unasked.
 
 | Depth | What runs | What it costs |
 |---|---|---|
@@ -130,17 +131,18 @@ and the cheap one is the one that runs unasked.
 - **A check with no command of its own is still the quick scrub's**
   where it is a comparison of a few values, as check 6 is and the index
   of check 7. What takes reading through documents is not.
-- **Full is not written yet.** What it would run is still being settled in
-  the toolkit. Asked for it, run deep, then the build and the tests as
-  `AGENTS.md` gives them under *Building and testing*, and say that the
+- **Full is not written yet.** What it would run is still being settled in the
+  toolkit. Asked for it, run deep, then the build and the tests as `AGENTS.md`
+  gives them under *Building and testing*, where there is one, and say that the
   licences and the lock files were not looked at.
 
 ## The checks
 
 ### 1. Markdown lint
 
-`sh agentics/scripts/scrub.sh 1` runs it: the lint on the `PATH` where
-the machine has one, and otherwise the pinned version, fetched by `npx`.
+`sh agentics/scripts/scrub.sh 1` runs it, at the version the script pins:
+the lint on the `PATH` where it is that version, and otherwise that version
+fetched by `npx`.
 What a build wrote, under `bin/` and `obj/`, is left out: it is ignored,
 and nobody's to mend, and without that the lint fails on a machine that
 has built and passes on one that has not. The check fails where the lint
@@ -225,14 +227,14 @@ paranoia or a false alarm:
 So the finding is real in the working tree you are about to commit from, and
 real for good in an exempt file.
 
-**For .NET: `dotnet format` is the likeliest source, not a stray `sed -i`.** When it
-inserts a line — the blank separator between using groups, say — it writes
-that line with the OS-native ending, because nothing sets `end_of_line` in
-`.editorconfig`. Measured: a pure-LF file at 0 CR and 20 LF came back from
+**For .NET: `dotnet format` is the likeliest source, not a stray `sed -i`.**
+When it inserts a line — the blank separator between using groups, say — it
+writes that line with the OS-native ending, because nothing sets `end_of_line`
+in `.editorconfig`. Measured: a pure-LF file at 0 CR and 20 LF came back from
 `dotnet format analyzers` at 1 CR and 21 LF, and built green. Normally this is
 invisible, since git checks out native endings too and the inserted line
-matches the rest. It bites when something wrote **non-native** endings first —
-an agent creating a file with LF on Windows. So after formatting a file you
+matches the rest. It bites when something wrote **non-native** endings first
+— an agent creating a file with LF on Windows. So after formatting a file you
 created rather than checked out, run this check before committing.
 
 ### 5. Privacy
@@ -310,18 +312,19 @@ silently, because nothing enforces it:
 | `toolchains` | the actual tree: every toolchain listed has code here, and no code is of one that is not. `dotnet` is known by a `.csproj`, `go` by a `go.mod`, and the folder that holds one says which its component is. A file that still says `framework` is from before the list; the next sync renames the key |
 | `layout` | the actual tree: `standalone` has its one component at the root, for .NET a solution there; `monorepo` has category folders and no component at the root. Where `toolchains` is empty: `standalone`, no component anywhere and no category folder |
 | `delivery.pipeline` | the pipeline files git tracks: `none` has none, a host's name has that host's |
-| `role` | `organization` has the profile at the host's path, `docs/organization.md`, and no toolchain; `none`, or the key absent, has neither file |
+| `role` | `organization` has the profile at the host's path, `docs/organization.md`, and no toolchain; `none` has neither file |
 | `organization.name` | the owner of the remote, where that is an organization, which the host's file says how to tell, for GitHub [`organization/github.md`](organization/github.md); empty where the repository belongs to none. A repository moved in and never told so still has the former owner's, or none |
 | `organization.rules` | an address: it answers, and `AGENTS.md` has the row that names it, outside the block. A path: the file is there. Empty: no such row, which beside a name says the organization has no rules of its own. [`organization/organization.md`](organization/organization.md), *A repository that belongs to one* |
 | `derived-work.components` | the tree: each folder it names is there. What the folders hold is check 14 |
 
 ### 7. `AGENTS.md` index is complete in both directions
 
-Every document under `agentics/rules/` is **reachable** from the table, and every
-row's link resolves. The documents of a toolchain the repository does not
+Every document under `agentics/rules/` is **reachable** from the table, and
+every row's link resolves. The documents of a toolchain the repository does not
 list are the exception: they are shipped and have no row, and its manifest,
-`agentics/templates/<toolchain>/manifest`, names them. A document nobody can arrive at will not be read, and a row
-pointing at nothing teaches an agent to distrust the table.
+`agentics/templates/<toolchain>/manifest`, names them. A document nobody can
+arrive at will not be read, and a row pointing at nothing teaches an agent to
+distrust the table.
 
     find agentics/rules -name '*.md' | sort
     grep -oE '\(agentics/rules/[^)]*\.md\)' AGENTS.md | tr -d '()' | sort -u
@@ -352,10 +355,10 @@ does not exist is always a defect.
 
 ### 8. Baseline drift
 
-For .NET, and for a machine that has its SDK: skipped, saying which,
-without either. Three files were forked from `dotnet new` templates and carry a marker naming
-the SDK they were captured from and the SHA-256 of the pristine original:
-`.editorconfig`, `.gitignore`, `.gitattributes`.
+For .NET, and for a machine that has its SDK: skipped, saying which, without
+either. Three files were forked from `dotnet new` templates and carry a marker
+naming the SDK they were captured from and the SHA-256 of the pristine
+original: `.editorconfig`, `.gitignore`, `.gitattributes`.
 
 `sh agentics/scripts/scrub.sh 8` runs it: each file's template, the one
 its marker names, is written anew in a scratch folder and hashed.
@@ -514,14 +517,8 @@ and is printed only where they do not.
 
 One of the plans that is not there is nothing to say: a roadmap is
 optional, and a plan is in parts only where it was parted. None of them
-there is. A repository that still has `PENDING.md` or `docs/pending`, the
-names `PLANNED.md` and `docs/planned` had, is told so by a line of its
-own: it has a roadmap as a rule, so the line before
-never speaks of it, and its plans would go unread and nothing say so.
-[`layout.md`](layout.md), *What is planned, and what is only an idea*,
-has what it does; one that keeps the old names on purpose names them in
-`plans` and is told nothing. A line from any of the three says that the
-signals after it are silent for no good reason: the plans are kept
+there is. A line from either says that the signals after it are silent
+for no good reason: the plans are kept
 elsewhere, or say "done" in another word, a heading `Done` or `built` in
 small letters. A plan that holds only
 what is not built never says "done" at all, and the second line is then
@@ -543,12 +540,11 @@ cited, where the heading is of something not done.
 ### 11. A pipeline's trigger list is still true
 
 Skipped where the repository tracks no pipeline; one that is tracked while
-`.agentics.yaml` says `delivery.pipeline: none` is a finding of check 6. A pipeline
-names the paths its build reads and starts for no other
-([`delivery/delivery.md`](delivery/delivery.md), *A pipeline for each
-kind*). Nothing fails when the list falls behind the tree: the pipeline is
-only never started for the file it does not name, and stays green from its
-last run.
+`.agentics.yaml` says `delivery.pipeline: none` is a finding of check 6. A
+pipeline names the paths its build reads and starts for no other
+([`delivery/delivery.md`](delivery/delivery.md), *A pipeline for each kind*).
+Nothing fails when the list falls behind the tree: the pipeline is only never
+started for the file it does not name, and stays green from its last run.
 
 `sh agentics/scripts/scrub.sh 11` runs it.
 
@@ -605,12 +601,12 @@ until its owner makes it private, so this is looked at early.
 `sh agentics/scripts/scrub.sh 12` alone. It prints the packages of the
 repository that are not private.
 
-`nuget` is the host's name for .NET's packages; a toolchain that publishes
-no package to the host has nothing here to list. A line it prints is a
-finding, and never one an agent fixes: it is the user's to say whether
-the package was meant to be seen, and the user's to change on its page. A package the list has and no project of
-the repository packs any more is a second finding, a name left behind by
-a rename, for the user to remove.
+`nuget` is the host's name for .NET's packages; a toolchain that publishes no
+package to the host has nothing here to list. A line it prints is a finding,
+and never one an agent fixes: it is the user's to say whether the package was
+meant to be seen, and the user's to change on its page. A package the list has
+and no project of the repository packs any more is a second finding, a name
+left behind by a rename, for the user to remove.
 
 The host has no command that says which repositories may read a package,
 so that is not checked here. It shows where it matters, as a restore

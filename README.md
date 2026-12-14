@@ -19,8 +19,10 @@ carrying it forward to a newer version of the standard are procedures an agent
 runs. What it produces is a repository that meets the standard on day one and
 has a documented way to stay there.
 
-Today it supports **C# / .NET 10** repositories, standalone or monorepo, on
-**Windows** (other platforms best-effort, see `machine/platforms.md`).
+Today it supports **C# / .NET 10** repositories, standalone or monorepo, a
+repository of documents with no toolchain, and an organization's own
+repository, on **Windows** (other platforms best-effort, see
+`machine/platforms.md`).
 
 ## A note on models
 
@@ -67,9 +69,9 @@ Three kinds of file, told apart by where they live:
 - **`machine/`** and **`repo/`** (everything else) — procedures and guides,
   grouped by what they act on: a machine, or a target repository. Read here,
   never copied.
-- **The root** — this file, `AGENTS.md`, `GLOSSARY.md`, `TODO.md`, `IDEAS.md`, and the workspace config
-  for working on the toolkit itself. `.claude/skills/` is the one thing shipped
-  from outside the payload.
+- **The root** — this file, `AGENTS.md`, `GLOSSARY.md`, `TODO.md`,
+  `IDEAS.md`, and the workspace config for working on the toolkit itself.
+  `.claude/skills/` is the one thing shipped from outside the payload.
 
 ## Principles
 
@@ -85,9 +87,9 @@ Three kinds of file, told apart by where they live:
 - **Small always-loaded files, everything else on demand.** `AGENTS.md` is a
   map; the rules it points at load only when the task matches.
 - **Composition is the product.** Any one choice above is a search away and
-  worth little alone. What is expensive — and what is maintained here — is the
-  hundred of them holding together: agreeing with each other, current with the
-  toolchain, and applied the same way to every repository.
+  worth little alone. What is expensive — and what is maintained here — is
+  the hundred of them holding together: agreeing with each other, current with
+  the toolchain, and applied the same way to every repository.
 
 ## Licensing
 

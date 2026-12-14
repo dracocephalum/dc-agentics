@@ -38,8 +38,6 @@ skipped() { echo "$1"; return 3; }
 has() { command -v "$1" > /dev/null 2>&1; }
 # The index of each folder of the repository's own rules: rules.local, a list in either form YAML has.
 indexes() {
-  # A settings file from before the rules: block has the default folder, as a sync takes it.
-  grep -q '^rules:' .agentics.yaml 2> /dev/null || { echo docs/rules/AGENTS.md; return; }
   awk '{ sub(/\r$/, "") }
        /^[A-Za-z]/ { intop = ($0 ~ /^rules:/); insub = 0 }
        intop && /^  local:/ { insub = 1; rest = $0; sub(/^[^:]*:[ \t]*/, "", rest); sub(/[ \t]*#.*$/, "", rest)
@@ -47,6 +45,15 @@ indexes() {
          next }
        intop && insub && /^    - / { v = $0; sub(/^    - */, "", v); sub(/[ \t]*#.*$/, "", v); gsub(/"/, "", v); if (v != "") print v "/AGENTS.md"; next }
        intop && /^  [A-Za-z]/ { insub = 0 }' .agentics.yaml 2> /dev/null
+}
+# The toolchains the repository lists, one a line: repository.toolchains, in either form YAML has for a list.
+toolchains() {
+  awk '{ sub(/\r$/, "") }
+       /^  toolchains:/ { on = 1; v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]*#.*$/, "", v)
+         if (v ~ /^\[/) { gsub(/[][ "]/, "", v); n = split(v, a, ","); for (i = 1; i <= n; i++) if (a[i] != "") print a[i]; exit }
+         next }
+       on && /^    - / { v = $0; sub(/^    - */, "", v); sub(/[ \t]*#.*$/, "", v); gsub(/"/, "", v); if (v != "") print v; next }
+       on { exit }' .agentics.yaml 2> /dev/null
 }
 setting() { awk -v k="$1" '{ sub(/\r$/, "") } $0 ~ "^ *" k ":" { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); gsub(/"/, "", v); print v; exit }' .agentics.yaml 2> /dev/null; }
 # The components that hold derived work, from derived-work in .agentics.yaml: a line each, path|terms|tag|tagged.
@@ -106,7 +113,7 @@ check_2() {
 # --- 3. No unfilled placeholders ----------------------------------------------------------------
 # A workflow is left out: the host's own expressions are written between the same braces.
 check_3() {
-  git ls-files '*.md' '*.yaml' | grep -v 'agentics/templates/\|\.template\.md' \
+  git ls-files '*.md' '*.yaml' | grep -v 'agentics/templates/' \
     | { if [ -n "$templates" ]; then grep -v -E "$templates"; else cat; fi; } \
     | perl -ne 'chomp; $f = $_; open $h, "<", $f or next; $in = 0;
       while (<$h>) { if (/^ *```/) { $in = !$in; next } next if $in || /^    /; s/`[^`]*`//g; print "$f:$.:$_" if /\{\{/ } close $h'
@@ -166,7 +173,7 @@ check_7() {
 # --- 8. Baseline drift (.NET) -------------------------------------------------------------------
 # The newline-normalized bytes are hashed: dotnet new writes CRLF, and a checkout elsewhere has LF.
 check_8() {
-  setting toolchains | grep -q dotnet || { skipped "dotnet is not listed"; return; }
+  toolchains | grep -qx dotnet || { skipped "dotnet is not listed"; return; }
   has dotnet || { skipped "no dotnet on this machine"; return; }
   if has sha256sum; then sum=sha256sum; elif has shasum; then sum="shasum -a 256"; else skipped "no sha256sum or shasum"; return; fi
   scratch="$(git rev-parse --git-dir)/scrub-baseline.$$"
@@ -201,8 +208,6 @@ check_9() {
 check_10() {
   here=; for f in $plans; do [ -f "$f" ] && here="$here $f"; done
   [ -n "$here" ] || echo "plans: none of these is here: $plans"
-  case "$plans" in *PENDING.md* | *docs/pending*) ;; *) for f in PENDING.md docs/pending; do
-    [ ! -e "$f" ] || echo "plans: $f has the name the plans had, and is not read: PLANNED.md and docs/planned are the names now"; done ;; esac
   [ -z "$here" ] || cat $here | B="$built" perl -0777 -ne 'print "the word for done, $ENV{B}, stands nowhere in the plans\n" unless /$ENV{B}/'
   # A section of a plan that says both that it is not built and that it is.
   for f in $here; do B="$built" N="$notbuilt" perl -e '$f = shift; open $h, "<", $f or exit; { local $/; $t = <$h> } $t =~ s/\r//g; $n = 1;
@@ -213,7 +218,8 @@ check_10() {
     for (split /^(?=#)/m, $t) { @steps = split /^(?=\d+\. )/m; shift @steps;
       print "$f: ", (/^#+ (.*)/)[0], ": ", scalar(@steps), " steps, each built\n" if @steps >= 3 && !grep { !/$ENV{B}/ } @steps }' "$f"; done
   # Outside the plans, a sentence that says something is not done.
-  git ls-files '*.md' | grep -v -E "$skip" | tr '\n' '\0' | xargs -0 grep -n -i -E "$notdone"
+  # /dev/null beside the files, so that grep names the file even in a batch of one.
+  git ls-files '*.md' | grep -v -E "$skip" | tr '\n' '\0' | xargs -0 grep -n -i -E "$notdone" /dev/null
   return 0
 }
 
@@ -270,12 +276,12 @@ check_12() {
 check_13() {
   for m in "$A"/templates/*/manifest; do [ -f "$m" ] && break; done
   [ -f "$m" ] || { skipped "no toolchain's folder under $A/templates"; return; }
-  toolchains=$(setting toolchains | tr -d '[] "' | tr ',' '\n')
+  listed_toolchains=$(toolchains)
   for m in "$A"/templates/*/manifest; do
     [ -f "$m" ] || continue
     tc=$(basename "$(dirname "$m")"); root="$A/templates/$tc/root"
     [ -d "$root" ] || continue
-    listed=$(echo "$toolchains" | grep -cx "$tc")
+    listed=$(echo "$listed_toolchains" | grep -cx "$tc")
     (cd "$root" && find . -type f) | sed 's|^\./||' | while read -r f; do
       if [ "$listed" = 0 ] && [ -e "$f" ]; then echo "$f: a root file of $tc, which is not listed"; fi
       if [ "$listed" != 0 ] && [ ! -e "$f" ]; then echo "$f: missing, and $tc is listed"; fi
@@ -335,8 +341,11 @@ candidates() { case " 5c 9 10 11 " in *" $1 "*) return 0 ;; esac; return 1; }
 
 # What no entry of a workflow's list matches, to be read: check 11's last step.
 if [ "${1-}" = --unmatched ]; then
-  [ -f "${2-}" ] || { echo "scrub.sh: --unmatched takes a workflow file" >&2; exit 2; }
-  git ls-files -- . $(triggers "$2" | grep -v '^!' | sed 's/^/:(exclude,glob)/')
+  # From the root, as the rest; a workflow named from a subfolder is named from the root first.
+  case "${2-}" in /*) w=$2 ;; *) w="$(git rev-parse --show-prefix 2> /dev/null)${2-}" ;; esac
+  cd "$(git rev-parse --show-toplevel)" || exit 2
+  [ -f "$w" ] || { echo "scrub.sh: --unmatched takes a workflow file" >&2; exit 2; }
+  git ls-files -- . $(triggers "$w" | grep -v '^!' | sed 's/^/:(exclude,glob)/')
   exit 0
 fi
 
@@ -345,7 +354,7 @@ for a in "$@"; do
   case "$a" in
     --gate) gate=1 ;;
     --host) host=1 ;;
-    -h | --help) sed -n '2,22p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h | --help) awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"; exit 0 ;;
     5) which="$which 5 5c" ;;
     12) which="$which 12"; host=1 ;;
     1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 13 | 14) which="$which $a" ;;
@@ -361,7 +370,8 @@ cd "$root" || exit 2
 has perl || { echo "scrub.sh: needs perl" >&2; exit 2; }
 now() { perl -MTime::HiRes=time -e 'printf "%.1f", time'; }
 scrubdir="$(git rev-parse --git-dir)/scrub.$$"
-mkdir -p "$scrubdir" && trap 'rm -rf "$scrubdir"' EXIT INT TERM
+# An interrupt ends the run, and the folder goes with the exit.
+mkdir -p "$scrubdir" && trap 'rm -rf "$scrubdir"' EXIT && trap 'exit 130' INT TERM
 
 t0=$(now)
 for n in $which; do

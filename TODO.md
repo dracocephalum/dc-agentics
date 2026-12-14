@@ -198,14 +198,6 @@ each decided on the local side and needing its server-side half:
       third pipeline, `release`, which calls the same shared steps. Close
       by: `release.yml`, the checks before it publishes, and the rule's
       section on nuget.org.
-- [ ] **A sync does not say that a pipeline or a version template
-      changed.** A repository that copied a pipeline, `Version.props` or
-      `Packaging.props` out of `agentics/templates/` keeps its copy when
-      the template moves on. A toolchain's root files are covered: the
-      sync lists those that changed, and each can be compared with its
-      template under `agentics/templates/<toolchain>/root/`. Close by: the
-      sync's plan listing the other templates that changed since the
-      recorded commit, beside the root files it already lists.
 - [ ] **Adopting it has no shim, and the offer at initialization has not
       been tried.** Initialization asks, and an opt-out leaves an entry in
       the target's `TODO.md`; the adoption itself is a procedure in the
@@ -237,16 +229,6 @@ each decided on the local side and needing its server-side half:
       folder does not trigger on a root props change, so the drift produces
       silence rather than a failure — the pipelines that would have caught it
       never run and stay green from their last execution.
-- [ ] **Cross-component references are not a pipeline's to police.** The
-      layout rule is packages between components, with a recorded
-      `ProjectReference` workaround until a feed exists, and a standing
-      leave for a component that is never released to reference
-      another by project. A pipeline builds its component as though
-      the references were packages; where a project reference stands, the
-      component's trigger must include the referenced components' paths,
-      and nothing more is asked of CI. Close by: the feed, and the
-      `TODO.md` entries in each consuming repository that name the switch —
-      not a CI check for stray project references.
 - [ ] **Build only affected components** in a monorepo — the reason there is
       no root solution. "Affected" has to include *depends on a changed root
       file*, not only *has changed files under its own path*: a root

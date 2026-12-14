@@ -10,7 +10,8 @@ If a GitHub remote exists (or once it does), apply the merge behaviour the
 pull-request rules assume — squash only, delete the branch on merge — and,
 after the first push, the default-branch ruleset. The three commands are in
 [`payload/agentics/rules/source-control/github.md`](payload/agentics/rules/source-control/github.md),
-*Repository settings*; `/source-control setup` runs them.
+*Repository settings — once, after the repository exists on GitHub*;
+`/source-control setup` runs them.
 
 The ruleset is refused on a private repository under GitHub Free; that is the
 user's choice to make (Pro, public, or none), not a step to skip silently —
@@ -61,14 +62,10 @@ file is what agents read before any source-control action and what a future
 update of the repository diffs from; every choice made above is recorded in
 it, so fill it last, when the choices are final.
 
-Two values are **not** filled in, because they describe the toolkit rather than
-the target and travel with the payload as fixed values. Leave both alone:
-`toolkit.payload-path`, which records where the payload lived at the recorded
-commit so a later upgrade diffs the right root — its presence is also what
-marks the repository as above the upgrade's support floor; and the
-`guidelines:` block,
-which records the model line the shipped rules were written and verified
-against.
+One block is **not** filled in, because it describes the toolkit rather than
+the target and travels with the payload as fixed values. Leave it alone: the
+`guidelines:` block, which records the model line the shipped rules were
+written and verified against.
 
 Fill every quoted double-brace placeholder in `.agentics.yaml` — `LAYOUT`
 and `PREFIX` are the answers already given for the layout mode and the
