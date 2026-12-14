@@ -20,6 +20,10 @@ each costs here, and do not go deep on a guess. A scrub that is a step of
 something else is `quick`. The standard below has the rest under *Three
 depths*.
 
+The quick scrub's commands are one script, `agentics/scripts/scrub.sh`, and
+in the toolkit `repo/payload/agentics/scripts/scrub.sh`: run it, never the
+checks from memory. `--gate` runs only the checks fit to run before a push.
+
 ## Find the standard
 
 1. `agentics/rules/scrub.md` - an initialized repository

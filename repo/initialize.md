@@ -36,6 +36,7 @@ the worse question.
 | Source-control mode | `local` — `auto`, `local`, or `manual`; [`settings.md`](settings.md) |
 | Change tracking | ask — GitHub Issues, yes or no; `none` means branch names and PR titles carry no ticket; [`settings.md`](settings.md) |
 | Licence | `none` — recorded, summarised, and left as a decision in `TODO.md`; [`settings.md`](settings.md) |
+| The lint on this machine | ask, where `markdownlint-cli2` is not on the `PATH` and `npm` is: install the pinned version, `npm install --global markdownlint-cli2@0.23.2`, which spares every lint the seconds `npx` takes to start it. Refused, or no `npm`: `npx` fetches it at each lint, as before. Not recorded: it is the machine's, and the scrub's script uses whichever it finds |
 | Versioning and a pipeline | ask — now or later; later is the default and a complete answer. Now adds what [`payload/agentics/rules/delivery/delivery.md`](payload/agentics/rules/delivery/delivery.md), *Adopting it*, asks; later leaves an entry in `TODO.md`; [`settings.md`](settings.md). Not asked with no toolchain: there is nothing to version or build, the `delivery:` block stays as shipped, and no entry is left |
 
 ## What ends up in the repository root
@@ -82,6 +83,7 @@ the worse question.
     StyleCop.props               analyzer reference + wiring
     stylecop.ruleset             rule severities
     stylecop.json                StyleCop settings
+    agentics/scripts/scrub.sh        the quick scrub's commands, for agentics/rules/scrub.md; replaced by a sync
     agentics/rules/                  exactly as in payload/agentics/rules/; the toolkit's, replaced whole by a sync
       dependencies.md
       derived-work.md            what is made from another's code or data, and their terms

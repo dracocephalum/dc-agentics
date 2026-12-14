@@ -89,6 +89,7 @@ Three kinds of file, told apart by location:
         change-tracking/  source-control/  delivery/  organization/   a rule, and beside it a file for each host or toolchain
         layout/                    each toolchain's half of the layout rule
         coding/                    code-review.md, architecture.md, where-facts-live.md, command-line.md, measuring-speed.md; csharp/, markdown/
+      agentics/scripts/scrub.sh    the quick scrub's commands, run as rules/scrub.md says; replaced by a sync
       agentics/templates/          all of them stay in the target, both modes; repo/documents.md says why
         root-AGENTS.md  root-README.md   a target's two root documents, transformed at init; the first is a
                                    frame that takes each toolchain's parts

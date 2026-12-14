@@ -26,11 +26,9 @@ probe, the test platform, the coverage run and the licence check. The
 stage is then the markdown lint at the end of this step, and after it two
 checks of
 [`payload/agentics/rules/scrub.md`](payload/agentics/rules/scrub.md), run
-from the target's root as that file gives them: check 2, relative links,
-and check 3, placeholders. The link check also reports links out of
-`agentics/templates/`, which resolve only from where a template is copied
-to; they are noted and passed over, as the check says. Never report success
-on a repository where either was not run.
+by its script in the target: `sh agentics/scripts/scrub.sh 2 3`, relative
+links and placeholders. Never report success on a repository where either
+was not run.
 
 Never report success on an unbuilt repository.
 
