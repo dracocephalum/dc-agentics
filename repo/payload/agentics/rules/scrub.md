@@ -150,11 +150,11 @@ leaves them out.
 
 So is the index of the repository's own rules, `docs/rules/AGENTS.md` by
 default: its links are written from the repository's root, because the sync
-copies its rows into the root `AGENTS.md`. The check resolves that one
-document's links from the root; where `.agentics.yaml` names another folder
-for the rules, the script is given that index as `index`. Never
-rewrite those links to resolve from where the index sits: the next sync
-would copy rows that lead nowhere.
+copies its rows into the root `AGENTS.md`. The check resolves those
+links from the root, for the index of each folder `rules.local` in
+`.agentics.yaml` names, as the sync reads them. Never rewrite those links
+to resolve from where the index sits: the next sync would copy rows that
+lead nowhere.
 
 So the check prints nothing where every link leads somewhere, and what
 it prints is a finding.

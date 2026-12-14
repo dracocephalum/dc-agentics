@@ -230,20 +230,12 @@ done
 [ $plan = 0 ] || { say "== plan only; nothing was changed"; exit 0; }
 
 # --- verify -------------------------------------------------------------------------------
-say "== verify"
-if command -v npx > /dev/null 2>&1; then
-  (cd "$target" && npx --yes markdownlint-cli2@0.23.2 "**/*.md" "#node_modules" "#**/bin/**" "#**/obj/**" 2>&1 | grep -E '^(Linting|Summary):' || true)
+say "== verify: the gate of the quick scrub, as the target now has it"
+# The target's own copy, just replaced: the sync checks it with the scrub it delivered, and holds no copy of
+# its commands. A finding is reported, and the sync goes on: it never commits, and the diff is read next.
+if [ -f "$target/agentics/scripts/scrub.sh" ]; then
+  (cd "$target" && sh agentics/scripts/scrub.sh --gate) || say "the gate found something: read it before committing"
 else
-  say "markdownlint skipped: npx is not on PATH"
+  say "no agentics/scripts/scrub.sh in the target: the payload did not carry it"
 fi
-# The scrub's link check; a local index links relative to the root, where its rows land.
-unresolved=$(cd "$target" && find . -name '*.md' -not -path './.git/*' -not -path '*/node_modules/*' -not -path '*/bin/*' -not -path '*/obj/*' -not -path './agentics/templates/*' | while read -r f; do
-  from=$(dirname "$f")
-  for d in $local_dirs; do [ "$f" = "./$d/AGENTS.md" ] && from=.; done
-  sed -e 's/^    .*$//' -e 's/`[^`]*`//g' "$f" | grep -oE '\]\([^)#][^)]*\)' | sed 's/^](//;s/)$//' | while read -r l; do
-    case "$l" in http*|mailto*) continue ;; esac
-    [ -e "$from/${l%%#*}" ] || echo "$f -> $l"
-  done
-done)
-if [ -n "$unresolved" ]; then say "unresolved links:"; echo "$unresolved"; else say "links: all resolve"; fi
 say "== done: review 'git -C $target status' and the diff, then commit under the target's source-control.mode"

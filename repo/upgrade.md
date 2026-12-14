@@ -126,7 +126,7 @@ to fall back from. In order:
 | exclude | removes each `rules.excluded` path from `agentics/rules/` | a path the payload does not have |
 | block | regenerates the block between `<!-- agentics:guidelines -->` and `<!-- /agentics:guidelines -->`: the template's rows minus the excluded ones and minus those of a toolchain `repository.toolchains` does not list, then the rows of every `rules.local` index, then the template's closing paragraphs — in the file's own line endings | that there is no local index yet, which is the normal state until the repository adds a rule; a trigger stated twice, which is a local row competing with a toolkit row — see *Precedence* in `layout.md` |
 | settings | `toolkit.commit` to the toolkit's `HEAD`, `-dirty` when the checkout is not clean; a top-level block the payload has and the target lacks is appended with its defaults | the appended block; a top-level key the payload no longer defines, for you to remove |
-| verify | markdownlint over the target when `npx` is on `PATH`; the relative-link check from `scrub.md`, with a local index's links resolved from the root, where its rows land | the summary line; every unresolved link |
+| verify | the gate of the quick scrub, by the target's own copy of `agentics/scripts/scrub.sh` as the sync has just written it: the lint, links, placeholders, line endings, paths and addresses, rows twice, root files and derived work | a line a check, and what a failing one printed; a failure is reported and the sync goes on, since it never commits |
 
 It never commits. Review `git status` and the diff, then commit under the
 target's `source-control.mode`: the diff *is* the sync, and

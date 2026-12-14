@@ -13,18 +13,18 @@
 #
 # What a repository may set, in the environment, in a rule of its own under docs/rules/ (scrub.md, check 10):
 #   plans built notbuilt notdone skip     check 10's words; the defaults are below
-# The toolkit itself, where the payload stands in for a repository's agentics/, sets these too:
+# And, where its tree is laid out otherwise than the toolkit lays one out:
 #   AGENTICS   where the toolkit's folder is; agentics by default
-#   theirs     the paths whose text is not the repository's own, for check 9; ^agentics/ by default
-#   templates  files that are templates in all but name, for check 3; none by default
-#   index      the index of the repository's own rules, for check 2; docs/rules/AGENTS.md by default
+#   theirs     the paths whose text is not the repository's own, for check 9; ^agentics/ by default, and empty
+#              where every document is the repository's own
+#   templates  files that are templates in all but name, whose placeholders are meant, for check 3; none by default
+# The folders of the repository's own rules are read from rules.local in .agentics.yaml, as a sync reads them.
 #
 # POSIX sh, with git and perl. A check whose tool is not there says so and is skipped; the rest still run.
 
 A=${AGENTICS:-agentics}
 theirs=${theirs-^agentics/}
 templates=${templates-}
-index=${index:-docs/rules/AGENTS.md}
 
 # Check 10's words: how one repository's documents say "planned", "done" and "not done".
 plans=${plans-ROADMAP.md PLANNED.md docs/planned/*.md}                  # the documents that hold what is planned
@@ -36,6 +36,16 @@ skip=${skip-'^agentics/|^docs/planned/|TODO\.md|ROADMAP\.md|PLANNED\.md|IDEAS\.m
 # A check that cannot run prints its reason with this and returns 3.
 skipped() { echo "$1"; return 3; }
 has() { command -v "$1" > /dev/null 2>&1; }
+# The index of each folder of the repository's own rules: rules.local, a list in either form YAML has.
+indexes() {
+  awk '{ sub(/\r$/, "") }
+       /^[A-Za-z]/ { intop = ($0 ~ /^rules:/); insub = 0 }
+       intop && /^  local:/ { insub = 1; rest = $0; sub(/^[^:]*:[ \t]*/, "", rest); sub(/[ \t]*#.*$/, "", rest)
+         if (rest ~ /^\[/) { gsub(/[][ "]/, "", rest); n = split(rest, a, ","); for (i = 1; i <= n; i++) if (a[i] != "") print a[i] "/AGENTS.md"; insub = 0 }
+         next }
+       intop && insub && /^    - / { v = $0; sub(/^    - */, "", v); sub(/[ \t]*#.*$/, "", v); gsub(/"/, "", v); if (v != "") print v "/AGENTS.md"; next }
+       intop && /^  [A-Za-z]/ { insub = 0 }' .agentics.yaml 2> /dev/null
+}
 setting() { awk -v k="$1" '{ sub(/\r$/, "") } $0 ~ "^ *" k ":" { v = $0; sub(/^[^:]*:[ \t]*/, "", v); sub(/[ \t]+#.*$/, "", v); gsub(/"/, "", v); print v; exit }' .agentics.yaml 2> /dev/null; }
 
 # --- 1. Markdown lint ---------------------------------------------------------------------------
@@ -56,9 +66,9 @@ check_1() {
 # --- 2. Relative links resolve ------------------------------------------------------------------
 # One program: a loop of the shell starts several for every link. Fenced and indented code and inline
 # code are blanked, since a document that describes this check holds link-shaped text that is not a link.
-# The index of the repository's own rules links from the root, where the sync copies its rows.
+# The index of each folder of the repository's own rules links from the root, where the sync copies its rows.
 check_2() {
-  git ls-files -co --exclude-standard '*.md' | grep -v 'agentics/templates/' | I="$index" perl -ne 'chomp; $f = $_; $index = $f eq $ENV{I};
+  git ls-files -co --exclude-standard '*.md' | grep -v 'agentics/templates/' | I=" $(indexes | tr '\n' ' ') " perl -ne 'chomp; $f = $_; $index = index($ENV{I}, " $f ") >= 0;
     open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!; $d = "" if $index;
     $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*//msg; $t =~ s/^    [^\n]*//mg; $t =~ s/`[^`\n]*`//g;
     for ($t =~ /\]\(([^)#\s][^)\s]*)(?:\s+"[^"\n]*")?\)|^\[[^\]\n^][^\]\n]*\]: +([^ #\n][^ \n]*)/mg) { next unless defined; next if /^(https?:|mailto:)/;
