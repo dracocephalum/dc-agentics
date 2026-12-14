@@ -70,9 +70,8 @@ where a target has its `agentics/`, under `repo/payload/`, and the plan is
 `IDEAS.md`, which holds ideas, with `TODO.md` for what is decided. Neither
 says "Built": an idea is "not written" or "not settled" until something "is
 written" or "now ships". Those words are in the `scrub:` block of this
-repository's `.agentics.yaml`, as a target keeps its own, with `places` for
-a folder of this machine's kind; and the script is run here from the root with
-three values only the toolkit needs:
+repository's `.agentics.yaml`, as a target keeps its own; and the script is
+run here from the root with three values only the toolkit needs:
 
     AGENTICS=repo/payload/agentics theirs= templates='^repo/payload/\.agentics\.yaml$' \
     sh repo/payload/agentics/scripts/scrub.sh

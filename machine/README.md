@@ -95,6 +95,13 @@ the interaction with the `pre-commit` framework are in
 `git config --global --get core.hooksPath` must print the path back, and a
 staged fake key must actually be refused.
 
+Where this machine's work lives in a folder no platform names, a folder
+beside the user's home say, the quick scrub's sweep for paths is told so in
+the environment, in the shell's profile, so that every repository's scrub and
+every sync's gate look for it, and no repository holds it:
+
+    export AGENTICS_SCRUB_PLACES='[a-z]:[\/]work'    # a drive's work folder, written either way
+
 ## 2. .NET — two environment variables
 
 `dotnet --list-sdks` shows every installed SDK. A repository can pin one with a
@@ -163,8 +170,8 @@ Recorded because each one cost time to discover; none is obvious from an error
 message.
 
 - **Windows binaries do not understand MSYS paths.** From Git Bash, `node`,
-  `dotnet`, `gh` and other native tools receive `/w/dev/x` and read it as
-  `W:\w\dev\x`. Pass `W:/dev/x` (forward slashes are fine) or convert with
+  `dotnet`, `gh` and other native tools receive `/c/work/x` and read it as
+  `C:\c\work\x`. Pass `C:/work/x` (forward slashes are fine) or convert with
   `cygpath -w`. Bash-side tools (`ls`, `grep`, `git`) take either form.
 - **`python` may be a Store stub**, not Python — see *3. Python* above. Use
   `uv run`.

@@ -48,7 +48,6 @@ scrub:
   # This repository's own values for the quick scrub, agentics/scripts/scrub.sh - agentics/rules/scrub.md.
   # Each empty is the script's default; a value in the environment wins over this one. Extended regular
   # expressions are in single quotes, so that a backslash is the regular expression's.
-  places: ''                          # check 5: places of a machine beside the homes of the platforms, '[a-z]:[\]src' say
   plans: ''                           # check 10: the documents that hold what is planned, separated by spaces
   built: ''                           # check 10: how a plan says a thing is done
   notbuilt: ''                        # check 10: how a plan says a thing is not

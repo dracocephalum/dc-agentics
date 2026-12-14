@@ -34,7 +34,6 @@ delivery:
 scrub:
   # The quick scrub's words here, repo/scrub.md: the plan is IDEAS.md, and the payload's rules, which say
   # which words mean "not done", are not read for them.
-  places: '[a-z]:[\]dev'
   plans: 'TODO.md IDEAS.md'
   built: '\b(?:is written|was written|has been written|is shipped|now ships|now has)\b'
   notbuilt: 'not written|not settled'

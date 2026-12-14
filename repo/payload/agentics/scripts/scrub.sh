@@ -13,8 +13,9 @@
 #
 # What a repository may set, in the scrub: block of its .agentics.yaml, which a sync adds with every value
 # empty; an empty value is the default below, and a value in the environment wins over both:
-#   places                               check 5's places of a machine beside the homes of the platforms
 #   plans built notbuilt notdone skip    check 10's words (scrub.md, check 10)
+# A machine's own places, a folder where its work lives that no platform names, are the machine's, never a
+# repository's: AGENTICS_SCRUB_PLACES in the environment, an extended regular expression that check 5 adds.
 # What a toolchain's build reads and writes, and what it publishes, are in agentics/templates/<toolchain>/toolchain.yaml,
 # for the toolchains repository.toolchains lists; the host is repository.host.
 # And, in the environment only, where a tree is laid out otherwise than the toolkit lays one out:
@@ -43,8 +44,8 @@ scrubvalue() {
 # A value: the environment's, else the settings', else the default.
 value() { eval "e=\${$1-}"; [ -n "$e" ] || e=$(scrubvalue "$1"); [ -n "$e" ] || e=$2; printf '%s' "$e"; }
 
-# Check 5's places of a machine, beside the homes of the platforms; none by default.
-places=$(value places '')
+# Check 5's places of this machine, beside the homes of the platforms: the machine's, from its environment.
+places=${AGENTICS_SCRUB_PLACES-}
 # Check 10's words: how one repository's documents say "planned", "done" and "not done".
 plans=$(value plans 'ROADMAP.md PLANNED.md docs/planned/*.md')                        # the documents that hold what is planned
 built=$(value built '\bBuilt\b(?! (?:when|with|once|only|if|after)\b)')               # how a plan says a thing is done; "Built when" is a condition
@@ -169,8 +170,8 @@ check_4() {
 
 # --- 5. Privacy: paths and addresses ------------------------------------------------------------
 # What git tracks, and a new file not yet added; nothing ignored, no binary. A path in the home of a user on
-# any platform, an address of a mail host most people have, and the places of a machine a repository adds in
-# its settings, scrub.places, as an extended regular expression. The backslash is matched by
+# any platform, an address of a mail host most people have, and the places of this machine, which its
+# environment gives in AGENTICS_SCRUB_PLACES. The backslash is matched by
 # a bracket expression, [\]: an escaped one inside an alternation breaks the groups apart. Derived files
 # are passed over, the kinds a component's declaration names: their text is another party's, an example
 # path in its comments among it, and check 14 holds them to their terms.
@@ -195,6 +196,23 @@ check_5() {
   done > "$own"
   # An empty list would have git grep search everything: it is run only on a list that has a name.
   [ ! -s "$own" ] || xargs -0 git grep -nIiE --untracked "$pattern" -- < "$own"
+  set +f
+  return 0
+}
+
+# --- 5. Privacy: a path on a drive -------------------------------------------------------------
+# Every path that names a drive letter, to be read, but those every machine has: one of a machine's own
+# layout is made relative or a neutral example.
+# Derived files are passed over, as in the sweep above.
+check_5d() {
+  set -f
+  theirs_paths=$(declared | while IFS='|' read -r path terms tag tagged; do
+    for kind in $tagged; do echo ":(exclude,glob)$path/**/$kind"; done
+  done)
+  # A path every machine has is passed over: the system's folders and a tool's install location, and a path
+  # written with a placeholder, <you> say.
+  git grep -nIE --untracked '(^|[^A-Za-z0-9])[A-Za-z]:[\/][^/]' -- . ":!$A" $theirs_paths \
+    | grep -v -i -E '[a-z]:[\/]{1,2}(windows|program files|program files \(x86\)|programdata)[\/]|[a-z]:[\/][^ ]*<[a-z]' || true
   set +f
   return 0
 }
@@ -387,14 +405,15 @@ check_14() {
 title() {
   case "$1" in
     1) echo "Markdown lint" ;; 2) echo "Relative links resolve" ;; 3) echo "No unfilled placeholders" ;;
-    4) echo "No mixed line endings" ;; 5) echo "Privacy: paths and addresses" ;; 5c) echo "Privacy: communications" ;;
+    4) echo "No mixed line endings" ;; 5) echo "Privacy: paths and addresses" ;; 5d) echo "Privacy: a path on a drive" ;;
+    5c) echo "Privacy: communications" ;;
     7) echo "AGENTS.md: no row twice" ;; 8) echo "Baseline drift" ;; 9) echo "No rule stated twice: signals" ;;
     10) echo "TODO.md is still true: signals" ;; 11) echo "A pipeline's trigger list" ;; 12) echo "The host's packages" ;;
     13) echo "A toolchain's root files" ;; 14) echo "Derived work is marked" ;;
   esac
 }
 # What a check prints is a finding, or lines to read.
-candidates() { case " 5c 9 10 11 " in *" $1 "*) return 0 ;; esac; return 1; }
+candidates() { case " 5c 5d 9 10 11 " in *" $1 "*) return 0 ;; esac; return 1; }
 
 # What no entry of a workflow's list matches, to be read: check 11's last step.
 if [ "${1-}" = --unmatched ]; then
@@ -412,14 +431,14 @@ for a in "$@"; do
     --gate) gate=1 ;;
     --host) host=1 ;;
     -h | --help) awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"; exit 0 ;;
-    5) which="$which 5 5c" ;;
+    5) which="$which 5 5d 5c" ;;
     12) which="$which 12"; host=1 ;;
     1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 13 | 14) which="$which $a" ;;
     *) echo "scrub.sh: no check $a; checks 6 and the index of 7 are read, not run" >&2; exit 2 ;;
   esac
 done
 named=0; [ -z "$which" ] || named=1
-[ -n "$which" ] || if [ $gate = 1 ]; then which="1 2 3 4 5 7 13 14"; else which="1 2 3 4 5 5c 7 8 9 10 11 12 13 14"; fi
+[ -n "$which" ] || if [ $gate = 1 ]; then which="1 2 3 4 5 7 13 14"; else which="1 2 3 4 5 5d 5c 7 8 9 10 11 12 13 14"; fi
 [ $host = 1 ] && case " $which " in *" 12 "*) ;; *) which="$which 12" ;; esac
 
 root=$(git rev-parse --show-toplevel 2> /dev/null) || { echo "scrub.sh: not inside a git repository" >&2; exit 2; }
