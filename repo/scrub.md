@@ -69,14 +69,12 @@ ask, and offer a deep scrub over everything, which sets it.
 where a target has its `agentics/`, under `repo/payload/`, and the plan is
 `IDEAS.md`, which holds ideas, with `TODO.md` for what is decided. Neither
 says "Built": an idea is "not written" or "not settled" until something "is
-written" or "now ships". So the script of the quick scrub is run here
-with these, from the root:
+written" or "now ships". Those words are in the `scrub:` block of this
+repository's `.agentics.yaml`, as a target keeps its own, with `places` for
+a folder of this machine's kind; and the script is run here from the root with
+three values only the toolkit needs:
 
     AGENTICS=repo/payload/agentics theirs= templates='^repo/payload/\.agentics\.yaml$' \
-    plans='TODO.md IDEAS.md' \
-    built='\b(?:is written|was written|has been written|is shipped|now ships|now has)\b' \
-    notbuilt='not written|not settled' \
-    skip='^repo/payload/|^repo/scrub\.md|TODO\.md|IDEAS\.md' \
     sh repo/payload/agentics/scripts/scrub.sh
 
 `AGENTICS` is where the payload's folder stands in for a target's

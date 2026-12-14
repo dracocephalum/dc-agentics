@@ -31,6 +31,16 @@ delivery:
   pipeline: none                      # github | none
   packages-token-variable: "GITHUB_PACKAGES_TOKEN"   # a name, never a token; nothing here reads a package
 
+scrub:
+  # The quick scrub's words here, repo/scrub.md: the plan is IDEAS.md, and the payload's rules, which say
+  # which words mean "not done", are not read for them.
+  places: '[a-z]:[\]dev'
+  plans: 'TODO.md IDEAS.md'
+  built: '\b(?:is written|was written|has been written|is shipped|now ships|now has)\b'
+  notbuilt: 'not written|not settled'
+  notdone: ''
+  skip: '^repo/payload/|^repo/scrub\.md|TODO\.md|IDEAS\.md'
+
 support:
   # The oldest toolkit commit an upgrade will take a repository FROM. A target
   # whose recorded commit predates this is declined with "re-initialize" - see

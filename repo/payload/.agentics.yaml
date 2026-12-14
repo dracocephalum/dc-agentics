@@ -44,6 +44,17 @@ coverage:
   minimum: 85                         # percent - the hard limit
   target: 90                          # percent - green
 
+scrub:
+  # This repository's own values for the quick scrub, agentics/scripts/scrub.sh - agentics/rules/scrub.md.
+  # Each empty is the script's default; a value in the environment wins over this one. Extended regular
+  # expressions are in single quotes, so that a backslash is the regular expression's.
+  places: ''                          # check 5: places of a machine beside the homes of the platforms, '[a-z]:[\]src' say
+  plans: ''                           # check 10: the documents that hold what is planned, separated by spaces
+  built: ''                           # check 10: how a plan says a thing is done
+  notbuilt: ''                        # check 10: how a plan says a thing is not
+  notdone: ''                         # check 10: how another document says something is not done
+  skip: ''                            # check 10: the documents whose own subject that is
+
 change-tracking:
   # agentics/rules/change-tracking/change-tracking.md - including the one exception, initialization,
   # and why a Projects board is not recorded here.
