@@ -114,16 +114,13 @@ layout repeats**:
 Each component carries its own `.slnx`, named after its main project, covering
 only its own `src/` and `test/`.
 
-**Do not create a root solution spanning the repository.** It gets out of hand
-quickly: load times grow with every component added, an unrelated change forces
-a rebuild across the tree, and the file becomes a merge-conflict magnet that
-every component author has to touch.
+**Do not create a root solution spanning the repository**, for the reasons of
+[`../layout.md`](../layout.md), *Nothing builds the repository as one*.
 
 This is a decision, not a default — do not add one even if asked to "make a
 solution for the repo" without the tradeoff being discussed first.
 
-To build everything, build each `*.slnx` found under the repository; CI should
-build only the components a change touches, which is the point of the layout.
+To build everything, build each `*.slnx` found under the repository.
 `dotnet build` with no argument at the root fails with `MSB1003` — the expected
 consequence of having no root solution, not a misconfiguration.
 

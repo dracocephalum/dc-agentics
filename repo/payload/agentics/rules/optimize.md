@@ -68,8 +68,7 @@ Removes redundancy that can be **shown**, not judged:
 | May go | Because |
 |---|---|
 | a rule stated in full in two documents | one becomes a pointer to the other; the scrub's *No rule stated twice* finds them, this fixes them |
-| prose restating what a linked document says | the link stays correct while the summary goes stale |
-| an instruction for something that no longer exists | it reads as current |
+| prose restating what a linked document says, or an instruction for something that no longer exists | the scrub's *No rule stated twice* has why each matters |
 | an entry for work that shipped, or an approach that was dropped | once the user confirms it is closed |
 | the same rule said twice within one document | the second saying |
 

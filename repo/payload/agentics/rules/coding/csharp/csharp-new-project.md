@@ -2,8 +2,9 @@
 
 Applies when adding a project — library, service, job, tool, or test project
 — to a repository that has already been initialized. Layout, naming, and the
-build configuration it inherits are defined in the repository's root
-`AGENTS.md`; this file is the procedure.
+build configuration it inherits are defined in
+[`../../layout/dotnet.md`](../../layout/dotnet.md), which the repository's root
+`AGENTS.md` points at; this file is the procedure.
 
 **Where `repository.toolchains` in `.agentics.yaml` does not list `dotnet`,
 stop: the toolchain is adopted first**, [`../../layout.md`](../../layout.md),
@@ -35,8 +36,9 @@ without asking; the build would enforce them anyway.
 
 Categories are `services/`, `libraries/`, `jobs/`, `tools/`, `examples/`. Never
 create a solution at a monorepo root, and never add a `Directory.Build.props`,
-`Directory.Build.targets`, or `Directory.Packages.props` below the root — see
-`AGENTS.md` for why.
+`Directory.Build.targets`, or `Directory.Packages.props` below the root —
+[`../../layout/dotnet.md`](../../layout/dotnet.md), *Config lives at the root
+only*, has why.
 
 **Creating a category folder for the first time?** Give it its map:
 copy `agentics/templates/category-README.md` to `<category>/README.md`, fill the

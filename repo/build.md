@@ -83,9 +83,8 @@ the first restore every project has a `packages.lock.json`, and **those are
 committed** — they are what makes restores reproducible and what lets CI see
 transitive packages.
 
-`BannedSymbols.txt` is live as shipped: it bans the clock APIs the coding
-rules already forbid in favour of `TimeProvider`, for non-test projects only.
-A hit is a defect, not style.
+`BannedSymbols.txt` is live as shipped: [`stylecop.md`](stylecop.md), *The
+banned-API list*.
 
 Central package management is **always on**; there is no repository-wide
 off. Omitting `Directory.Packages.props` leaves every `*.Tests` project

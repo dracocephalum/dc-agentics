@@ -33,15 +33,13 @@ For any document an agent will act on:
 
 | Check | Why |
 |---|---|
-| **The trigger is stated** — "when you are X" / "applies when Y" | a rule with no trigger is applied everywhere or nowhere |
+| **The trigger is stated** — "when you are X" / "applies when Y" — on the first screen, before the scope | a rule with no trigger is applied everywhere or nowhere |
 | **Decision first, rationale after** | a truncated read still gets the rule |
-| **No duplication** of a rule stated elsewhere | two copies drift; link instead |
+| **No duplication** of a rule stated elsewhere, in another file or the same one | two copies drift; link instead, unless a copy is kept on purpose ([`../where-facts-live.md`](../where-facts-live.md), *Said twice on purpose*) |
 | **Commands were run**, not typed from memory | a snippet that has never executed is a liability |
-| **Links resolve** from the file's own directory | a dead link is a rule nobody reaches |
 | **No placeholders left** — `{{…}}`, `TBD`, `TODO`, `(path)` | a template that shipped unfilled |
 | **No local paths, personal data, or secrets** | [`security-reminders.md`](../../security-reminders.md) — it will be pushed |
 | **Portable shell** — POSIX `sh`, no GNU-only flags, no backslash paths | the reader may not be on Windows |
-| **Length is earned** | every always-loaded line costs every session; on-demand files may be longer |
 
 ## Structure — is it shaped for an agent?
 
@@ -52,14 +50,12 @@ just the words:
 | Check | Pass looks like |
 |---|---|
 | **Headings name tasks, not topics** | "Adding a project", "Verify" — not "Projects", "Misc" |
-| **The first screen answers "does this apply to me?"** | trigger sentence, then scope, before anything else |
-| **Lookups are tables, rules are bullets, rationale is prose** | a smell→rule table beats three paragraphs; a rule is one bullet, decision first |
+| **Lookups are tables, rules are bullets, rationale is prose** | a smell→rule table beats three paragraphs; a rule is one bullet |
 | **Runnable things are code blocks that run as written** | no `$` prompts, no prose inside a command; placeholders in angle brackets are called out |
-| **References resolve mechanically** | relative links from the file's own directory, or repository-root-relative paths in text; never "see above", "as discussed", "the earlier section" |
+| **References resolve mechanically** | relative links from the file's own directory, or repository-root-relative paths in text; never "see above", "as discussed", "the earlier section"; a dead link is a rule nobody reaches |
 | **Every procedure ends in a verification** | a command and what its output must contain |
 | **Size matches load frequency** | always-loaded files (`AGENTS.md`) stay under ~150 lines; on-demand files may run longer but split at ~200 |
 | **Format is the cheapest that carries the meaning** | terse markdown; JSON/YAML only for genuinely tabular data (measured: JSON costs ~1.6× the tokens of the same rules as bullets, base64 ~3×) |
-| **Nothing is stated twice across files** | one home per rule; other files link to it |
 
 Findings here are `suggestion` unless the document cannot be acted on
 mechanically — an unresolvable reference or a command that does not run as

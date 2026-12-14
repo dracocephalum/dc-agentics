@@ -5,9 +5,9 @@ apply to test code as well; this file adds only what is specific to tests.
 
 ## Where tests live
 
-Layout, naming, and project wiring are defined in the repository's root
-`AGENTS.md` — see *Repository layout*, *Conventions*, and
-*Building and testing*. The short version:
+Layout, naming, and project wiring are defined in
+[`../../layout/dotnet.md`](../../layout/dotnet.md), *Test projects* and *The
+`.Core` exception*. The short version:
 
 - `test/<Project>.Tests/` mirrors `src/<Project>/`. The namespace drops a
   trailing `.Core`: `Contoso.Core.Tests` → `Contoso.Tests`.

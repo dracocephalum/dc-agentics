@@ -44,6 +44,10 @@ improvising.
 
 ## A question is answered before anything is changed
 
+The same words every repository gets, from
+`repo/payload/agentics/templates/root-AGENTS.md`; a change is made there and
+here together.
+
 - **A message that asks** (what do you think, is there a way, would it,
   should we, why) **gets an answer and a recommendation, and no change**: no
   edit, commit, push or ticket. Reading, and a check that changes nothing,
@@ -210,7 +214,9 @@ docs, config, tests, commit messages:
 - No credentials, tokens, or API keys, including in example and placeholder values
 
 If a real path or identifier is needed to run something, put it in a gitignored
-local config file and reference that file instead.
+local config file and reference that file instead. The rule and its reasons:
+[`repo/payload/agentics/rules/security-reminders.md`](repo/payload/agentics/rules/security-reminders.md),
+*What must not land in a tracked file*.
 
 ## Status
 

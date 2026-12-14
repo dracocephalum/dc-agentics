@@ -22,12 +22,6 @@ The rule for this file is the one every repository has:
 `PLANNED.md`: what it means to do and is not doing yet is an entry of
 `TODO.md` with its closing condition.
 
-**Initialized repositories get `TODO.md` only.** The payload ships no
-`IDEAS.md`, and initialization never writes one: what it produces is a list of
-actions the user must take to conclude the initialization, which is exactly
-what `TODO.md` is for. Whether a repository also wants somewhere to keep its
-ideas is its own decision, and copying an empty file in would be presuming it.
-
 ## Release and distribution
 
 The toolkit takes a repository from a green build to a package on the host's

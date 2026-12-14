@@ -243,8 +243,8 @@ then.
 ## A package of what is not the repository's own
 
 A translation or a port of another's code, another's data, files generated
-from another's sources: where their terms are not a permissive licence, or
-are not clear, a package of it is not released as the rest is.
+from another's sources: where their terms are not a permissive licence with
+an identifier, or are not clear, a package of it is not released as the rest is.
 [`../derived-work.md`](../derived-work.md) has what is settled first, how
 the files are marked, and what such a package says of itself.
 
