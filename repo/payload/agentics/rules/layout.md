@@ -302,7 +302,7 @@ now. With it they are three steps of how far a thing is decided:
 - **`PLANNED.md` was `PENDING.md`**, and a plan in parts was under
   `docs/pending/`. A repository that has the old names renames the file,
   the folder and every link to either in one change. Until it has, the
-  quick scrub says that none of the plans is there
+  quick scrub says that the plans have the old name and are not read
   ([`scrub.md`](scrub.md), *`TODO.md` is still true*).
 
 ### A roadmap, where the plan has outgrown its file

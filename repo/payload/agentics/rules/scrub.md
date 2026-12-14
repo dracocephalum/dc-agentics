@@ -485,15 +485,22 @@ and is printed only where they do not:
 
     here=; for f in $plans; do [ -f "$f" ] && here="$here $f"; done
     [ -n "$here" ] || echo "plans: none of these is here: $plans"
+    case "$plans" in *PENDING.md* | *docs/pending*) ;; *) for f in PENDING.md docs/pending; do
+      [ ! -e "$f" ] || echo "plans: $f has the name the plans had, and is not read: PLANNED.md and docs/planned are the names now"; done ;; esac
     [ -z "$here" ] || cat $here | B="$built" perl -0777 -ne 'print "the word for done, $ENV{B}, stands nowhere in the plans\n" unless /$ENV{B}/'
 
 One of the plans that is not there is nothing to say: a roadmap is
 optional, and a plan is in parts only where it was parted. None of them
-there is, and a repository that still has `PENDING.md`, the name
-`PLANNED.md` had, is told so by that line: [`layout.md`](layout.md), *What
-is planned, and what is only an idea*, has what it does. A line from either says that the two commands after it are silent
-for no good reason: the plans are kept elsewhere, or say "done" in another
-word, a heading `Done` or `built` in small letters. A plan that holds only
+there is. A repository that still has `PENDING.md` or `docs/pending`, the
+names `PLANNED.md` and `docs/planned` had, is told so by a line of its
+own, the third command's: it has a roadmap as a rule, so the line before
+never speaks of it, and its plans would go unread and nothing say so.
+[`layout.md`](layout.md), *What is planned, and what is only an idea*,
+has what it does; one that keeps the old names on purpose names them in
+`plans` and is told nothing. A line from any of the three says that the
+two commands after it are silent for no good reason: the plans are kept
+elsewhere, or say "done" in another word, a heading `Done` or `built` in
+small letters. A plan that holds only
 what is not built never says "done" at all, and the second line is then
 true of it at every scrub and no finding. The word is not simply
 matched in either case by default: `built` in small letters stands in
