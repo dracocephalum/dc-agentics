@@ -183,8 +183,16 @@ links from the root, for the index of each folder `rules.local` in
 to resolve from where the index sits: the next sync would copy rows that
 lead nowhere.
 
-So the check prints nothing where every link leads somewhere, and what
-it prints is a finding.
+**A link that leaves the repository is a finding, whether or not its file
+is there:** one that climbs above the root, to a sibling repository or a
+folder beside it, and one with an absolute path. On the machine it was
+written on it resolves, so a check of existence alone passes it; for
+everyone else it leads nowhere, and it names a layout that is the
+machine's ([`security-reminders.md`](security-reminders.md)). Another
+repository is reached by its address, never by where it is cloned.
+
+So the check prints nothing where every link leads somewhere inside the
+repository, and what it prints is a finding.
 
 **A link by reference is followed as one in line is**, from the line that
 gives its address, `[name]: path`. **A heading named after `#` is not

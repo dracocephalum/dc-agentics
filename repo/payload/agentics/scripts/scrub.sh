@@ -164,7 +164,13 @@ check_2() {
     open $h, "<", $f or next; { local $/; $t = <$h> } ($d = $f) =~ s![^/]*$!!; $d = "" if $index;
     $t =~ s/\r//g; $t =~ s/^ *```.*?^ *```[^\n]*//msg; $t =~ s/^    [^\n]*//mg; $t =~ s/`[^`\n]*`//g;
     for ($t =~ /\]\(([^)#\s][^)\s]*)(?:\s+"[^"\n]*")?\)|^\[[^\]\n^][^\]\n]*\]: +([^ #\n][^ \n]*)/mg) { next unless defined; next if /^(https?:|mailto:)/;
-      ($p = $_) =~ s/#.*//; print "$f -> $_\n" unless -e "$d$p" }'
+      ($p = $_) =~ s/#.*//;
+      # A link that leaves the repository, by climbing above its root or by an absolute path, leads to what
+      # only this machine has: a finding whether or not the file is there.
+      @s = (); $out = $p =~ m!^(/|[A-Za-z]:)!;
+      for my $c (split m!/!, "$d$p") { next if $c eq "" || $c eq "."; if ($c eq "..") { if (@s) { pop @s } else { $out = 1; last } } else { push @s, $c } }
+      if ($out) { print "$f -> $_: leaves the repository\n"; next }
+      print "$f -> $_\n" unless -e "$d$p" }'
 }
 
 # --- 3. No unfilled placeholders ----------------------------------------------------------------
