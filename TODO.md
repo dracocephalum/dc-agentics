@@ -234,6 +234,15 @@ each decided on the local side and needing its server-side half:
       file*, not only *has changed files under its own path*: a root
       `Directory.*` change touches every component, and the entry above is what
       goes wrong when it does not.
+- [ ] **The templates meant for any toolchain hold .NET's.** `ci.yml` and
+      `dev.yml` set up .NET and push NuGet packages, and their path lists name
+      .NET's files; the root README's standalone and monorepo variants and
+      the component README say `dotnet build` and "one solution each". The
+      manifest claims none of them. The quick scrub's script takes its
+      toolchain facts from `agentics/templates/<toolchain>/facts` already
+      (#209). Close by: with the second toolchain, its parts moved under
+      `agentics/templates/<toolchain>/`, as `root-AGENTS.md`'s are, or a
+      pipeline for each toolchain, whichever that toolchain shows is right.
 - [ ] **Cross-platform verification via a runner matrix.** A workflow on
       `ubuntu-latest` and `macos-latest` that runs the local setup (minus the
       interactive steps) and the full repo-init procedure end to end is the
