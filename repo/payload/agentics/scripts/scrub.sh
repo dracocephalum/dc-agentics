@@ -428,9 +428,11 @@ check_14() {
 # Each tracked file's size as git keeps it, from the index, so that line endings in the working tree change
 # nothing, as in the commit hook; and its first 8000 bytes read: one with a zero byte among them is binary,
 # as git tells one. A picture is binary by nature and asked only its size; what the repository names as
-# meant is asked neither. A submodule's entry is no file.
+# meant is asked neither. A submodule's entry is no file. A name with a line break in it cannot go down a
+# pipe of lines, and is a finding of its own, on the error stream, which the run reads with the rest.
 check_15() {
-  git ls-files -s -z | perl -0ne 'chomp; print "$1 $2\n" if /^(?!160000)\d+ ([0-9a-f]+) 0\t([^\n]*)$/' |
+  git ls-files -s -z | perl -0ne 'chomp; next unless /^(?!160000)\d+ ([0-9a-f]+) 0\t(.*)$/s; ($h, $f) = ($1, $2);
+      if ($f =~ /\n/) { $f =~ s/\n/ /g; print STDERR "unreadable name: $f\n" } else { print "$h $f\n" }' |
     git cat-file --batch-check='%(objectsize) %(rest)' |
     kept=$(value kept '') largest=$(value largest 1048576) perl -ne 'chomp; ($s, $f) = split / /, $_, 2;
       next if length $ENV{kept} && $f =~ /$ENV{kept}/;

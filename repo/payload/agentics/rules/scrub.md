@@ -723,12 +723,13 @@ tree. The secret scan says nothing of them, as they hold no secret.
 
 It reads every tracked file's size as git keeps it, so that the line
 endings of a checkout change nothing, and its first 8000 bytes, and
-prints one of two:
+prints one of three:
 
 | Line | Means |
 |---|---|
 | `binary: <path>` | the file has a zero byte among those, which is how git tells a binary file from text |
 | `large: <path> (<n> bytes)` | it is over the limit: 1,048,576 bytes unless `scrub.largest` says another |
+| `unreadable name: <path>` | the name has a line break in it, so the file was asked neither; the name is the finding, whatever the file holds |
 
 A picture of a document, `.png`, `.jpg`, `.jpeg`, `.gif`, `.ico` or
 `.webp`, is binary by nature and asked only its size: a screenshot of
@@ -754,3 +755,10 @@ are asked neither:
 
 Not checked here: what a file holds. A file of results that is small and
 text passes, and whether it belongs is read in a review.
+
+**The size is the index's and the bytes are the checkout's.** Whether a
+file is binary is read from the file where it lies, so one that is
+tracked and not there is asked only its size: a file deleted and not yet
+committed so, and every file a sparse checkout leaves out. A checkout
+that holds part of the tree has had part of this check, and the check
+does not say so; the pipeline's checkout, or a whole one, has it all.
