@@ -31,15 +31,16 @@ globally and every repository uses the same hook.
     # Fails CLOSED: a missing binary is an error, not a pass.
 
     # A file this commit ADDS that git takes for binary, or that is over a
-    # megabyte. Pictures are a document's. One that is meant is committed with
-    # COMMIT_SUCH_FILES=1 in the environment, once, and is no question after.
+    # megabyte. A picture is binary by nature, so only its size is asked. One
+    # that is meant is committed with COMMIT_SUCH_FILES=1 in the environment,
+    # once, and is no question after.
     if [ -z "${COMMIT_SUCH_FILES-}" ]; then
       tab=$(printf '\t')
       # Names as they are, each ended by a zero byte and none quoted, so that
       # cat-file finds one with a quote, a backslash or a letter that is not ASCII.
       found=$(git diff --cached --numstat -z --diff-filter=A | tr '\0' '\n' | while IFS="$tab" read -r added deleted path; do
-        case "$path" in *.png | *.jpg | *.jpeg | *.gif | *.ico | *.webp) continue ;; esac
-        if [ "$added" = - ]; then echo "  binary: $path"; continue; fi
+        picture=; case "$path" in *.png | *.jpg | *.jpeg | *.gif | *.ico | *.webp) picture=1 ;; esac
+        if [ "$added" = - ] && [ -z "$picture" ]; then echo "  binary: $path"; continue; fi
         # A name that is not read back, as one with a line break in it, is refused and never passed over.
         size=$(git cat-file -s ":$path" 2> /dev/null) || { echo "  unreadable name: $path"; continue; }
         [ "$size" -le 1048576 ] || echo "  large: $path ($size bytes)"

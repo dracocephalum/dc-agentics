@@ -721,21 +721,23 @@ tree. The secret scan says nothing of them, as they hold no secret.
 
 `sh agentics/scripts/scrub.sh 15` runs it, and it is part of the gate.
 
-It reads every tracked file's size and its first 8000 bytes, and prints
-one of two:
+It reads every tracked file's size as git keeps it, so that the line
+endings of a checkout change nothing, and its first 8000 bytes, and
+prints one of two:
 
 | Line | Means |
 |---|---|
 | `binary: <path>` | the file has a zero byte among those, which is how git tells a binary file from text |
-| `large: <path> (<n> bytes)` | it is text, and over the limit: 1,048,576 bytes unless `scrub.largest` says another |
+| `large: <path> (<n> bytes)` | it is over the limit: 1,048,576 bytes unless `scrub.largest` says another |
 
-A picture of a document is passed over: `.png`, `.jpg`, `.jpeg`, `.gif`,
-`.ico`, `.webp`. **Whatever else is meant, the repository names**, in
-`scrub.kept` of `.agentics.yaml`: one extended regular expression of
-paths, which then stands in place of the pictures', so it names them too
-where the repository has any:
+A picture of a document, `.png`, `.jpg`, `.jpeg`, `.gif`, `.ico` or
+`.webp`, is binary by nature and asked only its size: a screenshot of
+many megabytes is the same accident. **What else is meant, and a large
+picture that is, the repository names**, in `scrub.kept` of
+`.agentics.yaml`: one extended regular expression of paths, whose files
+are asked neither:
 
-    kept: '\.(png|jpe?g)$|^test/data/|\.g\.cs$'
+    kept: '^test/data/|\.g\.cs$'
 
 - **A finding is a question of whether the file belongs**, before it is
   one of how to keep it. What a build or a run writes is ignored, and

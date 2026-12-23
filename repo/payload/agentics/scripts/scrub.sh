@@ -425,13 +425,18 @@ check_14() {
 }
 
 # --- 15. Nothing built and nothing huge is tracked ----------------------------------------------
-# Each tracked file's size, and its first 8000 bytes read: one with a zero byte among them is binary, as
-# git tells one. A picture is a document's; whatever else is meant is the repository's to name.
+# Each tracked file's size as git keeps it, from the index, so that line endings in the working tree change
+# nothing, as in the commit hook; and its first 8000 bytes read: one with a zero byte among them is binary,
+# as git tells one. A picture is binary by nature and asked only its size; what the repository names as
+# meant is asked neither. A submodule's entry is no file.
 check_15() {
-  git ls-files -z | kept=$(value kept '\.(png|jpe?g|gif|ico|webp)$') largest=$(value largest 1048576) \
-    perl -0ne 'chomp; $f = $_; next unless -f $f; next if $f =~ /$ENV{kept}/; $s = -s $f;
-      open $h, "<:raw", $f or next; read $h, $b, 8000;
-      if ($b =~ /\0/) { print "binary: $f\n" } elsif ($s > $ENV{largest}) { print "large: $f ($s bytes)\n" }'
+  git ls-files -s -z | perl -0ne 'chomp; print "$1 $2\n" if /^(?!160000)\d+ ([0-9a-f]+) 0\t([^\n]*)$/' |
+    git cat-file --batch-check='%(objectsize) %(rest)' |
+    kept=$(value kept '') largest=$(value largest 1048576) perl -ne 'chomp; ($s, $f) = split / /, $_, 2;
+      next if length $ENV{kept} && $f =~ /$ENV{kept}/;
+      if ($f !~ /\.(png|jpe?g|gif|ico|webp)$/ && open my $h, "<:raw", $f) {
+        read $h, my $b, 8000; if ($b =~ /\0/) { print "binary: $f\n"; next } }
+      print "large: $f ($s bytes)\n" if $s > $ENV{largest}'
 }
 
 # --- the run ------------------------------------------------------------------------------------

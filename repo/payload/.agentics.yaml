@@ -53,7 +53,7 @@ scrub:
   notbuilt: ''                        # check 10: how a plan says a thing is not
   notdone: ''                         # check 10: how another document says something is not done
   skip: ''                            # check 10: the documents whose own subject that is
-  kept: ''                            # check 15: the paths of files that are binary or large and meant to be tracked, as one expression
+  kept: ''                            # check 15: the paths of files that are binary or large and meant to be tracked, as one expression; pictures need none unless large
   largest: ''                         # check 15: the most bytes a file has that is not among them; 1048576 where empty
 
 change-tracking:
