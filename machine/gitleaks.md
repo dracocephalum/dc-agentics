@@ -35,11 +35,13 @@ globally and every repository uses the same hook.
     # COMMIT_SUCH_FILES=1 in the environment, once, and is no question after.
     if [ -z "${COMMIT_SUCH_FILES-}" ]; then
       tab=$(printf '\t')
-      # A name that is not ASCII comes as itself, not quoted, so cat-file finds it.
-      found=$(git -c core.quotePath=false diff --cached --numstat --diff-filter=A | while IFS="$tab" read -r added deleted path; do
+      # Names as they are, each ended by a zero byte and none quoted, so that
+      # cat-file finds one with a quote, a backslash or a letter that is not ASCII.
+      found=$(git diff --cached --numstat -z --diff-filter=A | tr '\0' '\n' | while IFS="$tab" read -r added deleted path; do
         case "$path" in *.png | *.jpg | *.jpeg | *.gif | *.ico | *.webp) continue ;; esac
         if [ "$added" = - ]; then echo "  binary: $path"; continue; fi
-        size=$(git cat-file -s ":$path" 2> /dev/null) || continue
+        # A name that is not read back, as one with a line break in it, is refused and never passed over.
+        size=$(git cat-file -s ":$path" 2> /dev/null) || { echo "  unreadable name: $path"; continue; }
         [ "$size" -le 1048576 ] || echo "  large: $path ($size bytes)"
       done)
       if [ -n "$found" ]; then
