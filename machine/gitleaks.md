@@ -35,7 +35,8 @@ globally and every repository uses the same hook.
     # COMMIT_SUCH_FILES=1 in the environment, once, and is no question after.
     if [ -z "${COMMIT_SUCH_FILES-}" ]; then
       tab=$(printf '\t')
-      found=$(git diff --cached --numstat --diff-filter=A | while IFS="$tab" read -r added deleted path; do
+      # A name that is not ASCII comes as itself, not quoted, so cat-file finds it.
+      found=$(git -c core.quotePath=false diff --cached --numstat --diff-filter=A | while IFS="$tab" read -r added deleted path; do
         case "$path" in *.png | *.jpg | *.jpeg | *.gif | *.ico | *.webp) continue ;; esac
         if [ "$added" = - ]; then echo "  binary: $path"; continue; fi
         size=$(git cat-file -s ":$path" 2> /dev/null) || continue
