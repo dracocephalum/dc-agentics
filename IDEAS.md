@@ -280,7 +280,7 @@ machine the toolkit will meet.
 
 `/scrub` as shipped is a **consistency** pass: the checks of
 [`repo/payload/agentics/rules/scrub.md`](repo/payload/agentics/rules/scrub.md),
-fourteen of them, the commands among them run by its script. It deliberately
+fifteen of them, the commands among them run by its script. It deliberately
 stops short of anything that needs a build, so it stays cheap enough to run
 without deciding to.
 

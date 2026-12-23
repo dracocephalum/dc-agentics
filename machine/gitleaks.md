@@ -24,9 +24,31 @@ globally and every repository uses the same hook.
 `%USERPROFILE%\.githooks\pre-commit` (no extension; must be executable):
 
     #!/bin/sh
-    # Global pre-commit hook: scan STAGED changes for secrets. Deliberately thin -
-    # anything beyond secrets is a per-repo concern (pre-commit framework).
+    # Global pre-commit hook, of two checks on what is STAGED, each a thing no
+    # repository means and none can take back once it is pushed: a file a build
+    # made or far larger than anything written by hand, and a secret. Anything
+    # more is a per-repo concern (pre-commit framework).
     # Fails CLOSED: a missing binary is an error, not a pass.
+
+    # A file this commit ADDS that git takes for binary, or that is over a
+    # megabyte. Pictures are a document's. One that is meant is committed with
+    # COMMIT_SUCH_FILES=1 in the environment, once, and is no question after.
+    if [ -z "${COMMIT_SUCH_FILES-}" ]; then
+      tab=$(printf '\t')
+      found=$(git diff --cached --numstat --diff-filter=A | while IFS="$tab" read -r added deleted path; do
+        case "$path" in *.png | *.jpg | *.jpeg | *.gif | *.ico | *.webp) continue ;; esac
+        if [ "$added" = - ]; then echo "  binary: $path"; continue; fi
+        size=$(git cat-file -s ":$path" 2> /dev/null) || continue
+        [ "$size" -le 1048576 ] || echo "  large: $path ($size bytes)"
+      done)
+      if [ -n "$found" ]; then
+        echo "pre-commit: this commit adds what is seldom meant:" >&2
+        echo "$found" >&2
+        echo "Unstage it (git restore --staged <path>), or set COMMIT_SUCH_FILES=1 for this commit if it is meant." >&2
+        exit 1
+      fi
+    fi
+
     if ! command -v gitleaks >/dev/null 2>&1; then
       echo "pre-commit: gitleaks not found on PATH" >&2
       exit 1
@@ -55,6 +77,19 @@ In any repository:
 Expected output ends with `leaks found: 1` and the commit does not happen —
 `git log` is unchanged. Secrets are printed as `REDACTED` because of
 `--redact`; keep that flag, an agent reads this output.
+
+The other check, in a scratch repository, with a file of a megabyte and
+more and one with a zero byte in it:
+
+    git add -f big.json tool.exe && git commit -m "test"     # want: refused, both named
+    COMMIT_SUCH_FILES=1 git commit -m "test"                 # want: committed
+
+It asks only of a file a commit adds: one that is tracked is changed
+without a question. What it refuses is what
+[`repo/payload/agentics/rules/scrub.md`](../repo/payload/agentics/rules/scrub.md),
+*Nothing built and nothing huge is tracked*, reports of a tree, where a
+repository names the files it means; the hook knows no repository's
+settings, so a file that is meant is said to be so once, by the variable.
 
 ## What it does and does not catch
 

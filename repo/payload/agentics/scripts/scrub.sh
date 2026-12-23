@@ -14,6 +14,7 @@
 # What a repository may set, in the scrub: block of its .agentics.yaml, which a sync adds with every value
 # empty; an empty value is the default below, and a value in the environment wins over both:
 #   plans built notbuilt notdone skip    check 10's words (scrub.md, check 10)
+#   kept largest                         check 15's files that are meant, and the most bytes of any other (scrub.md, check 15)
 # The places of the machine are read from the repository's root: the folders above it are the machine's
 # layout, and check 5 looks for them, so that nothing has to be set anywhere.
 # What a toolchain's build reads and writes, and what it publishes, are in agentics/templates/<toolchain>/toolchain.yaml,
@@ -423,6 +424,16 @@ check_14() {
   set +f
 }
 
+# --- 15. Nothing built and nothing huge is tracked ----------------------------------------------
+# Each tracked file's size, and its first 8000 bytes read: one with a zero byte among them is binary, as
+# git tells one. A picture is a document's; whatever else is meant is the repository's to name.
+check_15() {
+  git ls-files -z | kept=$(value kept '\.(png|jpe?g|gif|ico|webp)$') largest=$(value largest 1048576) \
+    perl -0ne 'chomp; $f = $_; next unless -f $f; next if $f =~ /$ENV{kept}/; $s = -s $f;
+      open $h, "<:raw", $f or next; read $h, $b, 8000;
+      if ($b =~ /\0/) { print "binary: $f\n" } elsif ($s > $ENV{largest}) { print "large: $f ($s bytes)\n" }'
+}
+
 # --- the run ------------------------------------------------------------------------------------
 
 title() {
@@ -433,6 +444,7 @@ title() {
     7) echo "AGENTS.md: no row twice" ;; 8) echo "Baseline drift" ;; 9) echo "No rule stated twice: signals" ;;
     10) echo "TODO.md is still true: signals" ;; 11) echo "A pipeline's trigger list" ;; 12) echo "The host's packages" ;;
     13) echo "A toolchain's root files" ;; 14) echo "Derived work is marked" ;;
+    15) echo "Nothing built or huge is tracked" ;;
   esac
 }
 # What a check prints is a finding, or lines to read.
@@ -456,12 +468,12 @@ for a in "$@"; do
     -h | --help) awk 'NR == 1 { next } /^#/ { sub(/^# ?/, ""); print; next } { exit }' "$0"; exit 0 ;;
     5) which="$which 5 5d 5c" ;;
     12) which="$which 12"; host=1 ;;
-    1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 13 | 14) which="$which $a" ;;
+    1 | 2 | 3 | 4 | 7 | 8 | 9 | 10 | 11 | 13 | 14 | 15) which="$which $a" ;;
     *) echo "scrub.sh: no check $a; checks 6 and the index of 7 are read, not run" >&2; exit 2 ;;
   esac
 done
 named=0; [ -z "$which" ] || named=1
-[ -n "$which" ] || if [ $gate = 1 ]; then which="1 2 3 4 5 7 13 14"; else which="1 2 3 4 5 5d 5c 7 8 9 10 11 12 13 14"; fi
+[ -n "$which" ] || if [ $gate = 1 ]; then which="1 2 3 4 5 7 13 14 15"; else which="1 2 3 4 5 5d 5c 7 8 9 10 11 12 13 14 15"; fi
 [ $host = 1 ] && case " $which " in *" 12 "*) ;; *) which="$which 12" ;; esac
 
 root=$(git rev-parse --show-toplevel 2> /dev/null) || { echo "scrub.sh: not inside a git repository" >&2; exit 2; }
