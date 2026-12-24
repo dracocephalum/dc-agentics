@@ -110,6 +110,13 @@ raised again afterwards, and never added unasked.
 - **The runner is Linux.** It is the cheapest, and a build that passes on a
   developer's Windows machine and on a Linux runner has been tried on two
   platforms.
+- **A repository whose code differs by processor or system builds on each.**
+  The shared build takes the runner as an input, `runner`, and is Linux of
+  x64 where none is given. `dev.yml` calls it once more for each other
+  runner, a job with a name that says which, `Build and test on Arm`; the
+  job that packs and the job that publishes stay on the first. A second
+  runner is a second check on every change, so it is added for code that
+  is taken there alone, and not to have tried more.
 
 ## It runs for what it builds
 
