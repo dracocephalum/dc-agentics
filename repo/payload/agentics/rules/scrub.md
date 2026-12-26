@@ -577,8 +577,9 @@ What a build reads is each listed toolchain's `reads`, in its
 repository that lists no toolchain is asked only `matches nothing`. The
 pipelines are read as the host keeps them, and only GitHub's are read yet: on
 another host, `repository.host`, the check is skipped and says so. A workflow
-that no change starts, one another calls or one started by hand, has no list
-and is passed over.
+that no change starts, one another calls or one started by hand or by the
+clock, has no list and is passed over; one that names `push` or
+`pull_request` in any form is not.
 
 It prints nothing when the lists stand, but for the last line, which it
 prints for whatever is left off the publishing list on purpose. What it
