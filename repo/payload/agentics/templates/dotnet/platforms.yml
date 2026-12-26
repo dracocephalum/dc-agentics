@@ -26,17 +26,19 @@ on:
           - windows-11-arm
           - macos-latest
       # Given to the test step as it is written, after the solution: what
-      # the repository's test framework takes to run a part of the tests.
+      # the repository's test framework takes to run a part of the tests,
+      # in the framework's own words. It is split at blanks and nothing
+      # else is done to it: a quote typed here stays a quote.
       only:
         description: Arguments that take a part of the tests; all of them where it is empty.
         required: false
         type: string
         default: ''
 
-# Two runs for the same machine and the same part are one too many; runs
-# for different ones go on side by side.
+# Two runs for the same branch, machine and part are one too many; runs
+# that differ in any of them go on side by side.
 concurrency:
-  group: platforms-${{ inputs.runner }}-${{ inputs.only }}
+  group: platforms-${{ github.ref }}-${{ inputs.runner }}-${{ inputs.only }}
   cancel-in-progress: true
 
 permissions:

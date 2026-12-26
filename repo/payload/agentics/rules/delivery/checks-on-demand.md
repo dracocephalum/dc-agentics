@@ -73,8 +73,8 @@ has no use for it:
 
 | Input | Says | Left empty |
 |---|---|---|
-| `suite` | which collection, one of a list the pipeline's file holds | no default: a run names its suite |
-| `only` | one case by its name, or a pattern of names | the whole suite, or its sample |
+| `suite` | which collection, one of a list the pipeline's file holds | never empty: the host's page offers the first of the list, so the first is the one that costs least to run by mistake |
+| `only` | one case by its name, or a pattern of names; where the kind runs a test framework, `platforms`, what that framework takes to choose tests, in its own words | the whole suite, or its sample |
 | `sample` | how many cases of a large suite are taken, the same ones each time for the same number | the suite's own default, which is not the whole of a suite that takes hours |
 | `runner` | the machine | the build's |
 

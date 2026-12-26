@@ -114,11 +114,15 @@ jobs:
       # Unit tests only: a test project that needs a live dependency runs
       # nothing unless it is asked to.
       # The arguments come through the environment and are never written
-      # into the script, so that nothing in them is run as a command.
+      # into the script, so that nothing in them is run as a command. They
+      # are split at blanks, and with `set -f` a `*` in one is not matched
+      # against the names of files.
       - name: Test
         env:
           TEST_ARGUMENTS: ${{ inputs.test-arguments }}
-        run: for s in $SOLUTIONS; do dotnet test "$s" -c Release --no-build $TEST_ARGUMENTS || exit 1; done
+        run: |
+          set -f
+          for s in $SOLUTIONS; do dotnet test "$s" -c Release --no-build $TEST_ARGUMENTS || exit 1; done
       - name: Pack
         id: pack
         if: inputs.pack

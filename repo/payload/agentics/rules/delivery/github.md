@@ -171,8 +171,8 @@ that fetches anything.
 build's steps on a Windows or a macOS runner.
 
 - **It has no `paths:` and no other trigger**, so no change starts it and
-  a pull request shows no check of it. It is then on no list a scrub
-  compares with the tree.
+  a pull request shows no check of it. The scrub's check of trigger
+  lists passes over it, as it does one that another workflow calls.
 - **It can be started once it is on the default branch.** The host lists
   no workflow of another branch to start by hand.
 - **Only someone who may write to the repository can start one**, and it
@@ -190,7 +190,11 @@ build's steps on a Windows or a macOS runner.
   another's.
 - **Two runs of the same thing cancel the older**; runs of different
   suites or machines go on together. The `concurrency` group is made of
-  the inputs.
+  the branch and the inputs, so that the same run on two branches is two
+  runs.
+- **A list has a first option, and the host's page offers it.** An
+  input that is a `choice` is never empty there, whatever the file
+  says; only a run started with `gh workflow run` has to name it.
 
 **`platforms.yml`**, from `agentics/templates/dotnet/`, is the one the
 toolkit ships: the unit tests on a runner chosen when it is started.
@@ -198,6 +202,14 @@ toolkit ships: the unit tests on a runner chosen when it is started.
 - **It calls the shared build**, `build.yml`, as `dev.yml` does, with the
   runner and with what takes a part of the tests, `test-arguments`, which
   the test step is given after the solution.
+- **What is typed for `only` is split at blanks and nothing more.** A
+  `*` in it is not matched against file names, as the step sets `set
+  -f`. A quote stays a quote, so an argument with a blank in it cannot
+  be given. On a Windows runner the shell is Git Bash, which rewrites an
+  argument that begins with `/` as a path: a filter written that way,
+  xUnit v3's `--filter-query /...`, arrives changed there. Not yet
+  verified: that `MSYS_NO_PATHCONV=1` in the step's environment stops
+  it.
 - **The part is asked in the test framework's own words**, since the
   toolkit does not know which a repository has: a filter by class, by
   name, by trait.

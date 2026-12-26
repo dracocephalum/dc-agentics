@@ -329,7 +329,8 @@ check_11() {
   reads=$(fact reads | paste -s -d '|' -)
   [ -n "$reads" ] || reads='^$'
   for w in $(git ls-files '.github/workflows/*.yml'); do
-    grep -q '^  workflow_call:' "$w" && ! grep -q -E '^  (push|pull_request):' "$w" && continue
+    # One no change starts has no list to be true: it is called by another, or started by hand.
+    grep -q -E '^  (push|pull_request):' "$w" || continue
     [ -n "$(triggers "$w")" ] || { echo "$w: no list, so every change starts it"; continue; }
     triggers "$w" | grep -v '^!' | while read -r p; do
       [ -n "$(git ls-files -- ":(glob)$p")" ] || echo "$w: matches nothing: $p"
