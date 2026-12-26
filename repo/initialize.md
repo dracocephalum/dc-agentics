@@ -57,6 +57,8 @@ the worse question.
                                  the pipelines dev.yml and ci.yml, and under dotnet/ Version.props, Packaging.props
                                  and the pipelines' shared build.yml — copied out when versioning and a pipeline are adopted, now or
                                  later (agentics/rules/delivery/delivery.md)
+                                 dotnet/platforms.yml — the unit tests on another machine, started by hand; copied
+                                 out when a repository wants it (agentics/rules/delivery/checks-on-demand.md)
                                  dotnet/package-page.md — a package's own page, copied beside a project as PACKAGE.md
                                  component-LICENSE.md — the terms file of a component that holds derived work
                                  organization-profile.md, organization-rules.md — the profile and the rules of an
@@ -97,7 +99,8 @@ the worse question.
       optimize.md                what the documents cost to read: measure, compact, defaults
       security-reminders.md      privacy + data-security checklist
       change-tracking/         change-tracking.md (rules), github.md (mechanics)
-      delivery/                  delivery.md (rules), dotnet.md (the toolchain), github.md (the host)
+      delivery/                  delivery.md (rules), dotnet.md (the toolchain), github.md (the host),
+                                 checks-on-demand.md (what no change starts)
       source-control/            source-control.md (rules), github.md (mechanics)
       coding/code-review.md
       coding/architecture.md     boundaries: the core, its adapters, what crosses a seam

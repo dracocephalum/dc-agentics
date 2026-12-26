@@ -26,6 +26,7 @@ them.
 | Create or find a ticket, or ask which ticket a change is for (`/change-tracking`) | [`repo/payload/agentics/rules/change-tracking/change-tracking.md`](repo/payload/agentics/rules/change-tracking/change-tracking.md), then the tracker file it names |
 | Start work on a ticket, name a branch, publish a repository, commit, or open / update / merge a pull request, set merge behaviour (`/source-control`) | [`repo/payload/agentics/rules/source-control/source-control.md`](repo/payload/agentics/rules/source-control/source-control.md), then the host file it names |
 | Give a repository a version, add its pipeline, publish packages, or change how versions and registries work | [`repo/payload/agentics/rules/delivery/delivery.md`](repo/payload/agentics/rules/delivery/delivery.md), then the toolchain's file and the host file it names — opt-in: offered at initialization with later as the default, and adopted when a repository has something to publish |
+| Add or name a check that no change starts, or let a pipeline fetch a suite of tests that is another's | [`repo/payload/agentics/rules/delivery/checks-on-demand.md`](repo/payload/agentics/rules/delivery/checks-on-demand.md) — the safe path is the default, and only a repository's owner leaves it |
 | Review a PR, a diff, or changes — including changes to this toolkit (`/review`) | [`repo/payload/agentics/rules/coding/code-review.md`](repo/payload/agentics/rules/coding/code-review.md), then the C# or markdown checklist |
 | Scrub, sweep, or audit a repository for drift or inconsistency (`/scrub`) | [`repo/scrub.md`](repo/scrub.md) here; [`repo/payload/agentics/rules/scrub.md`](repo/payload/agentics/rules/scrub.md) is the part every target gets |
 | Measure what a repository's documents cost to read, or compact them (`/optimize`) | [`repo/optimize.md`](repo/optimize.md) here; [`repo/payload/agentics/rules/optimize.md`](repo/payload/agentics/rules/optimize.md) is the part every target gets |
@@ -109,7 +110,8 @@ Three kinds of file, told apart by location:
                                    for a repository that lists the toolchain
                                    root-AGENTS.md - its parts of a target's AGENTS.md
                                    and what else it has to copy out: for dotnet, the version files, the
-                                   pipelines' shared steps and a package's own page
+                                   pipelines' shared steps, the tests on another machine and a package's
+                                   own page
 
     (2) the one thing copied from OUTSIDE payload/
     .claude/skills/<name>/SKILL.md   the shims, live here and copied to a target's .claude/skills/:
