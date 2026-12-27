@@ -111,6 +111,7 @@ the worse question.
       coding/markdown/markdown-review.md
     .claude/skills/
       change-tracking/SKILL.md   Claude Code shim: /change-tracking new|find
+      checks/SKILL.md            Claude Code shim: /checks list|new <kind>|run <check>|read [run]
       new/SKILL.md               Claude Code shim: /new [project|component] <name>
       optimize/SKILL.md          Claude Code shim: /optimize [measure | compact | defaults <model>]
       review/SKILL.md            Claude Code shim: /review [PR# | branch | paths | comments PR#]
