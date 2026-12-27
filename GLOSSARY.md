@@ -59,3 +59,4 @@ Each is a distinct verb, so a refusal can name exactly which one it means.
 | **tracker** | whether the repository tracks work as GitHub Issues, or not at all | [`repo/payload/agentics/rules/change-tracking/change-tracking.md`](repo/payload/agentics/rules/change-tracking/change-tracking.md) |
 | **model baseline** | the model line the guidelines were written against, and when a full trial last passed on it | [`README.md`](README.md), *A note on models* |
 | **always-loaded** | read every session with no trigger to gate it: `AGENTS.md`, and each skill's name and description | [`AGENTS.md`](AGENTS.md), *Authoring payload* |
+| **saved copy** | another author's programs or tests kept as they were published, byte for byte and under their own terms, so that a check has a fixed set to fetch; a change that is no correction is a patch kept elsewhere | [`repo/payload/agentics/rules/saved-copy.md`](repo/payload/agentics/rules/saved-copy.md) |
