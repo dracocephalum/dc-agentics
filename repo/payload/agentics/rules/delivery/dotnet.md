@@ -201,5 +201,7 @@ solution does not list is built too, as its own default, which is Debug.
   projects refer to it. Built once as Release by the first, it is found
   up to date by the next.
 - **A project listed in two solutions is packed by both**, where both
-  are packed into one folder: the second writes the same file over the
-  first.
+  are packed into one folder: the second writes the same package over
+  the first, made from the one build. Nothing is to be done about it;
+  it is said here so that the line of the log that names the package
+  twice is not taken for a fault.

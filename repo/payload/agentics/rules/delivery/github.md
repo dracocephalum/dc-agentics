@@ -168,10 +168,12 @@ read first, *A suite that is another's* above all, before one is written
 that fetches anything.
 
 **The template below has run**, with a repository's whole build and its
-tests: on the host's runners of Linux, of 64-bit Arm, of Windows and of
-macOS, and with a job added for an emulated machine. Not yet verified: a
-part of the tests asked for on a Windows runner, which the list below
-says why.
+tests: on the host's runners of Linux on x64 and on 64-bit Arm, of
+Windows on x64 and of macOS, and with a job added for an emulated
+machine. Not yet verified: the runner of Windows on Arm, which the
+template offers; and a part of the tests asked for on a Windows runner,
+for the reason given under `platforms.yml` below, at *What is typed for
+`only`*.
 
 - **It has no `paths:` and no other trigger**, so no change starts it and
   a pull request shows no check of it. The scrub's check of trigger
