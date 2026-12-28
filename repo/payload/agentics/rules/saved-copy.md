@@ -113,11 +113,27 @@ is one of two:
   rest, or where it is large. It is named for the work it holds and
   carries no prefix that says whose a repository is, since it is not the
   owner's work.
-- **It has no pipeline**, and its host's pipelines are switched off: it
-  holds no code of the owner's to build. Its files are changed by its
-  script and by nothing else, so it is not initialized with the toolkit.
-- **It is private until it has been looked over**, and is made public by
-  its owner. Another repository's pipeline can fetch it only then, and
+- **Such a repository has no pipeline**, and its host's pipelines are
+  switched off: it holds no code of the owner's to build. Its files are
+  changed by its script and by nothing else, so it is not initialized
+  with the toolkit.
+- **Or in a folder of the repository that runs it**, where it is small
+  and nobody wants it alone. Everything above holds, with what a
+  repository gave it had from the folder:
+  - **The folder is the copy's and nothing else's.** `.gitattributes`
+    has `<folder>/** -text`, and no other rule reaches into it.
+  - **Its README and its licence file are in the folder**, and the
+    repository's notice says that the repository's licence does not
+    cover the folder, and whose work it is.
+  - **There is no tag.** The folder's README names the commit that
+    added the copy, and a correction is a commit that changes nothing
+    outside the folder.
+  - **The script that sets it against its source** is the repository's,
+    kept with the tool that runs the copy, and a pipeline may run it.
+  - **It moves to a repository of its own** when somebody wants it
+    alone, with its history begun again from what was published.
+- **A repository of its own is private until it has been looked over**,
+  and is made public by its owner. Another repository's pipeline can fetch it only then, and
   some of a host's protections can be set only then:
   the host file of [`source-control/source-control.md`](source-control/source-control.md).
 - **A pipeline fetches it at a commit or a tag its file names**, as any
