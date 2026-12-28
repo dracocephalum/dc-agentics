@@ -118,8 +118,8 @@ is one of two:
   changed by its script and by nothing else, so it is not initialized
   with the toolkit.
 - **Or in a folder of the repository that runs it**, where it is small
-  and nobody wants it alone. Everything above holds, with what a
-  repository gave it had from the folder:
+  and nobody wants it alone. Everything above holds, and the folder
+  gives what a repository of its own would:
   - **The folder is the copy's and nothing else's.** `.gitattributes`
     has `<folder>/** -text`, and no other rule reaches into it.
   - **Its README and its licence file are in the folder**, and the
