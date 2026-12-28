@@ -86,14 +86,18 @@ tell which a sentence wants.
 
 | What is spoken of | Called | |
 |---|---|---|
-| what has a part in how the work is done: the one a result is held to | by its role, "the reference compiler" | said once in the glossary, with its name where the name may be used |
+| what has a part in how the work is done: the one a result is held to | by its role, "the reference compiler" | said once, in its row as the list below has it, with its name where the name may be used |
 | a product anyone can get, in a sentence that says what it was seen to do | by its name, and its version where the sentence is of a run | on the owner's word for that product, the first time |
 | what may not be named: by its terms, because it is internal, or because the owner keeps it out | by a role alone | one a reader cannot work the name out from |
 
-- **A role is the default.** What has no row in the glossary is called
-  by what it is, a role or a kind, and the owner is asked before its
-  name is written. That a product is well known is no answer: the row
-  is one line, and it is the owner's.
+- **The test above still stands**: a name that is in the tracked files
+  was published deliberately and is free to use, a package, a tool or a
+  host among them, and needs no row. What follows is for a name that is
+  not there yet.
+- **A role is the default for a name that is not yet tracked.** It is
+  called by what it is, a role or a kind, and the owner is asked before
+  its name is written the first time. That a product is well known is
+  no answer: it is one line, and it is the owner's.
 - **A role has one holder and is not given to another in passing.**
   Where a passage sets the work against something else, that thing is
   named, or the passage says at its head what it holds the role for
@@ -113,10 +117,12 @@ tell which a sentence wants.
   of its own**, asked of its terms, which may let a product be named
   and still restrict what is published of how fast it is. A product
   that may not be named has no measurement published either.
-- **The glossary has a row for each thing that is not the repository's
-  and is named**: what it is called, what it is to the work, how what is
-  said of it is known, run as a program or read as published, and
-  whether measurements of it are published.
+- **A product the work is set beside, or held to, has a row**: what it
+  is called, what it is to the work, how what is said of it is known,
+  run as a program or read as published, and whether measurements of it
+  are published. A dependency, a tool or a host that is only used has
+  none. The rows are in the glossary where the repository has one, and
+  in its own rules where it has not.
 
 ## Communications that are not yours to publish
 
