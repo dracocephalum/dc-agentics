@@ -133,8 +133,9 @@ is one of two:
   - **It moves to a repository of its own** when somebody wants it
     alone, with its history begun again from what was published.
 - **A repository of its own is private until it has been looked over**,
-  and is made public by its owner. Another repository's pipeline can fetch it only then, and
-  some of a host's protections can be set only then:
+  and is made public by its owner. Another repository's pipeline can
+  fetch it only then, and some of a host's protections can be set only
+  then:
   the host file of [`source-control/source-control.md`](source-control/source-control.md).
 - **A pipeline fetches it at a commit or a tag its file names**, as any
   suite: [`delivery/checks-on-demand.md`](delivery/checks-on-demand.md),
