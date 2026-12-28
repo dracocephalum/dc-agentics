@@ -103,7 +103,7 @@ makes it selectable from a plain-language request.
 | Asking where something goes, how it should be named, or what the other layout looks like | [`agentics/rules/layout.md`](agentics/rules/layout.md) — both modes; then the file it names for the toolchain |
 | Asking how a solution, a project, a namespace or a test project is named, where build configuration lives, or how the test stack is kept current | [`agentics/rules/layout/dotnet.md`](agentics/rules/layout/dotnet.md) — the .NET half of the layout |
 | Starting to build with a toolchain this repository does not list yet | [`agentics/rules/layout.md`](agentics/rules/layout.md), *Adopting a toolchain* |
-| Checking a change for secrets, personal data, or local paths — or anything before a first push | [`agentics/rules/security-reminders.md`](agentics/rules/security-reminders.md) |
+| Checking a change for secrets, personal data, or local paths, or anything before a first push; or about to name another's product, project, organization or person, or to call one by a role | [`agentics/rules/security-reminders.md`](agentics/rules/security-reminders.md) |
 | Adding, upgrading, or replacing a package (any ecosystem) | [`agentics/rules/dependencies.md`](agentics/rules/dependencies.md) |
 | Building, committing or publishing what is made from another's code or data, a translation, a port or generated files, where their terms are not a permissive licence | [`agentics/rules/derived-work.md`](agentics/rules/derived-work.md) — settled by the user before anything derived is committed or packed |
 | Creating or finding a ticket, or asking which ticket a change is for | [`agentics/rules/change-tracking/change-tracking.md`](agentics/rules/change-tracking/change-tracking.md), then the tracker file it names |

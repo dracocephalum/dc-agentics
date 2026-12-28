@@ -35,7 +35,7 @@ them.
 | Set up an organization's own repository, its profile and its rules, or move a repository into an organization | [`repo/payload/agentics/rules/organization/organization.md`](repo/payload/agentics/rules/organization/organization.md) for the rules, then [`repo/initialize.md`](repo/initialize.md) with the role `organization` |
 | Upgrade this toolkit's pinned versions, sync an initialized repo to the current toolkit (`sh repo/sync.sh --plan <target>`, then `--apply`), convert one from standalone to monorepo, or add a toolchain to one (`/upgrade`) | [`repo/upgrade.md`](repo/upgrade.md) — four operations; the sync is a script, and the conversion and the adoption of a toolchain need no toolkit checkout |
 | Change a StyleCop severity, or asked why a rule is set the way it is | [`repo/stylecop.md`](repo/stylecop.md) — the ruleset's own header carries the principle |
-| Check privacy/security before a first push | [`repo/payload/agentics/rules/security-reminders.md`](repo/payload/agentics/rules/security-reminders.md) |
+| Check privacy/security before a first push, or decide whether another's product is named or called by its role | [`repo/payload/agentics/rules/security-reminders.md`](repo/payload/agentics/rules/security-reminders.md) |
 | Asked what a term here means — payload, baseline, component, toolkit upgrade, drift | [`GLOSSARY.md`](GLOSSARY.md) — an index to the document that owns each term, never a second definition |
 | Capture an idea that is not committed work, or asked what might be built later | [`IDEAS.md`](IDEAS.md) — `TODO.md` is for decided work; the table at the top of `IDEAS.md` |
 
