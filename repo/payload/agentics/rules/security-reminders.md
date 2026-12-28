@@ -97,7 +97,7 @@ tell which a sentence wants.
 - **A role is the default for a name that is not yet tracked.** It is
   called by what it is, a role or a kind, and the owner is asked before
   its name is written the first time. That a product is well known is
-  no answer: it is one line, and it is the owner's.
+  no answer: the question is one line, and the decision is the owner's.
 - **A role has one holder and is not given to another in passing.**
   Where a passage sets the work against something else, that thing is
   named, or the passage says at its head what it holds the role for
