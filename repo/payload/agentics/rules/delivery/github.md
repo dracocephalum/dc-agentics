@@ -243,10 +243,16 @@ declared nowhere else: those whose only trigger is `workflow_dispatch`.
   with `--ref <branch>` where a change to it or to the code is being
   tried. An input left out is the file's default, and the report says
   which were given.
-- **The run is found after it is started, not before.** The command
-  gives no number: the newest run of that workflow, a few seconds
-  later, is the one, `gh run list --workflow <file> --limit 1`. It is
+- **The run is the one whose address the command prints**, where it
+  prints one, as a `gh` of late does: the number at the end of it is the
+  run's. Where it prints none, the run is looked for a few seconds
+  later, `gh run list --workflow <file> --limit 5`, by the branch and
+  the time it was started, and not taken to be the newest: two runs of
+  one workflow started close together are told apart only so. It is
   waited for with `gh run watch <run>`, and never by starting it again.
+- **Starting a run is an action on the host, and asks as one does**:
+  [`../source-control/source-control.md`](../source-control/source-control.md),
+  *For an agent*, has the row.
 - **What it found is its summary and what it kept**, and not its log: a
   check writes its counts to the run's page and keeps its results as
   an artifact, `gh run download <run> -n <name>`. The log is read for a
