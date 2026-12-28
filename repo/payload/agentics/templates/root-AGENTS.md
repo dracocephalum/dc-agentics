@@ -123,7 +123,8 @@ makes it selectable from a plain-language request.
 
 The documents above are the substance, for every tool. In Claude Code some
 are also invocable through a shim in `.claude/skills/` — `/new`, `/review`,
-`/change-tracking`, `/scrub`, `/optimize`, `/upgrade`, `/source-control` — or
+`/change-tracking`, `/scrub`, `/optimize`, `/upgrade`, `/source-control`,
+`/checks` — or
 just ask in plain language; each follows the same document. `/review` is the
 rules pass and the built-in `/code-review` the bug-hunting pass, and the two
 complement each other. `/scrub` is neither: it looks for drift and

@@ -164,5 +164,6 @@ one and not the next:
 
 ## On a host
 
-How a pipeline is started by hand, and the template for `platforms`: the
-host file, [`github.md`](github.md), *A check that is started by hand*.
+How a pipeline is started by hand, how its run is read, and the template
+for `platforms`: the host file, [`github.md`](github.md), *A check that
+is started by hand*.
