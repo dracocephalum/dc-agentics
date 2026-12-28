@@ -23,6 +23,7 @@ them.
 | Set up a machine that is **not Windows** (Linux, macOS, FreeBSD) | [`machine/platforms.md`](machine/platforms.md) — untested, read first |
 | Add or upgrade a package; judge a licence | [`repo/payload/agentics/rules/dependencies.md`](repo/payload/agentics/rules/dependencies.md) |
 | Build, commit or publish what is made from another's code or data under terms that are not a permissive licence | [`repo/payload/agentics/rules/derived-work.md`](repo/payload/agentics/rules/derived-work.md) |
+| Keep a copy of another author's programs or tests as they were published, to run them; or change such work for a run | [`repo/payload/agentics/rules/saved-copy.md`](repo/payload/agentics/rules/saved-copy.md) |
 | Create or find a ticket, or ask which ticket a change is for (`/change-tracking`) | [`repo/payload/agentics/rules/change-tracking/change-tracking.md`](repo/payload/agentics/rules/change-tracking/change-tracking.md), then the tracker file it names |
 | Start work on a ticket, name a branch, publish a repository, commit, or open / update / merge a pull request, set merge behaviour (`/source-control`) | [`repo/payload/agentics/rules/source-control/source-control.md`](repo/payload/agentics/rules/source-control/source-control.md), then the host file it names |
 | Give a repository a version, add its pipeline, publish packages, or change how versions and registries work | [`repo/payload/agentics/rules/delivery/delivery.md`](repo/payload/agentics/rules/delivery/delivery.md), then the toolchain's file and the host file it names — opt-in: offered at initialization with later as the default, and adopted when a repository has something to publish |
@@ -90,7 +91,7 @@ Three kinds of file, told apart by location:
       .editorconfig  .gitignore  .gitattributes   (forked; baselines live in repo/baselines/)
       .github/  .markdownlint.yaml
       agentics/rules/              every rules document, exactly where it lands; the toolkit's, replaced whole by a sync
-        dependencies.md  derived-work.md  layout.md  scrub.md  optimize.md  security-reminders.md
+        dependencies.md  derived-work.md  saved-copy.md  layout.md  scrub.md  optimize.md  security-reminders.md
         change-tracking/  source-control/  delivery/  organization/   a rule, and beside it a file for each host or toolchain
         layout/                    each toolchain's half of the layout rule
         coding/                    code-review.md, architecture.md, where-facts-live.md, command-line.md, measuring-speed.md; csharp/, markdown/

@@ -133,6 +133,9 @@ one and not the next:
 - **A public repository's logs and artifacts are public.** A run that
   prints a suite's source, or uploads it, has published it. A pipeline
   prints names and counts, and uploads what the record allows.
+- **A suite the owner has said may be committed is kept as it was
+  published**, and a change a run needs is a patch and no edit of it:
+  [`../saved-copy.md`](../saved-copy.md).
 - **A reference implementation is used as a program**: it is installed
   and run, and its sources are not read into the repository's code where
   its licence is not permissive.

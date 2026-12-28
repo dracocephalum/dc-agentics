@@ -90,6 +90,7 @@ the worse question.
     agentics/rules/                  exactly as in payload/agentics/rules/; the toolkit's, replaced whole by a sync
       dependencies.md
       derived-work.md            what is made from another's code or data, and their terms
+      saved-copy.md              another's work kept as it was published, and the patches a run of it needs
       organization/              organization.md (rules), github.md (mechanics): an organization, its
                                  repository, and a repository moved into one or begun again there
       layout.md                  the component, standalone + monorepo, categories, naming of folders,
